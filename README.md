@@ -145,3 +145,12 @@ Atlas muestra el último commit remoto de `main` y `beta` de SuelosAR. No incluy
 ## Licencia
 
 Pendiente de definir por el titular del proyecto.
+
+## Descripción original del repositorio
+
+El README inicial de GitHub decía:
+
+> # SuelosAR-Atlas
+> Mapa conseptual para entender SUELOAR
+
+Se conserva aquí tal cual, con sus erratas, como registro del origen del proyecto.
