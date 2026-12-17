@@ -191,12 +191,12 @@ const product = await import("../assets/product-model.mjs");
 const problemsData = JSON.parse(read("data/atlas_problemas.json"));
 const historyData = JSON.parse(read("data/atlas_historial.json"));
 
-test("los indicadores suman 70 funcionalidades en implementación y en validación, por separado", () => {
+test("los indicadores suman 71 funcionalidades en implementación y en validación, por separado", () => {
   const d = product.dashboard({ catalog, manual: manualData, problems: problemsData, history: historyData, repo: null });
   const sum = (o) => Object.values(o).reduce((a, b) => a + b, 0);
-  assert.equal(d.functionalities, 70);
-  assert.equal(sum(d.implementation), 70);
-  assert.equal(sum(d.validation), 70);
+  assert.equal(d.functionalities, 71);
+  assert.equal(sum(d.implementation), 71);
+  assert.equal(sum(d.validation), 71);
   assert.equal(d.manual.total, manualData.tasks.length);
   assert.equal(d.manual.pendiente + d.manual.aprobada + d.manual.fallida + d.manual.no_realizada, manualData.tasks.length);
 });

@@ -327,3 +327,33 @@ Por qué el encabezado no se actualizó solo: «Actualizar datos» vuelve a leer
 - Una prueba de búsqueda del mapa (favoritos) falló una vez con tiempo agotado mientras corría una prueba de emulador en paralelo, y pasó al correr sola.
 - Las pruebas nuevas viven solo en la carpeta de trabajo; si se quieren conservar en SuelosAR, hace falta decidirlo.
 - Confirmado por el responsable (2026-12-17): las 6 pasan a «funcional» en Atlas: `app-config`, `cartas-catalogo`, `cartas-buscador`, `app-reporte`, `gis-busqueda` y `gis-lotes`. Para `gis-lotes`, la confirmación cubre solo la invalidación del análisis; el cálculo de composición y los porcentajes siguen sin prueba.
+
+## 18. Resolución de conflictos de datos: no implementada (2026-12-17)
+
+- `sync-conflictos` pasa a **No implementado** (PENDIENTE). La funcionalidad evaluada es la resolución de conflictos de datos, no el emparejamiento de dispositivos.
+- Evidencia de código existente, solo declarativa: `markAsConflicted` en `lib/sync/sync_repository.dart` (declarada, sin implementación ni llamadas) y `SyncState.conflict` en `lib/sync/sync_state.dart` (existe en el enum, nunca se asigna). No hay funcionalidad que probar.
+- Las pruebas de emparejamiento de dispositivos (`test/supabase_device_pairing_backend_test.dart`) y la simulación de dos dispositivos (`test/two_device_sync_simulation_test.dart`) no son evidencia de resolución de conflictos y no se usan como tal.
+- Validación: **pendiente de realizar**. No es posible hasta que exista la implementación en SuelosAR. Atlas no modifica SuelosAR.
+
+## 19. Auditoría de las 14 funcionalidades pendientes (2026-12-17)
+
+Conclusiones individuales. VALIDADA = cumple los criterios con evidencia suficiente; VALIDADA PARCIALMENTE = algunos criterios; FALLIDA = defecto comprobado; NO IMPLEMENTADA = verificado que no existe; INCONCLUSA = faltó evidencia.
+
+| Funcionalidad | Conclusión | Evidencia clave |
+|---|---|---|
+| gis-motor | FALLIDA | Defecto reproducido en Windows (0 símbolos tras reanudar, antes 73) y en Android (0, antes 36). |
+| cartas-visor | FALLIDA | Mismo defecto por la ruta PDF → mapa, en Windows y Android. |
+| app-descarga | FALLIDA | B-001 registrado en el celular (PR-003). No reproducido de nuevo: requiere instalación desde Google Play. |
+| cartas-vinculacion | VALIDADA PARCIALMENTE | 44 pruebas de resolución pasan. Córdoba cruza por nombre; Santa Fe por código, con códigos sin entrada en SERIE2 y SERIE3. |
+| cartas-faltante | NO IMPLEMENTADA | Las 386 entradas de soil_maps.json tienen memoria, mapa y provincia vacíos. |
+| ba-villarino | NO IMPLEMENTADA | Sin archivo de capa candidata; solo una entrada de taxonomía y fixtures de prueba. |
+| prov-lp | NO IMPLEMENTADA | Sin recursos; solo nombres de lugares de Córdoba. |
+| prov-otras | NO IMPLEMENTADA | Marcador de investigación sin recursos. |
+| sync-no-verificado | VALIDADA PARCIALMENTE | Por código: favoritos de cartas PDF fuera del escaneo de sincronización; configuración descartada. Los favoritos GIS sí se sincronizan. |
+| infra-metadatos | VALIDADA PARCIALMENTE | soil_metadata.json tiene una sola entrada y ninguna pantalla lo usa. |
+| prov-sf | VALIDADA PARCIALMENTE | PMTiles legible; SERIE1 y SERIE4 cruzan 100 % por código; páginas del PDF dentro del rango. Faltan SERIE2, SERIE3, SERIE5 y SERIE6 con códigos o valores sin entrada. |
+| prov-cba | VALIDADA PARCIALMENTE | PMTiles legible; SERIE1, SERIE2 y SERIE5 cruzan 100 % por nombre; PDF de 833 páginas igual que el índice. |
+| sync-conflictos | INCONCLUSA | Corregido: existe el trigger keep_newest_sync_version en las migraciones de Supabase. Sin prueba; falta el marcado de conflictos en el cliente. Implementación pasa a parcial. |
+| dist-diferenciales | INCONCLUSA | Preflight del paquete registrado; la actualización 1.8.1+26 → 1.8.2+27 no se ejecutó. |
+
+Pruebas ejecutadas en esta auditoría: 44 pruebas de resolución de series (pasan); auditoría de PMTiles de Córdoba y Santa Fe (pasa); prueba de ciclo de vida en Windows y en emulador Android (falla, es el defecto de gis-motor y cartas-visor).

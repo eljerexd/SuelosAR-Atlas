@@ -65,7 +65,7 @@ Detalle completo en `docs/ATLAS_ARCHITECTURE.md` (sección 13) y `docs/ATLAS_MAI
 - Revisión cada 15 minutos mientras la página esté abierta, solo de los archivos cambiados y de los que los importan. Al reabrir Atlas revisa de nuevo si el navegador conservó el permiso; si no, pide confirmación con un clic.
 - Cambios sin commit y commits locales nunca se presentan como publicados. La comparación con GitHub usa los datos de `repo_status.json` y se muestra aparte.
 - El lector nunca modifica `data/atlas_catalog.json` ni los estados manuales.
-- Atlas Local Bridge (servicio local) sigue sin implementarse; el lector no lo reemplaza ni lo necesita.
+- Monitor local (`scripts/monitor-local.mjs`): servicio de solo lectura en `127.0.0.1`, que reutiliza el lector de `assets/local-scan.js` para analizar SuelosAR. Sus resultados privados van a una carpeta del usuario fuera del repositorio. No agrega nodos ni cambia estados: las propuestas requieren aprobación y edición manual del catálogo. Detalle en `docs/ATLAS_ARCHITECTURE.md` (sección 14).
 
 ### Qué archivos se pueden modificar
 

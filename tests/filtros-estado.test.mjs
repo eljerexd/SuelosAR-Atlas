@@ -21,7 +21,7 @@ test("sin filtro no hay coincidencias", () => {
   assert.equal(hits(null).length, 0);
 });
 
-test("cada estado encuentra exactamente sus funcionalidades, y entre todos cubren las 70", () => {
+test("cada estado encuentra exactamente sus funcionalidades, y entre todos cubren las 71", () => {
   let total = 0;
   for (const key of Object.keys(catalog.statuses)) {
     const found = hits({ type: "status", key });
@@ -29,14 +29,14 @@ test("cada estado encuentra exactamente sus funcionalidades, y entre todos cubre
     assert.deepEqual(found.map((n) => n.id).sort(), expected.map((n) => n.id).sort(), key);
     total += found.length;
   }
-  assert.equal(total, leaves.length, "la suma por estado da las 70 funcionalidades");
+  assert.equal(total, leaves.length, "la suma por estado da las 71 funcionalidades");
 });
 
 test("validación pendiente encuentra todas las funcionalidades sin validación funcional o de producción", () => {
   const found = hits({ type: "validation" });
   const expected = leaves.filter((n) => !["funcional", "produccion"].includes(n.validation || "sin_dato"));
   assert.deepEqual(found.map((n) => n.id).sort(), expected.map((n) => n.id).sort());
-  assert.equal(found.length, 14, "14 funcionalidades con validación pendiente en el catálogo actual");
+  assert.equal(found.length, 15, "15 funcionalidades con validación pendiente en el catálogo actual");
 });
 
 test("validación pendiente incluye nodos de cualquier implementación, no solo VALIDACION_PENDIENTE", () => {

@@ -183,7 +183,13 @@ export function applyChange(bug, change, today) {
       b.priorityConfirmed = false;
       hist("Prioridad", `${change.priority}. ${change.note}`);
     }
-    if (next === "cerrado") {
+    if (next === "cerrado" && change.motivo === "no_reproducido") {
+      // Cierre sin corrección: el defecto no volvió a aparecer en las pruebas. No hay validación de arreglo.
+      if (b.state !== "abierto") return { error: "Solo un bug abierto puede cerrarse como no reproducido." };
+      if (!b.evidence || b.evidence.length === 0) return { error: "Cerrar como no reproducido exige evidencia registrada en el bug." };
+      if (!change.note) return { error: "Explicar por qué el defecto ya no se reproduce." };
+      b.closure = { date: today, evidence: [...b.evidence], reason: "no_reproducido", note: change.note };
+    } else if (next === "cerrado") {
       const c = canClose(b);
       if (!c.ok) return { error: c.reason };
       b.closure = { date: today, evidence: c.validation.evidence, occurrenceId: c.validation.id };

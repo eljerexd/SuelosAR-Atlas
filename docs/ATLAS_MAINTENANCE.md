@@ -276,3 +276,57 @@ node scripts/bugs.mjs listar --grupo todos
   ```
 
 Reglas: la causa se escribe como hipótesis salvo que haya evidencia. Las fallas de test sin demostrar defecto son **posibles** bugs, sin prioridad. Después de cualquier cambio, correr `node scripts/bugs.mjs validar` y `node --test tests/control.test.mjs tests/atlas.test.mjs`. El script nunca escribe si la validación falla.
+
+## 14. Monitor local: iniciar, usar, detener y automatizar
+
+### 14.1 Uso manual
+1. Iniciar (o reutilizar si ya corre), desde la carpeta de Atlas:
+   ```powershell
+   powershell -ExecutionPolicy Bypass -File scripts\monitor-local-tarea.ps1 -Accion arrancar -Repo <ruta-a-SuelosAR>
+   ```
+2. Abrir Atlas (`node scripts/serve.mjs`, `http://localhost:4173`), tocar «Local» y revisar «Monitor local». Indica si está conectado o no.
+3. «Analizar ahora» fuerza un análisis. «Monitor automático» activa o desactiva la observación. «Detener monitor» pide confirmación y detiene el servicio.
+4. Para aceptar, descartar o marcar como incorporada una propuesta, usar sus botones. Atlas nunca agrega nodos ni cambia el catálogo; el borrador de la tarjeta se copia a `data/atlas_catalog.json` a mano.
+
+### 14.2 Automatización (tarea de Windows)
+La tarea «SuelosAR Atlas - Monitor local» se registra para tu usuario, sin privilegios de administrador:
+```powershell
+powershell -ExecutionPolicy Bypass -File scripts\monitor-local-tarea.ps1 -Accion instalar -Repo <ruta-a-SuelosAR>
+```
+- Se inicia al abrir sesión en Windows.
+- Si el servicio ya corre, lo reutiliza: no crea una segunda instancia (`MultipleInstances = IgnoreNew`).
+- Si falla, reintenta como máximo 3 veces con 5 minutos de espera, y cada fallo queda en el log.
+
+Otras acciones del mismo script:
+- `-Accion estado`: estado de la tarea y del servicio.
+- `-Accion detener`: detiene el servicio.
+- `-Accion desactivar` / `-Accion activar`: desactiva o vuelve a activar la tarea sin tocar el servicio.
+- `-Accion eliminar`: elimina la tarea. No borra los datos privados.
+
+### 14.3 Logs y datos privados
+Todo queda en `%USERPROFILE%\.suelosatlas-monitor`, fuera del repositorio:
+- `estado.json`: último análisis, decisiones y ajustes. Solo metadatos.
+- `monitor-tarea.log`: arranques, reutilizaciones, detenciones y errores del lanzador.
+- `servicio-salida.log` y `servicio-error.log`: salida del servicio.
+- `monitor.pid`: PID del servicio en ejecución.
+Para borrar los datos privados, eliminar esa carpeta. El siguiente análisis toma una línea base nueva.
+
+### 14.4 Verificar y solucionar problemas
+- `-Accion estado` debe mostrar «Tarea: Ready» y «Servicio: conectado».
+- Si el servicio no inicia: revisar `monitor-tarea.log` (la última línea dice la causa). Una ruta que no es un repositorio de SuelosAR, o un puerto 4180 ocupado por otro programa, se registran como ERROR y no se reintenta en bucle.
+- Para detener sin dejar procesos: `-Accion detener` o el botón de Atlas.
+- Para desactivar el arranque automático sin tocar el servicio: `-Accion desactivar`.
+
+### 14.5 Revisar una integración provincial propuesta
+1. En «Monitor local», la sección «Integraciones provinciales» lista cada provincia reconocida, con lo encontrado, lo que falta y lo desconocido.
+2. Si hay una propuesta, aceptarla o descartarla. Atlas no edita el catálogo: copiar el nodo a `data/atlas_catalog.json` a mano, con evidencia.
+3. No marcar IMPLEMENTADO ni VALIDADO a partir de la propuesta: exigen evidencia de funcionamiento fuera del monitor.
+4. Para verificar la lógica después de cambiarla: `node --test tests/provincias.test.mjs`.
+
+### 14.6 Revisar un desarrollo propuesto por el analizador
+
+1. En **Proyecto local** → **Desarrollos detectados**, leer la tarjeta: tipo, archivos, faltantes y relaciones.
+2. Abrir «Ver archivos y evidencia» y confirmar en el código que el desarrollo existe y encaja con el módulo propuesto.
+3. Si es correcto, **Aceptar propuesta**: queda registrado con su justificación y evidencia. Si no, **Descartar**.
+4. Para cambiar el catálogo, editar a mano `data/atlas_catalog.json` y ejecutar `node scripts/validate-catalog.mjs`. Atlas no escribe en el catálogo.
+5. Si una firma de módulo está mal, corregir `data/atlas_arquitectura.json` a mano y agregar una prueba en `tests/arquitectura.test.mjs`. No se promueve a regla permanente nada que venga solo de una detección.

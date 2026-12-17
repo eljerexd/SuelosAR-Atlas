@@ -1,0 +1,439 @@
+{
+  "schemaVersion": 1,
+  "nota": "Conocimiento estructural de SuelosAR versionado en Atlas. Describe módulos, firmas de código y evidencia (rutas de archivos existentes en SuelosAR). No contiene código fuente ni datos privados. Solo cambia por aprobación explícita: el monitor no lo modifica.",
+  "fuente": "Inventario de solo lectura del repositorio local de SuelosAR (2026-12-17).",
+  "categorias": {
+    "gis_componente": {
+      "titulo": "Componente GIS",
+      "rama": "gis"
+    },
+    "motor": {
+      "titulo": "Motor cartográfico",
+      "rama": "gis"
+    },
+    "cartografia": {
+      "titulo": "Cartografía vectorial (PMTiles)",
+      "rama": "gis"
+    },
+    "series_cartas": {
+      "titulo": "Series y cartas de suelo",
+      "rama": "cartas"
+    },
+    "sincronizacion": {
+      "titulo": "Sincronización y vinculación",
+      "rama": "sync"
+    },
+    "almacenamiento": {
+      "titulo": "Almacenamiento local",
+      "rama": "infra"
+    },
+    "actualizador": {
+      "titulo": "Actualizador y distribución",
+      "rama": "dist"
+    },
+    "analitica": {
+      "titulo": "Analítica",
+      "rama": "analytics"
+    },
+    "exportacion": {
+      "titulo": "Exportación",
+      "rama": "app"
+    },
+    "funcionalidad": {
+      "titulo": "Funcionalidad de la aplicación",
+      "rama": "app"
+    },
+    "herramienta": {
+      "titulo": "Herramienta de desarrollo o build",
+      "rama": "dev"
+    },
+    "integracion_externa": {
+      "titulo": "Integración con servicio externo",
+      "rama": null
+    },
+    "configuracion": {
+      "titulo": "Configuración de la aplicación",
+      "rama": "app"
+    },
+    "modulo_nuevo": {
+      "titulo": "Módulo sin categoría conocida",
+      "rama": null
+    }
+  },
+  "paquetes": {
+    "maplibre": "motor",
+    "maplibre_native": "motor",
+    "flutter_map": "motor",
+    "pmtiles": "cartografia",
+    "vector_tile": "cartografia",
+    "pdfrx": "series_cartas",
+    "syncfusion_flutter_pdf": "series_cartas",
+    "supabase_flutter": "sincronizacion",
+    "mobile_scanner": "sincronizacion",
+    "qr_flutter": "sincronizacion",
+    "shared_preferences": "almacenamiento",
+    "path_provider": "almacenamiento",
+    "firebase_analytics": "analitica",
+    "firebase_core": "analitica",
+    "firebase_crashlytics": "analitica",
+    "geolocator": "gis_componente",
+    "http": "integracion_externa",
+    "rhttp": "integracion_externa",
+    "url_launcher": "integracion_externa"
+  },
+  "modulos": [
+    {
+      "id": "gis-motor",
+      "titulo": "Motor cartográfico",
+      "categoria": "motor",
+      "nodoCatalogo": "gis-motor",
+      "plataforma": "ambas",
+      "descripcion": "Motores de mapa intercambiables (flutter_map y MapLibre) detrás de una interfaz común.",
+      "firmas": {
+        "paquetes": [
+          "maplibre",
+          "maplibre_native",
+          "flutter_map"
+        ],
+        "declaraciones": [
+          "^\\w+Engine$"
+        ]
+      },
+      "esperados": [
+        {
+          "rol": "motor",
+          "patron": "class \\w+Engine\\b"
+        },
+        {
+          "rol": "pruebas",
+          "tipo": "prueba"
+        }
+      ],
+      "evidencia": [
+        "lib/gis/engine/maplibre_engine.dart",
+        "lib/gis/engine/flutter_map_engine.dart",
+        "lib/gis/engine/soil_map_engine.dart"
+      ]
+    },
+    {
+      "id": "gis-pmtiles",
+      "titulo": "PMTiles y entrega de cartografía",
+      "categoria": "cartografia",
+      "nodoCatalogo": "gis-pmtiles",
+      "plataforma": "ambas",
+      "descripcion": "Lectura de archivos PMTiles y entrega bajo demanda por provincia.",
+      "firmas": {
+        "paquetes": [
+          "pmtiles",
+          "vector_tile"
+        ],
+        "declaraciones": [
+          "^Pmtiles\\w*"
+        ]
+      },
+      "esperados": [
+        {
+          "rol": "lector",
+          "patron": "pmtiles"
+        },
+        {
+          "rol": "entrega",
+          "patron": "class \\w+PmtilesDelivery"
+        },
+        {
+          "rol": "pruebas",
+          "tipo": "prueba"
+        }
+      ],
+      "evidencia": [
+        "lib/gis/pmtiles_delivery.dart",
+        "lib/gis/buenos_aires_pmtiles_delivery.dart"
+      ]
+    },
+    {
+      "id": "cartas-series",
+      "titulo": "Repositorios de series y PDF",
+      "categoria": "series_cartas",
+      "nodoCatalogo": "cartas-series",
+      "plataforma": "ambas",
+      "descripcion": "Resuelve series de suelo y sus páginas en los PDF de cartas.",
+      "firmas": {
+        "paquetes": [
+          "pdfrx",
+          "syncfusion_flutter_pdf"
+        ],
+        "declaraciones": [
+          "\\w+SeriesRepository$"
+        ]
+      },
+      "esperados": [
+        {
+          "rol": "repositorio",
+          "patron": "class \\w+SeriesRepository"
+        },
+        {
+          "rol": "pruebas",
+          "tipo": "prueba"
+        }
+      ],
+      "evidencia": [
+        "lib/repositories/pdf_series_repository.dart",
+        "lib/repositories/santa_fe_series_repository.dart",
+        "lib/repositories/cordoba_series_repository.dart"
+      ]
+    },
+    {
+      "id": "sync-motor",
+      "titulo": "Motor de sincronización (Supabase)",
+      "categoria": "sincronizacion",
+      "nodoCatalogo": "sync-supabase",
+      "plataforma": "ambas",
+      "descripcion": "Cola persistente y motor de sincronización contra Supabase.",
+      "firmas": {
+        "paquetes": [
+          "supabase_flutter"
+        ],
+        "declaraciones": [
+          "^\\w*Sync\\w*$"
+        ]
+      },
+      "esperados": [
+        {
+          "rol": "motor",
+          "patron": "class \\w*Sync\\w*Engine"
+        },
+        {
+          "rol": "cola",
+          "patron": "class Persistent\\w*Queue"
+        },
+        {
+          "rol": "pruebas",
+          "tipo": "prueba"
+        }
+      ],
+      "evidencia": [
+        "lib/sync/sync_engine.dart",
+        "lib/sync/persistent_sync_queue.dart",
+        "lib/sync/supabase_sync_backend_adapter.dart"
+      ]
+    },
+    {
+      "id": "sync-vinculacion",
+      "titulo": "Vinculación de dispositivos",
+      "categoria": "sincronizacion",
+      "nodoCatalogo": "sync-vinculacion",
+      "plataforma": "ambas",
+      "descripcion": "Vinculación de dispositivos por código, con su backend de Supabase.",
+      "firmas": {
+        "paquetes": [
+          "mobile_scanner",
+          "qr_flutter"
+        ],
+        "declaraciones": [
+          "Pairing\\w*"
+        ]
+      },
+      "esperados": [
+        {
+          "rol": "backend",
+          "patron": "class Supabase\\w*PairingBackend"
+        },
+        {
+          "rol": "pruebas",
+          "tipo": "prueba"
+        }
+      ],
+      "evidencia": [
+        "lib/pairing/device_pairing_backend.dart",
+        "lib/pairing/supabase_device_pairing_backend.dart",
+        "lib/widgets/device_pairing_flow.dart"
+      ]
+    },
+    {
+      "id": "almacenamiento-ajustes",
+      "titulo": "Ajustes y almacenamiento local",
+      "categoria": "almacenamiento",
+      "nodoCatalogo": "infra-prefs",
+      "plataforma": "ambas",
+      "descripcion": "Preferencias locales persistidas con shared_preferences.",
+      "firmas": {
+        "paquetes": [],
+        "declaraciones": [
+          "Settings\\w*Service$"
+        ]
+      },
+      "esperados": [
+        {
+          "rol": "servicio",
+          "patron": "class \\w*Settings\\w*"
+        },
+        {
+          "rol": "pruebas",
+          "tipo": "prueba"
+        }
+      ],
+      "evidencia": [
+        "lib/services/settings_service.dart"
+      ]
+    },
+    {
+      "id": "configuracion-app",
+      "titulo": "Configuración de la aplicación",
+      "categoria": "configuracion",
+      "nodoCatalogo": "app-config",
+      "plataforma": "ambas",
+      "descripcion": "Pantalla de Configuración: opciones de la app, mapas provinciales y reporte de problemas por correo.",
+      "firmas": {
+        "paquetes": [],
+        "declaraciones": [
+          "^SettingsScreen$"
+        ]
+      },
+      "esperados": [
+        {
+          "rol": "pantalla",
+          "patron": "class SettingsScreen"
+        }
+      ],
+      "evidencia": [
+        "lib/screens/settings_screen.dart"
+      ]
+    },
+    {
+      "id": "dist-windows",
+      "titulo": "Actualizador diferencial de Windows",
+      "categoria": "actualizador",
+      "nodoCatalogo": "dist-diferenciales",
+      "plataforma": "windows",
+      "descripcion": "Descarga, verificación y aplicación de actualizaciones diferenciales en Windows.",
+      "firmas": {
+        "paquetes": [
+          "archive"
+        ],
+        "declaraciones": [
+          "WindowsUpdate\\w*",
+          "\\w*Differential\\w*"
+        ]
+      },
+      "esperados": [
+        {
+          "rol": "servicio",
+          "patron": "class WindowsUpdate\\w*Service"
+        },
+        {
+          "rol": "pruebas",
+          "tipo": "prueba"
+        }
+      ],
+      "evidencia": [
+        "lib/services/windows_update_service.dart",
+        "lib/services/windows_differential_update.dart"
+      ]
+    },
+    {
+      "id": "analitica-firebase",
+      "titulo": "Analítica y diagnóstico",
+      "categoria": "analitica",
+      "nodoCatalogo": "an-firebase",
+      "plataforma": "ambas",
+      "descripcion": "Eventos de analítica y reporte de fallos con Firebase.",
+      "firmas": {
+        "paquetes": [
+          "firebase_analytics",
+          "firebase_core",
+          "firebase_crashlytics"
+        ],
+        "declaraciones": [
+          "\\w*Analytics\\w*Service$"
+        ]
+      },
+      "esperados": [
+        {
+          "rol": "servicio",
+          "patron": "class \\w*Analytics\\w*Service"
+        }
+      ],
+      "evidencia": [
+        "lib/analytics/firebase_analytics_service.dart"
+      ]
+    },
+    {
+      "id": "exportacion-mediciones",
+      "titulo": "Exportación de mediciones",
+      "categoria": "exportacion",
+      "nodoCatalogo": "gis-export",
+      "plataforma": "ambas",
+      "descripcion": "Exporta mediciones a CSV, GeoJSON y PDF.",
+      "firmas": {
+        "paquetes": [],
+        "declaraciones": [
+          "^Measurement\\w*Export\\w*$",
+          "^Measurement\\w*Exporter$"
+        ]
+      },
+      "esperados": [
+        {
+          "rol": "servicio",
+          "patron": "class Measurement\\w*Export"
+        }
+      ],
+      "evidencia": [
+        "lib/export/measurement_export_service.dart"
+      ]
+    },
+    {
+      "id": "gis-favoritos",
+      "titulo": "Favoritos del mapa",
+      "categoria": "gis_componente",
+      "nodoCatalogo": "gis-favoritos",
+      "plataforma": "ambas",
+      "descripcion": "Favoritos de unidades de suelo en el mapa.",
+      "firmas": {
+        "paquetes": [],
+        "declaraciones": [
+          "^GisFavorites\\w*$"
+        ]
+      },
+      "esperados": [
+        {
+          "rol": "servicio",
+          "patron": "class GisFavorites\\w*"
+        },
+        {
+          "rol": "repositorio",
+          "patron": "class GisFavorites\\w*Repository"
+        }
+      ],
+      "evidencia": [
+        "lib/services/gis_favorites_service.dart",
+        "lib/repositories/gis_favorites_repository.dart"
+      ]
+    },
+    {
+      "id": "red-http",
+      "titulo": "Peticiones HTTP a servicios externos",
+      "categoria": "integracion_externa",
+      "nodoCatalogo": null,
+      "plataforma": "ambas",
+      "descripcion": "Cliente HTTP para servicios externos. No hay rama del catálogo que lo contenga.",
+      "firmas": {
+        "paquetes": [
+          "http",
+          "rhttp"
+        ],
+        "declaraciones": []
+      },
+      "esperados": [
+        {
+          "rol": "cliente",
+          "patron": "package:http/|package:rhttp/"
+        }
+      ],
+      "evidencia": [
+        "lib/sync/authenticated_rpc_http_client.dart",
+        "lib/services/windows_update_http_client.dart",
+        "lib/analytics/windows_install_analytics_service.dart"
+      ]
+    }
+  ]
+}

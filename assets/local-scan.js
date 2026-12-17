@@ -3,6 +3,7 @@
 // (scripts/check-local-reader.mjs). Nunca escribe, nunca ejecuta código del proyecto y
 // nunca guarda contenido de archivos: solo metadatos (rutas, tamaños, hashes, conteos).
 
+import { extraerMenciones } from "./provincias-model.mjs";
 export const ROOTS = ["lib", "android", "windows", "assets", "test", "docs", ".github"];
 export const TOP_FILES = ["pubspec.yaml", "pubspec.lock", "analysis_options.yaml", "README.md", ".gitignore", ".gitattributes"];
 
@@ -19,7 +20,7 @@ const SENSITIVE_PATH = [
 const SENSITIVE_NAME = /(secret|credential|password|apikey|api_key|keystore)/i;
 // Binarios pesados: se comparan por tamaño, nunca se leen.
 const BINARY_EXT = /\.(pmtiles|pdf|png|jpe?g|gif|webp|ico|ttf|otf|woff2?|mp4|mp3|zip|gz|tar|7z|jar|aar|apk|aab|so|dll|exe|dylib|bin|db|sqlite|mbtiles)$/i;
-const TEXT_EXT = /\.(dart|md|ya?ml|gradle|kts|kt|java|cpp|cc|c|h|cmake|xml|json|txt|sh|ps1|gitignore|gitattributes)$/i;
+const TEXT_EXT = /\.(dart|md|ya?ml|gradle|kts|kt|java|cpp|cc|c|h|cmake|xml|json|txt|sh|ps1|gitignore|gitattributes|sha256)$/i;
 export const READ_LIMIT = 1024 * 1024;      // por encima de 1 MB no se analiza el texto
 export const HASH_LIMIT = 8 * 1024 * 1024;  // por encima de 8 MB no se calcula el hash
 
@@ -344,6 +345,8 @@ function analyzeText(rel, text, known) {
     rec.platformChecks = (text.match(/Platform\.is[A-Z]\w*|kIsWeb|defaultTargetPlatform|TargetPlatform\.\w+/g) || []).length;
     rec.channels = [...text.matchAll(/(?:MethodChannel|EventChannel)\(\s*['"]([^'"]+)['"]/g)].map((m) => m[1]);
     rec.testCalls = (text.match(/\b(testWidgets|test)\s*\(/g) || []).length;
+    // Identificadores en mayúscula que usa el test (no texto): sirven para asociarlo a su código sin import directo.
+    if (rec.kind === "test") rec.usos = [...new Set([...text.matchAll(/\b[A-Z][A-Za-z0-9]{3,}\b/g)].map((m) => m[0]))].slice(0, 300);
   } else if (/\.(kt|java|cpp|cc|c|h|xml|gradle|kts|cmake)$/.test(rel)) {
     rec.kind = "nativo";
     rec.channels = [...text.matchAll(/(?:MethodChannel|EventChannel)\s*\([^)]*?"([^"]+)"/g)].map((m) => m[1]);
@@ -360,6 +363,7 @@ function analyzeText(rel, text, known) {
     rec.kind = "pubspec";
     rec.pubspec = parsePubspec(text);
   }
+  rec.menciones = extraerMenciones(rel, text); // solo identificadores, nunca el texto
   return rec;
 }
 
@@ -393,7 +397,7 @@ export async function analyzeCode(adapter, { listing, tracked, ignore, prev, ful
   const changed = new Set();
   for (const p of analyzable) {
     const old = prevFiles[p];
-    if (!old || old.sig !== sigOf(listing.get(p))) { todo.add(p); changed.add(p); }
+    if (!old || old.sig !== sigOf(listing.get(p)) || !("menciones" in old)) { todo.add(p); changed.add(p); }
   }
   if (!full && prev) {
     for (const p of Object.keys(prev.files)) if (!known.has(p)) changed.add(p);
@@ -609,6 +613,7 @@ export async function scanRepository(adapter, { prev = null, full = false } = {}
       byModule,
     },
     excluded: { ...counts, sensitiveUntracked: status.sensitiveUntracked },
+    archivosProvinciales: [...listing.entries()].filter(([p]) => p.startsWith("assets/maps/") && /\.(pmtiles|sha256)$/.test(p)).map(([p, i]) => ({ path: p, size: i.size })),
     code: { files: code.files, reanalyzed: code.reanalyzed, analyzable: code.analyzableCount, summary },
     hashCache,
     limits: [

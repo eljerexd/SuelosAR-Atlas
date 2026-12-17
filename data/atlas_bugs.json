@@ -66,7 +66,7 @@
       "priority": "P2",
       "priorityBasis": "Afecta una parte de la función de descarga. Hay alternativa: reiniciar la app muestra la capa. Propuesta del asistente, pendiente de confirmación del responsable.",
       "priorityConfirmed": false,
-      "state": "abierto",
+      "state": "cerrado",
       "possibleCause": "La app no actualiza el estado de la descarga ni refresca la capa al terminar. No revisado en el código.",
       "confirmedCause": null,
       "impact": "La descarga parece no terminar y la capa no aparece sin reiniciar la app.",
@@ -118,6 +118,26 @@
           "type": "log",
           "ref": "scratchpad tb_now2.xml",
           "note": "Córdoba «Disponible offline», 74 MB."
+        },
+        {
+          "type": "registro",
+          "ref": "b001-analisis-codigo-instalacion-2026-12-17",
+          "note": "2026-12-17 (asistente, copia de trabajo): análisis de código y prueba de la espera de instalación. (1) lib/gis/pmtiles_delivery_channel.dart installAndWait: 3 pruebas con eventos simulados del bridge pasan (test/atlas_validation/pmtiles_install_wait_test.dart, copia): INSTALLED de la misma sesión termina la espera; INSTALLED emitido antes de que install() devuelva la sesión también; INSTALLED de otra sesión queda hasta el timeout. (2) El refresco de assets (PmtilesAssetRefresher, refresh-then-probe) ya está en el historial desde 6860fda, incluido en el tag v1.8.0; la versión del celular (1.8.1+29) es posterior, así que el código de corrección probablemente estaba en el build que falla. (3) Causa no determinada: queda por verificar en el celular si Play no emite INSTALLED para la sesión, si el evento se pierde en el bridge nativo o si falla la verificación posterior. Hace falta logcat (SuelosArPad, PmtilesDelivery) durante una descarga; el celular no estaba conectado en esta sesión (adb sin dispositivos)."
+        },
+        {
+          "type": "registro",
+          "ref": "b001-corrida-2-celular-2026-12-17",
+          "note": "2026-12-17, corrida 2 en el celular (1.8.1 código 29, Google Play, logcat activo): se borró Córdoba desde la app y se volvió a descargar. Log (scratchpad logs/b001_logcat_device2_final.txt): sesión 81 pending → downloading (76 930 471 bytes totales) → installing 15:43:41 → installed 15:43:42 → refresh de assets (5 APK, sin error). Pantalla del responsable: «Disponible offline» sin reiniciar la app. Resultado: en esta corrida no se reprodujo el estado trabado en «Descargando mapas…». Pendiente: confirmar en el mapa que la capa de Córdoba se dibuja sin reiniciar. Durante la corrida, Play ya no reportaba Santa Fe ni Buenos Aires como instalados (el log muestra un deferredUninstall de Santa Fe a las 15:42:31)."
+        },
+        {
+          "type": "registro",
+          "ref": "b001-corrida-3-celular-2026-12-17",
+          "note": "2026-12-17, corrida 3 en el celular (logcat en scratchpad logs/b001_logcat_device3_final.txt): el responsable descargó Santa Fe (sesión 82, 15:44:53 → installed 15:45:23,9) y luego Buenos Aires (sesión 83, arrancó 15:45:24,5, 0,6 s después de que terminó Santa Fe). Las tres instalaciones seguidas (Córdoba, Santa Fe, Buenos Aires) pasaron a installed con refresh de assets sin errores, y ninguna se trabó en «Descargando». Lectura: el arranque de la sesión 83 justo después de terminar la 82 es coherente con la cola de instalaciones en pmtiles_delivery_channel.dart (installAndWait), aunque el momento del toque de Buenos Aires no quedó registrado. Estado: B-001 no reproducido en 3 instalaciones seguidas. Sigue abierto hasta confirmar en el mapa que la capa aparece sin reiniciar."
+        },
+        {
+          "type": "registro",
+          "ref": "b001-confirmacion-responsable-2026-12-17",
+          "note": "2026-12-17, confirmación del responsable en el chat: tras la corrida 3 (Córdoba, Santa Fe y Buenos Aires descargadas en el mismo build 1.8.1 código 29), la capa de Córdoba se ve en el mapa sin reiniciar la app. Lectura: en esta sesión el síntoma no se reprodujo. La causa no está identificada: el fallo original (PF-005, 2026-12-17) y estas descargas corren el mismo build, así que el problema parece intermitente. Pendiente decidir si el bug se cierra como no reproducido o se mantiene abierto con seguimiento."
         }
       ],
       "detectedAt": "2026-12-17",
@@ -151,9 +171,60 @@
           "date": "2026-12-17",
           "event": "Prioridad propuesta",
           "detail": "P2. Sin confirmar por el responsable."
+        },
+        {
+          "date": "2026-12-17",
+          "event": "Estado",
+          "detail": "Abierto → Cerrado. No reproducido en tres instalaciones seguidas (Córdoba, Santa Fe, Buenos Aires) en el mismo build 1.8.1 código 29, con logcat activo; la capa de Córdoba se ve en el mapa sin reiniciar la app (confirmado por el responsable). La causa del fallo original (PF-005) no está identificada: el bug queda cerrado como no reproducido, sin corrección de código."
         }
       ],
-      "closure": null
+      "closure": {
+        "date": "2026-12-17",
+        "evidence": [
+          {
+            "type": "captura",
+            "ref": "scratchpad pf005_antes_reinicio.png",
+            "note": "Mensaje «Descargando mapas...» con 100 %."
+          },
+          {
+            "type": "log",
+            "ref": "scratchpad tb_fallo_antes.xml",
+            "note": "Volcado de pantalla antes del reinicio."
+          },
+          {
+            "type": "captura",
+            "ref": "scratchpad pf005_despues_reinicio_mapa.png",
+            "note": "Capa de Córdoba después del reinicio."
+          },
+          {
+            "type": "log",
+            "ref": "scratchpad tb_now2.xml",
+            "note": "Córdoba «Disponible offline», 74 MB."
+          },
+          {
+            "type": "registro",
+            "ref": "b001-analisis-codigo-instalacion-2026-12-17",
+            "note": "2026-12-17 (asistente, copia de trabajo): análisis de código y prueba de la espera de instalación. (1) lib/gis/pmtiles_delivery_channel.dart installAndWait: 3 pruebas con eventos simulados del bridge pasan (test/atlas_validation/pmtiles_install_wait_test.dart, copia): INSTALLED de la misma sesión termina la espera; INSTALLED emitido antes de que install() devuelva la sesión también; INSTALLED de otra sesión queda hasta el timeout. (2) El refresco de assets (PmtilesAssetRefresher, refresh-then-probe) ya está en el historial desde 6860fda, incluido en el tag v1.8.0; la versión del celular (1.8.1+29) es posterior, así que el código de corrección probablemente estaba en el build que falla. (3) Causa no determinada: queda por verificar en el celular si Play no emite INSTALLED para la sesión, si el evento se pierde en el bridge nativo o si falla la verificación posterior. Hace falta logcat (SuelosArPad, PmtilesDelivery) durante una descarga; el celular no estaba conectado en esta sesión (adb sin dispositivos)."
+          },
+          {
+            "type": "registro",
+            "ref": "b001-corrida-2-celular-2026-12-17",
+            "note": "2026-12-17, corrida 2 en el celular (1.8.1 código 29, Google Play, logcat activo): se borró Córdoba desde la app y se volvió a descargar. Log (scratchpad logs/b001_logcat_device2_final.txt): sesión 81 pending → downloading (76 930 471 bytes totales) → installing 15:43:41 → installed 15:43:42 → refresh de assets (5 APK, sin error). Pantalla del responsable: «Disponible offline» sin reiniciar la app. Resultado: en esta corrida no se reprodujo el estado trabado en «Descargando mapas…». Pendiente: confirmar en el mapa que la capa de Córdoba se dibuja sin reiniciar. Durante la corrida, Play ya no reportaba Santa Fe ni Buenos Aires como instalados (el log muestra un deferredUninstall de Santa Fe a las 15:42:31)."
+          },
+          {
+            "type": "registro",
+            "ref": "b001-corrida-3-celular-2026-12-17",
+            "note": "2026-12-17, corrida 3 en el celular (logcat en scratchpad logs/b001_logcat_device3_final.txt): el responsable descargó Santa Fe (sesión 82, 15:44:53 → installed 15:45:23,9) y luego Buenos Aires (sesión 83, arrancó 15:45:24,5, 0,6 s después de que terminó Santa Fe). Las tres instalaciones seguidas (Córdoba, Santa Fe, Buenos Aires) pasaron a installed con refresh de assets sin errores, y ninguna se trabó en «Descargando». Lectura: el arranque de la sesión 83 justo después de terminar la 82 es coherente con la cola de instalaciones en pmtiles_delivery_channel.dart (installAndWait), aunque el momento del toque de Buenos Aires no quedó registrado. Estado: B-001 no reproducido en 3 instalaciones seguidas. Sigue abierto hasta confirmar en el mapa que la capa aparece sin reiniciar."
+          },
+          {
+            "type": "registro",
+            "ref": "b001-confirmacion-responsable-2026-12-17",
+            "note": "2026-12-17, confirmación del responsable en el chat: tras la corrida 3 (Córdoba, Santa Fe y Buenos Aires descargadas en el mismo build 1.8.1 código 29), la capa de Córdoba se ve en el mapa sin reiniciar la app. Lectura: en esta sesión el síntoma no se reprodujo. La causa no está identificada: el fallo original (PF-005, 2026-12-17) y estas descargas corren el mismo build, así que el problema parece intermitente. Pendiente decidir si el bug se cierra como no reproducido o se mantiene abierto con seguimiento."
+          }
+        ],
+        "reason": "no_reproducido",
+        "note": "No reproducido en tres instalaciones seguidas (Córdoba, Santa Fe, Buenos Aires) en el mismo build 1.8.1 código 29, con logcat activo; la capa de Córdoba se ve en el mapa sin reiniciar la app (confirmado por el responsable). La causa del fallo original (PF-005) no está identificada: el bug queda cerrado como no reproducido, sin corrección de código."
+      }
     },
     {
       "id": "B-002",
@@ -218,6 +289,16 @@
           "type": "log",
           "ref": "fase5d_corr_win_lifecycle.log",
           "note": "Windows, corrida con expectativas corregidas: FAIL en la aserción del síntoma."
+        },
+        {
+          "type": "log",
+          "ref": "scratchpad/logs/b002_remount_win.log (copia suelosar_limpia, prueba de remonte)",
+          "note": "2026-12-17, workaround «remontar el mapa al volver del visor» (copia aislada, prueba de ciclo de vida, Windows): al cerrar una ruta encima del mapa se asignó una GlobalKey nueva al MapLibreMap (_handleRouteOcclusionChanged en gis_map_screen.dart). Resultado: FALLA en el primer ciclo del visor con «Status.invalidArgument: source already exists» en MapLibreEngine._syncNativeAnnotationSourcesNow (maplibre_engine.dart:1516, al agregar la fuente vacía). La prueba no llegó a medir símbolos tras reanudar, así que no hay evidencia de recuperación ni de los ciclos siguientes. Hipótesis no verificada: el motor conserva referencias del mapa anterior (fuentes y estilo) y supone el mismo mapa nativo. Cambio revertido en la copia. No probado en Android. Por instrucción del responsable, no se probaron más soluciones especulativas."
+        },
+        {
+          "type": "informe",
+          "ref": "diagnóstico por código, 2026-12-17 (registrado en esta evidencia)",
+          "note": "2026-12-17, diagnóstico por código (sin cambios al motor ni a la copia; B-002 sigue abierto). DEMOSTRADO: (1) El FFI documenta que getLoadedStyleJson devuelve una copia del último documento de estilo analizado con éxito, no el estilo vivo: las fuentes agregadas después no aparecen. (2) StyleSources (maplibre_platform_interface) es un caché en Dart llenado una sola vez al cargar el estilo; luego sigue solo los cambios hechos por esa vía. (3) En el remonte, el mapa nativo ya tenía la fuente «suelosar-city-annotations» mientras el caché decía que no existía: «source already exists» en MapLibreEngine._syncNativeAnnotationSourcesNow (línea 1516). En el log no hay error de add anterior. (4) La pausa de render la dispara TickerMode, Visibility o IndexedStack; el mapa conserva estilo, cámara y teselas (documentado en el plugin). (5) La sincronización de anotaciones está serializada (_nativeAnnotationSyncFuture y _sourceInstallQueue), así que dos sincronizaciones en paralelo no explican el error. HIPÓTESIS (no verificada): el mapa nuevo del remonte comparte o hereda estado nativo del anterior (fuentes ya creadas), y el caché nunca lo ve. Pérdida de símbolos tras reanudar: causa no establecida; el mapa no se recrea en la pausa, así que el problema está en el estado de colocación de símbolos del render nativo. EVIDENCIA FALTANTE: identidad (handle) del mapa nativo antes y después del remonte; lista de fuentes nativas tras el remonte; registro de cuándo se pausa y reanuda la colocación de símbolos por frame. Alternativas en orden de invasividad: (A) forzar re-colocación de símbolos al reanudar cambiando una propiedad de diseño de la capa (archivo: maplibre_engine.dart); (B) remonte con motor nuevo y eliminación del anterior (existe precedente en gis_map_screen.dart); (C) dibujar localidades fuera del render nativo de símbolos; (D) compilar MapLibre desde su código fuente (diferido por instrucción)."
         }
       ],
       "detectedAt": "2026-12-17",

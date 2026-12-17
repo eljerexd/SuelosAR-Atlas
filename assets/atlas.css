@@ -955,3 +955,27 @@ textarea.bt-input { min-height: 80px; resize: vertical; }
 .explorer[data-view="panel"] > .tree,
 .explorer[data-view="panel"] > .process { display: none !important; }
 .explorer[data-view="panel"] > .control { flex: 1 1 auto; }
+
+/* Monitor local (sección del diálogo de Proyecto local). Tokens de :root; color y texto juntos. */
+.monitor-section { border-top: 1px solid var(--line); margin-top: 12px; padding-top: 12px; font-size: var(--fs-sm, 14px); }
+.monitor-section h3 { margin: 0 0 6px; font-size: var(--fs-md, 16px); }
+.monitor-section .monitor-sub { margin: 14px 0 6px; font-size: var(--fs-sm, 14px); color: var(--text); }
+.monitor-state { margin: 0 0 4px; font-weight: 600; color: var(--text); }
+.monitor-state[data-state="on"]::before { content: "● "; color: var(--brand); }
+.monitor-state[data-state="off"]::before { content: "○ "; color: var(--text-3); }
+.monitor-help { margin: 4px 0; color: var(--text-2); overflow-wrap: anywhere; }
+.monitor-error { margin: 6px 0; color: var(--err); font-weight: 600; }
+.monitor-row { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: 8px 0; }
+.monitor-row .btn { min-height: 44px; }
+.monitor-list { margin: 4px 0; padding-left: 18px; color: var(--text-2); }
+.monitor-code { margin: 6px 0; padding: 8px 10px; border: 1px solid var(--line-2); border-radius: var(--r-sm); background: var(--bg-2); color: var(--text); white-space: pre-wrap; overflow-wrap: anywhere; font-size: var(--fs-xs, 12px); }
+.monitor-card { margin: 10px 0; padding: 10px 12px; border: 1px solid var(--line-2); border-radius: var(--r); background: var(--surface); }
+.monitor-card strong { color: var(--text); }
+.monitor-pill { display: inline-flex; align-items: center; min-height: 24px; padding: 0 8px; border-radius: 999px; border: 1px solid var(--c, var(--line-2)); color: var(--text); font-size: var(--fs-xs, 12px); }
+.monitor-pill[data-estado="IDENTIFICADO"] { --c: var(--st-EN_DESARROLLO); }
+.monitor-pill[data-estado="DETECTADO"] { --c: var(--st-PENDIENTE); }
+.monitor-pill[data-estado="PROPUESTA"] { --c: var(--st-INVESTIGAR); }
+.monitor-pill[data-estado="INCORPORADO"] { --c: var(--st-IMPLEMENTADO); }
+.monitor-pill[data-estado="VALIDADO"] { --c: var(--brand); }
+.monitor-evidence { margin-top: 8px; padding-top: 6px; border-top: 1px dashed var(--line-2); }
+@media (prefers-reduced-motion: reduce) { .monitor-section * { transition: none !important; } }

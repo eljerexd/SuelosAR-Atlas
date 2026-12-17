@@ -128,8 +128,11 @@ test("el siguiente id sigue a los existentes", () => {
 
 // ---------- Reglas de cambio (usadas por el script) ----------
 
+// Copia de B-001 explícitamente abierta: las pruebas no dependen del estado actual del registro oficial.
+const b001Abierto = () => ({ ...clone(byId("B-001")), state: "abierto", closure: null });
+
 test("cerrar exige corregido y una validación con evidencia", () => {
-  const b = clone(byId("B-001"));
+  const b = b001Abierto();
   assert.match(M.applyChange(b, { type: "estado", value: "cerrado", note: "" }, TODAY).error, /marcarlo como corregido/);
   const fixed = M.applyChange(b, { type: "estado", value: "corregido_pendiente_validacion", note: "Se cambió el cierre." }, TODAY).bug;
   const noEvidence = M.applyChange(fixed, { type: "ocurrencia", occurrence: { date: TODAY, kind: "validacion", origin: "validacion_manual", platform: "android", observed: "Aparece la capa." } }, TODAY).bug;
@@ -139,6 +142,19 @@ test("cerrar exige corregido y una validación con evidencia", () => {
   assert.equal(closed.error, undefined);
   assert.equal(closed.bug.closure.occurrenceId, withEvidence.occurrences.at(-1).id);
   assert.deepEqual(M.validateBug(closed.bug), []);
+});
+
+test("cerrar como no reproducido exige estar abierto, evidencia y motivo; no pide validación de arreglo", () => {
+  const b = clone(byId("B-001"));
+  b.state = "abierto";
+  assert.match(M.applyChange(b, { type: "estado", value: "cerrado", note: "x" }, TODAY).error, /corregido/);
+  assert.match(M.applyChange(b, { type: "estado", value: "cerrado", motivo: "no_reproducido", note: "" }, TODAY).error, /Explicar/);
+  assert.match(M.applyChange({ ...b, evidence: [] }, { type: "estado", value: "cerrado", motivo: "no_reproducido", note: "No aparece." }, TODAY).error, /evidencia/);
+  const ok = M.applyChange(b, { type: "estado", value: "cerrado", motivo: "no_reproducido", note: "No aparece en tres instalaciones seguidas y la capa se ve en el mapa." }, TODAY);
+  assert.equal(ok.error, undefined);
+  assert.equal(ok.bug.state, "cerrado");
+  assert.equal(ok.bug.closure.reason, "no_reproducido");
+  assert.deepEqual(M.validateBug(ok.bug), []);
 });
 
 test("confirmar un posible bug exige prioridad y motivo en el mismo cambio; la prioridad no se asigna antes", () => {
@@ -182,7 +198,7 @@ test("importar: agrega reportes nuevos, no duplica ocurrencias y no cambia estad
   const payload = {
     schemaVersion: 3, origen: "atlas-local",
     bugs: [
-      { ...clone(byId("B-001")), occurrences: [{ id: "O-9", date: TODAY, kind: "deteccion", origin: "prueba_dispositivo", platform: "android", observed: "Nueva.", evidence: [] }], state: "corregido_pendiente_validacion", priority: "P0" },
+      { ...b001Abierto(), occurrences: [{ id: "O-9", date: TODAY, kind: "deteccion", origin: "prueba_dispositivo", platform: "android", observed: "Nueva.", evidence: [] }], state: "corregido_pendiente_validacion", priority: "P0" },
       { ...M.buildQuickBug({ title: "Importado", description: "d", priority: "P2" }, { id: "B-005", today: TODAY }).bug },
     ],
   };
@@ -190,7 +206,7 @@ test("importar: agrega reportes nuevos, no duplica ocurrencias y no cambia estad
   assert.equal(first.report.nuevos, 1);
   assert.equal(first.report.ocurrencias, 1);
   assert.ok(first.report.ignorados.some((x) => /B-001/.test(x)));
-  assert.equal(first.local.bugs["B-001"].bug.state, "abierto");
+  assert.equal(first.local.bugs["B-001"].bug.state, byId("B-001").state, "la copia local no cambia el estado oficial");
   assert.equal(M.importLocal(first.local, payload, official).report.ocurrencias, 0, "importar dos veces no duplica");
 });
 

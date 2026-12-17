@@ -11,20 +11,20 @@
         "no_implementado": 5
       },
       "validation": {
-        "no_probado": 7,
-        "automatizadas": 2,
-        "ejecutadas": 1,
-        "funcional": 57,
+        "no_probado": 4,
+        "automatizadas": 0,
+        "ejecutadas": 5,
+        "funcional": 56,
         "produccion": 0,
         "fallida": 3,
-        "inconclusa": 0
+        "inconclusa": 2
       },
       "problemsOpen": 10,
       "manualPending": 8,
       "atlasTests": {
-        "file": "tests/atlas.test.mjs + tests/control.test.mjs",
-        "total": 69,
-        "pass": 69,
+        "file": "tests/atlas.test.mjs + tests/control.test.mjs + tests/control-importacion.test.mjs",
+        "total": 72,
+        "pass": 72,
         "fail": 0
       }
     }

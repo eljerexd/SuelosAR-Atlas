@@ -228,7 +228,7 @@
             "implementation": "completa",
             "implementationNote": "Paridad implementada en el código: ambos motores implementan SoilMapEngine. En la ruta de flutter_map, polígonos, marcadores, mediciones, capa de referencia y resaltado de provincias los dibuja GisMapScreen mediante sus children. Falta validar la paridad visual y la carga de MapLibre en Windows.",
             "validation": "fallida",
-            "validationNote": "Fallida (defecto abierto, P-002). La prueba de reanudación de MapLibre (maplibre_lifecycle_camera_profile_test) falla en Windows (00:43) y en Android (emulador-5554, flavor beta, 01:09) con el síntoma «menos de 73 / 36 símbolos de localidad tras reanudar» (Fase 5D, sección 17, 2026-12-17). Además, gis_interactive en Android terminó con TEST_ERROR por el arnés (Fase 5B, P-004). Fuente: docs/ATLAS_VALIDACION_FASE5D.md. Snapshot 2026-12-17.",
+            "validationNote": "CONCLUSIÓN: FALLIDA. Defecto reproducido en esta sesión: test/integration_test maplibre_lifecycle_camera_profile_test.dart falla en Windows (0 símbolos tras reanudar, antes 73) y en Android emulador beta (0, antes 36). Alcance: la reanudación del render del motor; el resto del motor no se evaluó aquí. Causa no confirmada (ver P-002). Lo que sí funciona en el mismo test: restaura referencias y perfila la cámara. Intentos de corrección descartados en la copia: invalidar caché de la fuente, alternar visibilidad de capas, forzar reescritura de fuente. Auditoría 2026-12-17 (copia de trabajo, HEAD 7388ea4). Android sin resultado válido en gis_interactive (P-004) sigue abierto.",
             "paths": [
               "lib/gis/engine"
             ],
@@ -914,7 +914,7 @@
             "status": "VALIDACION_PENDIENTE",
             "implementation": "completa",
             "validation": "fallida",
-            "validationNote": "Fallida (defecto abierto, P-001). PDF → mapa: los símbolos de localidades no vuelven tras reanudar, reproducido en Android y Windows con la beta (Fases 5B, 5C y 5D; causa indeterminada). El registro de página inicial sí pasa (Rafaela, 5/5 en ambas plataformas, Fase 5D). Aparte, PF-001 (PR-001, 2026-12-17): PASS confirmado por el responsable en el celular con SuelosAR estable 1.8.1 (código 29). Ese PASS no cierra el defecto del código bajo prueba; MV-001 sigue pendiente. Snapshot 2026-12-17.",
+            "validationNote": "CONCLUSIÓN: FALLIDA. Mismo defecto reproducido por la ruta PDF → mapa de la prueba de ciclo de vida, en Windows y en Android emulador (símbolos 0 tras volver del visor). Lo que sigue funcionando: el registro de la página inicial (Rafaela, 5/5 en ambas plataformas, Fase 5D) y los PDF de Santa Fe y Córdoba que abren y tienen páginas válidas (ver prov-sf y prov-cba). El visor en el celular no se volvió a probar. Auditoría 2026-12-17 (copia de trabajo, HEAD 7388ea4). ",
             "paths": [
               "lib/screens/pdf_viewer_screen.dart"
             ],
@@ -989,8 +989,8 @@
             "status": "PARCIAL",
             "implementation": "parcial",
             "implementationNote": "Solo vincula por nombre de serie. No existe una tabla explícita de correspondencia entre unidades y cartas.",
-            "validation": "no_probado",
-            "validationNote": "Sin pruebas específicas identificadas.",
+            "validation": "ejecutadas",
+            "validationNote": "CONCLUSIÓN: VALIDADA PARCIALMENTE. Pruebas de resolución de series ejecutadas en la copia: 44 pasan (cordoba_alpha_registration, cordoba_series_repository, santa_fe_pdf_resolution_order, santa_fe_province_config, series_pdf_ambiguity). Cruce de datos (auditoría 2026-12-17): Córdoba, SERIE1 y SERIE2 y SERIE5 coinciden 100 % con los nombres del índice; las etiquetas no coincidentes de SERIE3 y SERIE4 son categorías (roca expuesta, suelos menores), no series. Santa Fe, SERIE1 y SERIE4 coinciden por código 100 %; SERIE2 y SERIE3 tienen códigos sin entrada (nq, ave1, nqv-rta, pma); SERIE5 y SERIE6 tienen valores numéricos (0,925; 0,45; 0). No verificado: abrir el PDF en el dispositivo desde la vinculación. Auditoría 2026-12-17 (copia de trabajo, HEAD 7388ea4). ",
             "paths": [
               "lib/gis/series_resolver.dart"
             ],
@@ -1052,7 +1052,7 @@
             "implementation": "no_implementado",
             "implementationNote": "Las memorias descriptivas y los mapas asociados no están cargados en soil_maps.json.",
             "validation": "no_probado",
-            "validationNote": "No hay contenido que probar.",
+            "validationNote": "CONCLUSIÓN: NO IMPLEMENTADA (verificado). assets/data/soil_maps.json tiene 386 entradas y en todas el campo de memoria descriptiva y el de mapa están vacíos; la provincia también está vacía en las 386. No hay memorias ni mapas asociados que validar. Auditoría 2026-12-17 (copia de trabajo, HEAD 7388ea4). Validación pendiente hasta que existan.",
             "paths": [
               "assets/data/soil_maps.json"
             ],
@@ -1103,17 +1103,18 @@
                 "id": "ba-villarino",
                 "title": "Villarino y Patagones",
                 "description": "Incorporación de la capa candidata a la cartografía activa.",
-                "status": "PENDIENTE",
-                "implementation": "no_implementado",
-                "implementationNote": "La capa candidata de 2.816 polígonos no está incorporada al PMTiles activo. Su origen está fuera del repositorio.",
+                "status": "EN_DESARROLLO",
+                "implementation": "parcial",
+                "implementationNote": "Hay desarrollo activo sin commit en la copia de trabajo de SuelosAR (cambios del 13 al 15 de diciembre de 2026): límites de cobertura hasta -41,05° en lib/gis/map_coverage.dart, pruebas de regresión de Villarino y Patagones en test/multi_coverage_repository_test.dart, metadatos con 516 entradas PAT- y 568 VIL- en assets/data/buenos_aires_feature_metadata.json, y un PMTiles activo modificado el 15/12/2026 cuya cabecera llega a -41,05°. Falta confirmar que la capa completa esté en el PMTiles activo y que las pruebas se ejecuten; no hay validación funcional.",
                 "validation": "no_probado",
-                "validationNote": "No hay contenido que probar.",
+                "validationNote": "Validación pendiente: no hay pruebas ejecutadas ni validación funcional registradas para esta funcionalidad. Auditoría 2026-12-17 (copia de trabajo de SuelosAR, HEAD 7388ea4): la conclusión anterior «no implementada» no consideraba los cambios sin commit y queda superada por esta evidencia.",
                 "paths": [
                   "lib/gis/province_config.dart"
                 ],
                 "pending": [
-                  "Capa candidata de 2.816 polígonos no incorporada al PMTiles activo.",
-                  "Origen de la capa fuera del repositorio; no versionada aquí."
+                  "Confirmar que la capa completa de 2.816 polígonos esté en el PMTiles activo (el archivo cambió el 15/12/2026).",
+                  "Confirmar que las pruebas de Villarino y Patagones se ejecuten y pasen.",
+                  "Versionar los cambios sin commit de la copia de trabajo (o confirmar que no se publicarán)."
                 ],
                 "platforms": {
                   "scope": "unverified",
@@ -1121,9 +1122,11 @@
                   "evidence": []
                 },
                 "kind": "funcionalidad",
-                "notes": [],
+                "notes": [
+                  "Actualizado el 2026-12-17 con evidencia de desarrollo activo sin commit (ver implementationNote). Estado EN_DESARROLLO: no implica integración funcional ni validación."
+                ],
                 "dependencies": [],
-                "evidence": "Implementación: lib/gis/province_config.dart. Pruebas automatizadas (existen; no ejecutadas en esta auditoría): ninguna específica identificada. Validación funcional: ninguna registrada para la rama beta auditada. Producción: no verificada. Última auditoría: 2026-12-16."
+                "evidence": "Implementación: lib/gis/map_coverage.dart y lib/gis/province_config.dart (cambios sin commit); assets/data/buenos_aires_feature_metadata.json (sin commit); assets/maps/soil_polygons.pmtiles (modificado el 15/12/2026, local-only). Pruebas: test/multi_coverage_repository_test.dart (sin commit, no ejecutadas en esta auditoría). Validación funcional: ninguna registrada. Producción: no verificada. Última auditoría: 2026-12-17."
               }
             ],
             "localOnlyPaths": [
@@ -1159,7 +1162,7 @@
             "implementation": "parcial",
             "implementationNote": "La carta regional assets/pdfs_santa_fe/mapa_suelos_santa_fe.pdf está conectada: assets/data/santa_fe_series_index.json la usa (213 series con rango de páginas) y SuelosAR resuelve la serie por código. No figura en assets/data/soil_maps.json (catálogo de cartas por serie). La correspondencia polígono ↔ serie ↔ carta no está verificada: el PMTiles de polígonos no se pudo leer desde Atlas.",
             "validation": "ejecutadas",
-            "validationNote": "Pruebas ejecutadas (Fases 5B y 5C): visor PDF de Santa Fe, 5/5 en Windows (fase5b_santa_fe_win_r1.log) y 5/5 en Android (emulador-5554, beta; fase5b_android_santa_fe_r1.log). Registro de página inicial en Rafaela (página 493) PASS en ambas plataformas (Fase 5D). Cobertura parcial: no hay registro de otras localidades. Snapshot 2026-12-17.",
+            "validationNote": "CONCLUSIÓN: VALIDADA PARCIALMENTE. Demostrado: el PMTiles de Santa Fe se lee y decodifica (85 features en el nivel mínimo); SERIE1 y SERIE4 coinciden por código 100 % con el índice; las páginas del PDF (640) cubren el rango del índice (máx. 638 con offset 12). Visor en Windows y Android (5/5 cada uno) y registro de Rafaela (página 493) en ambas plataformas (Fases 5B-5D). No demostrado: correspondencia polígono ↔ serie ↔ carta por inspección visual; códigos sin entrada en SERIE2 y SERIE3 (nq, ave1, nqv-rta, pma) y valores numéricos en SERIE5 y SERIE6; cobertura de todos los niveles de zoom. Auditoría 2026-12-17 (copia de trabajo, HEAD 7388ea4). ",
             "paths": [
               "assets/maps/santa_fe_soil_polygons.pmtiles",
               "assets/data/santa_fe_series_index.json",
@@ -1204,8 +1207,8 @@
             "status": "PARCIAL",
             "implementation": "parcial",
             "implementationNote": "La carta regional assets/pdfs_cordoba/cordoba_series.pdf está conectada: assets/data/cordoba_series_index.json la usa (409 series, 833 páginas). No figura en assets/data/soil_maps.json. La búsqueda de series es por nombre normalizado; las claves del índice son numéricas y no coinciden con los códigos SIMBC de los polígonos, así que la correspondencia depende del nombre de serie de cada polígono, que no se pudo verificar desde Atlas.",
-            "validation": "automatizadas",
-            "validationNote": "Pruebas existentes: test/cordoba_alpha_registration_test.dart, test/cordoba_feature_metadata_repository_test.dart y test/cordoba_series_repository_test.dart. No ejecutadas en esta auditoría.",
+            "validation": "ejecutadas",
+            "validationNote": "CONCLUSIÓN: VALIDADA PARCIALMENTE. Demostrado: el PMTiles de Córdoba se lee (105 features en el nivel mínimo); SERIE1, SERIE2 y SERIE5 coinciden 100 % con los nombres de cordoba_series_index.json; las etiquetas no coincidentes de SERIE3 y SERIE4 son categorías, no series. El PDF tiene 833 páginas, igual que totalPages del índice; máx. endPage 832. Pruebas ejecutadas: 3 archivos de Córdoba en la copia (pasan). No demostrado: confirmación de que cada polígono tenga su serie en todos los niveles de zoom; prueba en dispositivo. Auditoría 2026-12-17 (copia de trabajo, HEAD 7388ea4). ",
             "paths": [
               "assets/maps/cordoba_soil_polygons.pmtiles",
               "assets/data/cordoba_series_index.json",
@@ -1242,7 +1245,56 @@
             ],
             "kind": "funcionalidad",
             "dependencies": [],
-            "evidence": "Implementación: assets/maps/cordoba_soil_polygons.pmtiles, assets/data/cordoba_series_index.json, assets/pdfs_cordoba. Pruebas automatizadas (existen; no ejecutadas en esta auditoría): test/cordoba_alpha_registration_test.dart, test/cordoba_feature_metadata_repository_test.dart, test/cordoba_series_repository_test.dart. Validación funcional: ninguna registrada para la rama beta auditada. Producción: no verificada. Última auditoría: 2026-12-16."
+            "evidence": "Implementación: assets/maps/cordoba_soil_polygons.pmtiles, assets/data/cordoba_series_index.json, assets/pdfs_cordoba. Pruebas automatizadas (existen; no ejecutadas en esta auditoría): test/cordoba_alpha_registration_test.dart, test/cordoba_feature_metadata_repository_test.dart, test/cordoba_series_repository_test.dart. Validación funcional: ninguna registrada para la rama beta auditada. Producción: no verificada. Última auditoría: 2026-12-16.",
+            "validationEvidence": {
+              "automated": {
+                "executed": true,
+                "date": "2026-12-17",
+                "files": [
+                  "test/cordoba_alpha_registration_test.dart",
+                  "test/cordoba_feature_metadata_repository_test.dart",
+                  "test/cordoba_series_repository_test.dart"
+                ],
+                "scope": "Lógica de datos de Córdoba; no es prueba en dispositivo."
+              }
+            }
+          },
+          {
+            "id": "prov-sl",
+            "title": "San Luis",
+            "description": "Cartografía PMTiles de unidades de suelo, con verificación SHA-256. Todavía no está conectada al mapa.",
+            "status": "EN_DESARROLLO",
+            "implementation": "parcial",
+            "implementationNote": "Están el PMTiles (13,2 MB) y su archivo .sha256; el hash del archivo coincide con el declarado. El PMTiles figura como asset en lib/constants/asset_paths.dart y en pubspec.yaml. Falta lo que hace funcionar una provincia en la app: ProvinceConfig, el registro en MapCoverage.all (hoy solo Buenos Aires, Santa Fe y Córdoba), el repositorio de series y las pruebas. San Luis no aparece en el mapa.",
+            "validation": "no_probado",
+            "validationNote": "Validación pendiente: no hay pruebas, registros de QA ni validación en la app. Como la provincia no se carga en el mapa, no puede validarse hasta que se conecte.",
+            "paths": [
+              "lib/constants/asset_paths.dart",
+              "pubspec.yaml",
+              "assets/maps/san_luis_soil_polygons.pmtiles.sha256"
+            ],
+            "pending": [
+              "Crear ProvinceConfig de San Luis y registrarla en MapCoverage.all.",
+              "Repositorio de series y mapa de referencia de San Luis (no existen en el repositorio).",
+              "Pruebas de integración: no hay ningún test que mencione San Luis.",
+              "Documentación provincial: ningún documento del proyecto la describe.",
+              "Definir si la capa se entrega bajo demanda en Android: el comentario de asset_paths.dart dice que está pendiente (plan 06), y ese plan no está en docs.",
+              "Confirmar la procedencia de la capa: el comentario dice que se construyó con siete hojas INTA; no está verificado."
+            ],
+            "platforms": {
+              "scope": "unverified",
+              "note": "San Luis: no se verificó su implementación por plataforma.",
+              "evidence": []
+            },
+            "kind": "funcionalidad",
+            "notes": [
+              "«San Luis Beltrán» es el nombre de una serie de suelo, no de la provincia. Atlas no la usa como indicio de la provincia."
+            ],
+            "dependencies": [
+              "gis-pmtiles",
+              "gis-capas"
+            ],
+            "evidence": "Implementación: assets/maps/san_luis_soil_polygons.pmtiles (13,2 MB, local en el equipo, sin commit) y su .sha256; lib/constants/asset_paths.dart (sanLuisGisPmTiles); pubspec.yaml (declaración de assets). Sin ProvinceConfig, MapCoverage, repositorio de series ni pruebas. Validación funcional: ninguna. Producción: no verificada. Última auditoría: 2026-12-17."
           },
           {
             "id": "prov-lp",
@@ -1252,7 +1304,7 @@
             "implementation": "no_implementado",
             "implementationNote": "No hay recursos identificados en el repositorio.",
             "validation": "no_probado",
-            "validationNote": "No hay contenido que probar.",
+            "validationNote": "CONCLUSIÓN: NO IMPLEMENTADA (verificado). Búsqueda en lib, assets, tool, supabase y docs: no hay recursos de La Pampa. Las únicas coincidencias son nombres de lugares de Córdoba (Guasapampa, Pampayasta). Auditoría 2026-12-17 (copia de trabajo, HEAD 7388ea4). Validación pendiente.",
             "paths": [],
             "pending": [
               "No hay recursos identificados en el repositorio."
@@ -1275,7 +1327,7 @@
             "implementation": "no_implementado",
             "implementationNote": "No hay recursos identificados ni plan documentado.",
             "validation": "no_probado",
-            "validationNote": "No hay contenido que probar.",
+            "validationNote": "CONCLUSIÓN: NO IMPLEMENTADA (verificado). Es un marcador de investigación: no hay recursos ni código para otras provincias. Auditoría 2026-12-17 (copia de trabajo, HEAD 7388ea4). Validación pendiente.",
             "paths": [],
             "platforms": {
               "scope": "unverified",
@@ -1592,9 +1644,8 @@
             "description": "Gana la versión más reciente (keep_newest_sync_version).",
             "status": "PARCIAL",
             "implementation": "parcial",
-            "implementationNote": "La fusión es por última escritura (updatedAt) en sync_local_merge_store.dart. El estado «conflict» existe en sync_state.dart y markAsConflicted está declarado en SyncRepository, pero no tiene implementación ni llamadas. No hay resolución manual de conflictos.",
-            "validation": "automatizadas",
-            "validationNote": "Prueba existente: test/two_device_sync_simulation_test.dart, que no prueba casos de conflicto específicos. No ejecutada en esta auditoría.",
+            "validation": "inconclusa",
+            "validationNote": "CONCLUSIÓN: INCONCLUSA. Corrección: la implementación no es nula. supabase/migrations/202607150001_sync_schema.sql (y 202607160001_device_pairing.sql) define keep_newest_sync_version, un trigger before update que aplica «gana la versión más reciente» en las tablas de sincronización. Lo que no existe en el cliente: markAsConflicted (declarado en lib/sync/sync_repository.dart, sin implementación ni llamadas) y SyncState.conflict (nunca se asigna). No hay prueba que ejerza el trigger (requiere base de datos Supabase local, no disponible aquí). Las pruebas de emparejamiento y de dos dispositivos no son evidencia de esta resolución. Pendiente: probar el trigger en una base de datos de prueba y decidir si el estado de conflicto del cliente es parte del alcance.",
             "paths": [
               "supabase/migrations/202607150001_sync_schema.sql"
             ],
@@ -1606,14 +1657,14 @@
               ]
             },
             "kind": "funcionalidad",
-            "notes": [],
+            "notes": "Sin implementación funcional de resolución de conflictos de datos. Declaraciones existentes: markAsConflicted (lib/sync/sync_repository.dart) y SyncState.conflict (lib/sync/sync_state.dart). Ninguna se usa en el flujo de sincronización.",
             "pending": [
-              "Usar el estado «conflict» y markAsConflicted: están declarados, pero no se asignan ni se implementan.",
-              "Resolución manual de conflictos: no existe en la app.",
-              "Pruebas de casos de conflicto específicos: no existen."
+              "Implementar la resolución de conflictos de datos en SuelosAR (fuera de Atlas).",
+              "Después de implementar: escribir pruebas de resolución de conflictos y validarlas."
             ],
             "dependencies": [],
-            "evidence": "Implementación: supabase/migrations/202607150001_sync_schema.sql. Pruebas automatizadas (existen; no ejecutadas en esta auditoría): test/two_device_sync_simulation_test.dart. Validación funcional: ninguna registrada para la rama beta auditada. Producción: no verificada. Última auditoría: 2026-12-16."
+            "evidence": "Implementación: supabase/migrations/202607150001_sync_schema.sql. Pruebas automatizadas (existen; no ejecutadas en esta auditoría): test/two_device_sync_simulation_test.dart. Validación funcional: ninguna registrada para la rama beta auditada. Producción: no verificada. Última auditoría: 2026-12-16.",
+            "implementationNote": "El trigger keep_newest_sync_version existe en las migraciones de Supabase. Falta en el cliente: marcado de conflictos (markAsConflicted sin implementación ni llamadas; SyncState.conflict nunca se asigna). Decisión del responsable (2026-12-17): implementación en PARCIAL, en lugar de no implementado."
           },
           {
             "id": "sync-diagnostico",
@@ -1654,8 +1705,8 @@
             "status": "PENDIENTE",
             "implementation": "no_implementado",
             "implementationNote": "Estos datos no se sincronizan. La decisión de sincronizarlos está pendiente (pend-trabajo).",
-            "validation": "no_probado",
-            "validationNote": "No hay contenido que probar.",
+            "validation": "ejecutadas",
+            "validationNote": "CONCLUSIÓN: VALIDADA PARCIALMENTE (por lectura de código, no en ejecución). Confirmado: los favoritos de cartas PDF (pdf.favorite_soil_sheets) no están en el escaneo de sincronización de lib/sync/sync_engine.dart, que solo recorre marcadores, mediciones y favoritos GIS. La configuración: settings.sync_record se elimina al iniciar (lib/services/settings_service.dart) y sync_engine descarta las operaciones de tipo settings. Matiz: los favoritos GIS sí se sincronizan (gis.favorite_soil_features), así que la afirmación debe precisar «favoritos de cartas PDF». Decisión pendiente del responsable sobre si deben sincronizarse. Auditoría 2026-12-17 (copia de trabajo, HEAD 7388ea4). ",
             "paths": [
               "lib/sync/sync_operation.dart",
               "lib/sync/sync_local_merge_store.dart",
@@ -2012,7 +2063,7 @@
             "status": "VALIDACION_PENDIENTE",
             "implementation": "completa",
             "validation": "fallida",
-            "validationNote": "Prueba PF-005 (PR-003, 2026-12-17, celular, estable 1.8.1 código 29, ejecutada por el asistente con adb): la descarga de Córdoba llegó a 100 % pero quedó en «Descargando mapas...» y la capa no quedó disponible hasta reiniciar la app. Bug B-001 abierto. Descarga real desde Google Play confirmada como canal de instalación; MV-007 sigue pendiente de confirmación del responsable.",
+            "validationNote": "CONCLUSIÓN: FALLIDA. Defecto B-001 registrado en el celular (PR-003, PF-005, observado por el asistente con adb y confirmado por el responsable): la descarga de Córdoba llega a 100 % pero la capa no aparece hasta reiniciar la app. Reproducido en el celular el 2026-12-17 con PF-005 (PR-003, FAIL, ejecutado con adb): la descarga llega a 100 % y la capa no aparece hasta reiniciar. El emulador no sirve para esta prueba porque no usa la entrega por Google Play. El responsable confirmó que la descarga anda; no confirmó que la capa aparezca sin reiniciar. Auditoría 2026-12-17 (copia de trabajo, HEAD 7388ea4). ",
             "paths": [
               "android",
               "lib/gis/buenos_aires_pmtiles_delivery.dart"
@@ -2254,8 +2305,8 @@
             "status": "PARCIAL",
             "implementation": "parcial",
             "implementationNote": "soil_metadata.json no lo usa ninguna pantalla, y soil_metadata_service.dart no tiene llamadas fuera de su archivo.",
-            "validation": "no_probado",
-            "validationNote": "Sin pruebas específicas identificadas.",
+            "validation": "ejecutadas",
+            "validationNote": "CONCLUSIÓN: VALIDADA PARCIALMENTE. Verificado: assets/data/soil_metadata.json tiene una sola entrada (Patagones: taxonomía Argiudol Típico), y su único consumidor en lib es lib/services/soil_metadata_service.dart, que ninguna pantalla usa. El estado descrito es correcto. Falta: metadatos de unidades y series; no hay datos que validar más allá de esa entrada. Auditoría 2026-12-17 (copia de trabajo, HEAD 7388ea4). ",
             "paths": [
               "assets/data"
             ],
@@ -2606,8 +2657,8 @@
             "status": "EN_DESARROLLO",
             "implementation": "parcial",
             "implementationNote": "El paquete diferencial y su preflight existen. Aplicarlo desde la interfaz no está validado; el estado es EN_DESARROLLO.",
-            "validation": "ejecutadas",
-            "validationNote": "Preflight ZIP del paquete de prueba (11 entradas, CRC y SHA-256): registro de ejecución de QA del 16/11/2026, rama main. No es validación en la app: el diferencial 1.8.1+26 a 1.8.2+27 desde la interfaz no se ejecutó. Confirmado por el responsable el 2026-12-17.",
+            "validation": "inconclusa",
+            "validationNote": "CONCLUSIÓN: INCONCLUSA. Demostrado en QA (16/11/2026, preflight de ZIP: CRC y SHA-256) y confirmado por el responsable: el generador produce el paquete. No demostrado: la actualización diferencial 1.8.1+26 → 1.8.2+27 desde la interfaz no se ejecutó. Requiere instalar el paquete en el celular o en Windows, lo que no hice en esta auditoría. Pendiente: ejecutar el diferencial en el dispositivo con la versión estable intacta.",
             "paths": [
               "tool/build_windows_differential_package.dart"
             ],

@@ -141,7 +141,7 @@ data/atlas_catalog.json ──────────────────�
 
 Reglas de cálculo en el navegador:
 
-- El resumen cuenta por estado solo las **funcionalidades**: nodos hoja con `kind` «funcionalidad» (70 al 16 de diciembre de 2026). Las 11 herramientas y los 7 elementos de estructura también son hojas, pero se cuentan aparte y no tienen tarjeta. Los 14 nodos estructurales (raíz, ramas y agrupadores) tienen estado asignado, pero no se suman a las tarjetas. La línea del resumen dice cuántos nodos tienen estado asignado (102 de 102) y cuántos son estructurales.
+- El resumen cuenta por estado solo las **funcionalidades**: nodos hoja con `kind` «funcionalidad» (71 al 17 de diciembre de 2026). Las 11 herramientas y los 7 elementos de estructura también son hojas, pero se cuentan aparte y no tienen tarjeta. Los 14 nodos estructurales (raíz, ramas y agrupadores) tienen estado asignado, pero no se suman a las tarjetas. La línea del resumen dice cuántos nodos tienen estado asignado (103 de 103) y cuántos son estructurales.
 - Fechas, commits y actividad vienen de `repo_status.json`.
 - No se muestran porcentajes de avance.
 
@@ -336,7 +336,7 @@ Seguridad del render: el contenido se escribe con `textContent` y nodos DOM. No 
 - **Navegar a un nodo relacionado** (chip, miga, resultado de búsqueda): se revelan sus ramas, se selecciona, se centra el mapa sin cambiar la escala si ya es legible, se resalta el nodo unos segundos y, en lista, se desplaza la fila. Si el nodo ya está a la vista, el mapa no se mueve.
 - **Sin perder el mapa**: expandir o contraer un nodo mueve el mapa solo lo necesario para que el nodo y sus hijos inmediatos sigan a la vista. Seleccionar un nodo no mueve el mapa, salvo que venga de una navegación con destino.
 - **Estados**: los seis estados se explican en la leyenda, en cada tarjeta del resumen (su descripción), en la ficha del nodo y en la ficha de estado. Tocar un chip de estado muestra su ficha; tocarlo otra vez vuelve a la vista general.
-- **Conteos**: el resumen separa 70 funcionalidades (hojas con `kind` «funcionalidad», que son las que tienen tarjeta), 11 herramientas y 7 elementos de estructura (hojas sin tarjeta) y 14 nodos estructurales (la raíz, las 12 ramas principales y el agrupador «Buenos Aires»). Ambos tienen estado asignado; el texto lo explica debajo de las tarjetas. No hay porcentajes de avance.
+- **Conteos**: el resumen separa 71 funcionalidades (hojas con `kind` «funcionalidad», que son las que tienen tarjeta), 11 herramientas y 7 elementos de estructura (hojas sin tarjeta) y 14 nodos estructurales (la raíz, las 12 ramas principales y el agrupador «Buenos Aires»). Ambos tienen estado asignado; el texto lo explica debajo de las tarjetas. No hay porcentajes de avance.
 - **Ayuda de primera visita**: una franja con dos líneas que explica cómo explorar, con botón «Entendido». Se muestra una sola vez por navegador (`localStorage`, clave `atlas.ayuda.v1`). No hay tutoriales ni ventanas emergentes. El texto cambia en móvil para mencionar el «+» y la lista.
 
 ## 7. Integración con GitHub
@@ -465,3 +465,83 @@ Atlas puede leer una copia local de SuelosAR desde el navegador, sin instalar se
 - Resultado en el clon real (16/12/2026): el lector coincide con `git status` (18 cambios en ambos), no lee archivos sensibles ni binarios, y el commit local `HEAD` coincide con `origin/beta`.
 - En el navegador: la interfaz se probó con un repositorio de prueba (no SuelosAR) servido por HTTP desde la carpeta de trabajo, con un selector simulado. Se verificó conexión, análisis, revisión incremental, carpeta incorrecta, desconexión y la vista en 390, 768, 1024, 1366 y 1920 px.
 - **No probado aquí**: el selector nativo real, la persistencia del permiso entre sesiones de Chrome o Edge, y la reconexión tras reiniciar el navegador. Requieren un clic en Chrome o Edge (sección 13 de `docs/ATLAS_MAINTENANCE.md`).
+
+## 14. Monitor local de SuelosAR
+
+Un servicio pequeño en Node (`scripts/monitor-local.mjs`) permite que Atlas consulte el proyecto SuelosAR del equipo y detecte lo que se está desarrollando, incluso antes de un commit.
+
+### 14.1 Piezas
+- `scripts/monitor-local.mjs`: servicio HTTP en `127.0.0.1` (puerto 4180 por defecto). Vigila el repositorio, analiza y guarda el estado privado.
+- `assets/local-scan.js`: lector de solo lectura ya existente (`scanRepository`). Lee el índice de Git sin ejecutar `git`, detecta cambios sin commit y analiza el código. Es el mismo que usa la comprobación `check-local-reader.mjs`.
+- `assets/monitor-model.mjs`: interpreta el escaneo sin tocar el disco. Agrupa archivos por carpeta, relaciona cada grupo con el catálogo y produce los hallazgos.
+- `assets/monitor-local.js`: sección «Monitor local» dentro del diálogo de Proyecto local. Solo usa `textContent`.
+
+### 14.2 Qué detecta
+- **Cambios**: nuevo, modificado y eliminado, tanto sin commit (frente al índice) como desde el último análisis (archivos de texto).
+- **Rama y commit**: rama actual de SuelosAR y commit de HEAD, leídos de `.git`.
+- **Tecnologías candidatas**: un grupo de carpeta con al menos dos archivos nuevos de código fuera de tests. Sus tests y documentos se asocian por imports o por nombre.
+- **Relación con el catálogo**: `AMPLIACION` (un nodo ya lista esas rutas), `POSIBLE_EXISTENTE` (una palabra de la carpeta coincide con un título del catálogo; hay falsos positivos posibles y por eso se marca para revisar), `INDEPENDIENTE` (clase de servicio y varios archivos), `FUNCIONALIDAD` o `DESCONOCIDO`.
+- **Dependencias, tests y documentación nuevos**, y módulos modificados.
+
+### 14.3 Estados de detección
+- `DETECTADO`: hay archivos o cambios en un grupo.
+- `IDENTIFICADO`: se reconoció una posible tecnología (nombre de servicio y varios archivos o tests).
+- `PROPUESTA`: el usuario aceptó el hallazgo. Atlas muestra un borrador para `data/atlas_catalog.json`, que el usuario copia y edita a mano.
+- `INCORPORADO`: el usuario lo marca después de agregarlo al catálogo. Solo puede venir de `PROPUESTA`.
+- `VALIDADO`: no se asigna desde el monitor. Exige evidencia de funcionamiento fuera de él.
+- `DESCARTADO`: decisión del usuario; el hallazgo se oculta.
+
+Detectar código no significa que esté implementado ni que funcione. El monitor nunca marca funcionalidades como completas.
+
+### 14.4 Modalidades
+- **Análisis manual**: «Analizar ahora» (`POST /api/analizar`). La primera vez guarda la línea base; luego compara con el análisis anterior y reanaliza solo lo necesario.
+- **Monitor automático**: interruptor «Monitor automático» (`POST /api/monitor`). Observa el proyecto con `fs.watch`, agrupa las escrituras seguidas durante 5 s y analiza como mucho una vez por minuto. El estado del interruptor sobrevive a reinicios.
+
+### 14.5 Seguridad y privacidad
+- Solo escucha en `127.0.0.1` y rechaza cualquier encabezado `Host` que no sea localhost.
+- CORS solo para los orígenes de Atlas (`localhost:4173` y `127.0.0.1:4173`). Otros orígenes reciben 403.
+- No escribe en el repositorio de SuelosAR. Las pruebas comprueban que la huella del repositorio no cambia durante el análisis.
+- No lee ni muestra archivos sensibles (`.env`, `key.properties`, keystores, `google-services.json`, claves). Se cuentan, sin mostrar nombres. Tampoco lee build, cachés ni dependencias descargadas.
+- El estado privado se guarda en `%USERPROFILE%\.suelosatlas-monitor` (o `--estado <ruta>`), fuera del repositorio. Solo guarda metadatos: rutas, tamaños, hashes, nombres de clases e imports. No guarda contenido de código ni rutas absolutas. No se envía nada a Internet.
+- Las respuestas de la API no incluyen la ruta local; muestran solo el nombre `SuelosAR`.
+
+### 14.6 Limitaciones
+- La clasificación es heurística. Los nombres de carpetas y de clases pueden inducir a error; por eso siempre se pide revisión humana.
+- Los archivos binarios se comparan por tamaño y no se analizan.
+- La detección desde el último análisis cubre archivos de texto. Los binarios aparecen solo en los cambios de Git.
+- En Windows, `fs.watch` recursivo puede perder eventos en árboles muy grandes; el análisis manual siempre está disponible.
+- El arranque automático se configura con una tarea de inicio de sesión de Windows (sección 14.7); no se usa un servicio del sistema ni privilegios de administrador.
+- La sección se prueba con datos ficticios en un repositorio temporal y con el repositorio real en solo lectura. No se probó en Android ni en otros navegadores que no sean Chrome o Edge.
+
+### 14.7 Arranque automático (tarea de Windows)
+- `scripts/monitor-local-tarea.ps1` administra la tarea «SuelosAR Atlas - Monitor local»: instalar, arrancar, detener, activar, desactivar, eliminar y estado.
+- La tarea se dispara al iniciar sesión, con el usuario actual y nivel limitado. Ajustes: sin límite de tiempo, `IgnoreNew` (una sola instancia), reintentos 3 veces cada 5 minutos.
+- El lanzador reutiliza el servicio si ya responde como monitor de SuelosAR, valida la ruta antes de iniciar y registra errores en un log local fuera del repositorio.
+- Atlas muestra conectado o desconectado, y permite detener el servicio con confirmación (`POST /api/detener`, solo desde Atlas en localhost). No puede iniciarlo: un navegador no puede lanzar procesos. Para eso se usa la tarea o el script.
+
+### 14.8 Reconocimiento de integraciones provinciales
+- Módulo: `assets/provincias-model.mjs`. Lo llama `assets/local-scan.js` al leer cada archivo de texto. Solo guarda identificadores, rutas y conteos (nunca el texto del archivo).
+- **Identidad** de una provincia, siempre por contenido: `ProvinceConfig(id: …)`, un JSON con `"province"`, o una ruta `assets/maps/<provincia>_soil_polygons.pmtiles` referenciada en al menos dos archivos. Un nombre suelto (por ejemplo la serie «San Luis Beltrán») no identifica a una provincia.
+- **Componentes** del patrón observado en Santa Fe y Córdoba. Núcleo: configuración de provincia, cobertura (`MapCoverage` declarado), constantes de assets, cartografía (PMTiles presente y referenciado), integridad (SHA-256 presente y con contenido de hash válido) y pruebas. Opcionales: entrega bajo demanda, repositorio de series, referencia, metadatos y documentación.
+- **Estado sugerido**: nunca IMPLEMENTADO. Núcleo completo: PARCIAL. Núcleo incompleto: EN_DESARROLLO. Provincia declarada cuya cartografía no sigue el patrón de nombre: sin estado sugerido (se pide revisión a mano).
+- **Propuestas**: un nodo nuevo, o avanzar el estado de un nodo existente. Nunca bajar un estado ya revisado. Las decisiones (aceptar, descartar, incorporada) usan el mismo mecanismo que las tecnologías y no escriben en el catálogo.
+- **Límites**: no lee el contenido interno de los PMTiles; no ejecuta pruebas; asocia las pruebas por mención del identificador; no verifica correspondencia polígono ↔ serie ↔ carta; no aprende patrones de incorporaciones anteriores (no hay memoria persistente de reglas); no reconoce motores, sincronización ni integraciones externas como categorías propias (solo las tecnologías de 14.2).
+
+### 14.9 Analizador general de arquitectura
+
+El monitor clasifica los cambios sin commit de SuelosAR en **desarrollos**, con la lógica de `assets/arquitectura-model.mjs`. Solo lee metadatos del escaneo (imports, paquetes, declaraciones, menciones); nunca contenido ni secretos.
+
+- **Conocimiento versionado:** `data/atlas_arquitectura.json` (categorías, mapa paquete→categoría, módulos con firma, componentes esperados y evidencia verificada en SuelosAR). Es público y se versiona en Atlas. Los resultados privados (rutas, cambios, decisiones) siguen fuera del repositorio.
+- **Identificación:** un archivo pertenece a un módulo conocido si es uno de sus archivos de evidencia (+3), si importa un paquete de su firma (+2) o si declara una clase que coincide (+1); umbral 2. Si dos módulos empatan, el archivo no se asigna y queda en «En análisis» con los dos candidatos. Los paquetes genéricos (`shared_preferences`, `path_provider`) no forman firma de módulo. Un nombre de archivo o una clase suelta nunca crea un desarrollo.
+- **Tipos:** ampliación de un módulo conocido (los paquetes nuevos que trae se listan como dependencias nuevas, no como tecnología), tecnología nueva (paquete que no figura en ninguna firma y solo usa el grupo), herramienta (`main()` fuera de la app), funcionalidad (pantalla), módulo nuevo y código en análisis (sin firma, sin propuesta; incluye código modificado sin firma).
+- **Agrupación:** todos los archivos de código de un mismo módulo forman un desarrollo. Un archivo sin módulo se adjunta solo si sus imports lo conectan con exactamente un desarrollo (un import saliente pesa más que uno entrante). Si se conecta con dos, queda en «En análisis». Así un cambio en GIS no arrastra a sincronización ni un archivo compartido une dos desarrollos.
+- **Propuestas:** ampliación de un nodo existente, nodo nuevo con id sugerido libre (sin duplicar), o nueva rama con alternativas. Son sugerencias para aprobar; el monitor no escribe en el catálogo.
+- **Estados separados:** análisis (DETECTADO, IDENTIFICADO, EN_ANALISIS, PROPUESTA, INCORPORADO, VALIDADO), implementación (completa, parcial, en desarrollo, no implementada) y validación (pendiente, automatizada, funcional, producción, fallida, inconclusa, no aplica). Encontrar archivos no marca nada como completo; encontrar tests marca «automatizada», nunca «funcional».
+- **Decisiones:** al aceptar una propuesta se guardan su justificación y su evidencia (`aplicarDecision`), para revisarlas después.
+- **Relaciones:** una por módulo relacionado, con la evidencia de un import directo; nunca con el propio módulo. Un paquete compartido no genera relación por sí solo.
+- **Tests transversales:** un test que importa archivos de dos módulos distintos no cuenta como prueba de uno solo; queda en `pruebasTransversales`.
+- **Tests:** se adjuntan a un desarrollo por import directo o por identificador: si un test usa una clase que declara un archivo del grupo, o un identificador que solo coincide con la firma de un único módulo. Si varios grupos coinciden, no se adjunta. El escáner guarda solo los identificadores en mayúscula que usa el test, nunca su texto.
+- **Documentos nuevos:** se adjuntan a un desarrollo si mencionan en código un identificador que ese desarrollo declara; si no, quedan listados en «En análisis», sin propuesta.
+- **Filtro provincial:** solo excluye la configuración provincial (`slugsConfig`). Un repositorio compartido que menciona una ruta de asset de una provincia sigue siendo analizado.
+- **Límites conocidos:** los tests de provincias que no coinciden con ningún módulo quedan en «En análisis». Un archivo de configuración provincial (p. ej. San Luis) puede asociarse a un desarrollo por import y no a su provincia; la revisión manual lo corrige antes de aprobar.
+- **Pruebas:** `tests/arquitectura.test.mjs` (24 pruebas con repositorios ficticios).

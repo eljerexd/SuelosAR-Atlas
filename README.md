@@ -72,13 +72,23 @@ node scripts/serve.mjs 8080       # o indicando otro puerto
 
 Abrir `http://localhost:4173` en el navegador.
 
+## Monitor local (opcional)
+
+Un servicio de solo lectura en `127.0.0.1` permite que Atlas analice un clon local de SuelosAR y detecte cambios y tecnologías nuevas antes de un commit:
+
+```powershell
+node scripts/monitor-local.mjs --repo <ruta-a-SuelosAR>
+```
+
+Después abrir Atlas, tocar «Local» y usar la sección «Monitor local». Detalle en `docs/ATLAS_MAINTENANCE.md` (sección 14) y `docs/ATLAS_ARCHITECTURE.md` (sección 14).
+
 ## Cómo ejecutar los tests
 
 ```bash
-node --test tests/control.test.mjs tests/atlas.test.mjs tests/control-importacion.test.mjs tests/filtros-estado.test.mjs
+node --test tests/control.test.mjs tests/atlas.test.mjs tests/control-importacion.test.mjs tests/filtros-estado.test.mjs tests/monitor.test.mjs tests/provincias.test.mjs tests/arquitectura.test.mjs
 ```
 
-Son 80 pruebas (72 de la app y el panel, y 8 de los indicadores de estado).
+Son 124 pruebas: 72 de la app y el panel, 8 de los indicadores de estado, 16 del monitor local, 12 del reconocimiento de provincias y 24 del analizador de arquitectura (con repositorios temporales o datos ficticios, nunca con SuelosAR).
 
 ## Validadores
 
