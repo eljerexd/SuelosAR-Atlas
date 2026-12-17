@@ -1,0 +1,240 @@
+{
+  "schemaVersion": 2,
+  "updated": "2026-12-17",
+  "note": "Problemas conocidos del proyecto, cargados a mano con su evidencia. El centro de problemas de Atlas combina esta lista con los datos calculados del catálogo y de las verificaciones manuales. Un problema se cierra solo con evidencia registrada; no se cierra porque se escriba. Cada problema tiene kind (tipo de elemento) e impact (qué implica para quien usa la app). Desde el BUG TRACKER (schemaVersion 3), los problemas P-001 a P-004 están en data/atlas_bugs.json; el campo migratedTo indica dónde quedaron. Esta lista conserva los problemas que no son bugs (validaciones y tareas de desarrollo).",
+  "severities": {
+    "alta": {
+      "label": "Alta",
+      "meaning": "Afecta un flujo principal y está confirmado con evidencia."
+    },
+    "media": {
+      "label": "Media",
+      "meaning": "Afecta una parte del flujo o una plataforma, o falta una decisión."
+    },
+    "baja": {
+      "label": "Baja",
+      "meaning": "Documentación, evidencia o preparación pendiente, sin fallo de uso confirmado."
+    }
+  },
+  "states": {
+    "abierto": {
+      "label": "Abierto",
+      "meaning": "Confirmado o pendiente de investigar. No está resuelto."
+    },
+    "decision": {
+      "label": "Requiere decisión",
+      "meaning": "Falta una decisión del responsable antes de avanzar."
+    },
+    "bloqueado": {
+      "label": "Bloqueado",
+      "meaning": "Depende de un dispositivo, entorno o gesto que Atlas no puede realizar."
+    }
+  },
+  "problems": [
+    {
+      "id": "P-001",
+      "title": "PDF → mapa: los símbolos desaparecen al volver del visor",
+      "severity": "alta",
+      "state": "abierto",
+      "nodeId": "cartas-visor",
+      "platform": "android",
+      "evidence": [
+        "docs/ATLAS_VALIDACION_FASE5D.md (secciones 14 y 17)",
+        "Log Windows: fase5d_corr_win_lifecycle.log (fewer than 73 symbols after resume)",
+        "Log Android: fase5d_corr_android_lifecycle.log (fewer than 36 symbols after resume)"
+      ],
+      "nextStep": "Confirmar en dispositivo con MV-001. Después, decidir si se autoriza un arnés de captura para aislar la causa (la hipótesis de render nativo al reanudar no está confirmada).",
+      "manualTaskIds": [
+        "MV-001"
+      ],
+      "kind": "confirmado",
+      "impact": "Al volver del visor de cartas, los símbolos de localidades desaparecen. En las pruebas de Windows y Android quedan menos símbolos tras reanudar.",
+      "migratedTo": "B-002"
+    },
+    {
+      "id": "P-002",
+      "title": "Lifecycle de MapLibre: prueba de reanudación falla en Windows y Android",
+      "severity": "alta",
+      "state": "abierto",
+      "nodeId": "gis-motor",
+      "platform": "shared",
+      "evidence": [
+        "docs/ATLAS_VALIDACION_FASE5D.md (sección 17)",
+        "Expectativas corregidas (16 capas, arranque con 1200 intentos): la aserción que falla es la del síntoma, no la de expectativa.",
+        "Reproducido 2026-12-17 en Windows sobre el HEAD de SuelosAR (commit 7388ea4, copia de trabajo): integration_test/maplibre_lifecycle_camera_profile_test.dart falla con symbols=0 tras reanudar (antes 73); las capas de etiquetas de ciudad están visibles (cityLabelVisible=true) pero featuresInRect no devuelve elementos. Causa aún no confirmada.",
+        "Instrumentación 2026-12-17 en la copia de trabajo (HEAD 7388ea4, Windows): tras reanudar, la fuente de ciudades tiene datos (1333 elementos, 321 candidatos en el viewport) y no se reescribe; las capas están visibles. Un movimiento de zoom de +0,05 hace pasar los símbolos de 0 a 20; al volver al zoom original quedan 22 (no 73). Hipótesis de trabajo: el motor nativo no re-coloca los símbolos al reanudar el render hasta que cambia la cámara. Causa aún no confirmada; un movimiento de cámara no es una corrección válida.",
+        "Prueba de corrección 2026-12-17 en la copia de trabajo (Windows, HEAD 7388ea4): forzar la reescritura de la fuente de ciudades al reanudar (invalidar el caché de datos) NO restaura los símbolos: la fuente se reescribe (segunda escritura al reanudar) y la prueba sigue con 0 símbolos. Hipótesis de caché descartada. El movimiento de cámara sí los hace reaparecer, pero parcialmente (22 de 73); no es una corrección válida.",
+        "Segunda prueba de corrección 2026-12-17 (copia de trabajo, Windows, HEAD 7388ea4): alternar la visibilidad de las capas de ciudades al reanudar tampoco restaura los símbolos (0 tras reanudar; la prueba falla). Descartadas: invalidación del caché de la fuente y alternar visibilidad. El movimiento de cámara reaparece parcialmente (22 de 73).",
+        "Reproducido 2026-12-17 en el emulador Android (emulator-5554, flavor beta, copia de trabajo, HEAD 7388ea4): tras reanudar, 0 símbolos (antes 36); la fuente de ciudades se escribe una sola vez; rendererPaused=false y renderResumes=1. Mismo patrón que en Windows. Causa aún no confirmada.",
+        "Instrumentación nativa (2026-12-17, emulador Android, copia de trabajo): el motor sí pausa y reanuda el render (pausa 575824 ms, reanudación 576105 ms) y llega a MapEventIdle. Tras reanudar, la recuperación de etiquetas detecta localidades con punto visible y texto no visible; la fuente tiene el feature y el sprite se vuelve a registrar sin error, pero los símbolos siguen en 0. Descartada también la falta de sprite. El paquete maplibre 0.4.0-pre.1 no expone una consulta de existencia de imágenes. Causa aún no confirmada."
+      ],
+      "nextStep": "Revisar si la capa de símbolos conserva su estado de atlas de sprites tras la reanudación del contexto de render (solo verificable con instrumentación del SDK nativo o en una prueba que recree la superficie). Sin confirmación, no se corrige.",
+      "manualTaskIds": [
+        "MV-001"
+      ],
+      "kind": "confirmado",
+      "impact": "La prueba de reanudación del motor de mapas falla en Windows y en Android.",
+      "migratedTo": "B-002"
+    },
+    {
+      "id": "P-003",
+      "title": "Resaltado de provincia solo en Android: sin justificación documentada",
+      "severity": "media",
+      "state": "decision",
+      "nodeId": "gis-capas",
+      "platform": "shared",
+      "evidence": [
+        "SuelosAR: lib/gis/engine/maplibre_engine.dart (setProvinceBoundaryHighlight sale temprano fuera de Android)",
+        "docs/ATLAS_VALIDACION_FASE5D.md (sección 17)"
+      ],
+      "nextStep": "El responsable confirma si la diferencia es intencional. Si no lo es, es un defecto de paridad entre plataformas.",
+      "manualTaskIds": [],
+      "kind": "potencial",
+      "impact": "Si la diferencia no es intencional, el resaltado de provincias funciona distinto en Windows que en Android.",
+      "migratedTo": "B-003"
+    },
+    {
+      "id": "P-004",
+      "title": "Prueba de integración gis_interactive en Android: el servicio de VM rechazó la conexión",
+      "severity": "media",
+      "state": "abierto",
+      "nodeId": "gis-motor",
+      "platform": "android",
+      "evidence": [
+        "docs/ATLAS_VALIDACION_FASE5B.md (TEST_ERROR, VM service connection refused)"
+      ],
+      "nextStep": "Repetir la prueba en el emulador autorizado. Si vuelve a fallar, registrarlo como defecto del harness y no de la función.",
+      "manualTaskIds": [],
+      "kind": "potencial",
+      "impact": "La prueba de integración no pudo completarse. No se sabe si el fallo es del arnés de prueba o de la función.",
+      "migratedTo": "B-004"
+    },
+    {
+      "id": "P-005",
+      "title": "Instalador y actualizador de Windows: no ejecutados en la jornada",
+      "severity": "media",
+      "state": "bloqueado",
+      "nodeId": "dist-inno",
+      "platform": "windows",
+      "evidence": [
+        "docs/ATLAS_VALIDACION_FASE5D.md (sección 15)",
+        "docs/ATLAS_ESTADO_FINAL.md (sección 7)"
+      ],
+      "nextStep": "Ejecutar MV-009, MV-010 y MV-011 en una máquina virtual de prueba.",
+      "manualTaskIds": [
+        "MV-009",
+        "MV-010",
+        "MV-011"
+      ],
+      "kind": "validacion",
+      "impact": "La instalación y la actualización de Windows no se probaron en una máquina de prueba."
+    },
+    {
+      "id": "P-006",
+      "title": "Accesibilidad: no probada en dispositivo con lector de pantalla",
+      "severity": "media",
+      "state": "bloqueado",
+      "nodeId": "app-accesibilidad",
+      "platform": "shared",
+      "evidence": [
+        "docs/ATLAS_VALIDACION_FASE3.md",
+        "docs/ATLAS_ESTADO_FINAL.md (sección 7)",
+        "PR-007 (PF-004, 2026-12-17, celular Xiaomi, estable 1.8.1 código 29): TalkBack confirmado por el responsable en inicio, mapa y cartas."
+      ],
+      "nextStep": "Hacer una auditoría completa de accesibilidad (no realizada).",
+      "manualTaskIds": [
+        "MV-005",
+        "MV-006"
+      ],
+      "kind": "validacion",
+      "impact": "No se sabe si la app es usable con lector de pantalla en Android ni en Windows."
+    },
+    {
+      "id": "P-007",
+      "title": "Rendimiento y memoria: no medidos en dispositivo",
+      "severity": "media",
+      "state": "bloqueado",
+      "nodeId": "gis-cache",
+      "platform": "android",
+      "evidence": [
+        "docs/ATLAS_ESTADO_FINAL.md (sección 7)",
+        "PR-006 (PF-007, 2026-12-17, celular Xiaomi, estable 1.8.1 código 29): desplazamiento durante un minuto, sin cierres ni ANR; confirmado por el responsable como sin pausas. Frames no medidos."
+      ],
+      "nextStep": "Medir tiempos de cuadro en el celular y probar zoom con pinza.",
+      "manualTaskIds": [
+        "MV-013"
+      ],
+      "kind": "validacion",
+      "impact": "No se sabe si el mapa responde bien con una provincia cargada en un celular de gama media."
+    },
+    {
+      "id": "P-008",
+      "title": "Funcionamiento sin conexión: no verificado en dispositivo",
+      "severity": "media",
+      "state": "bloqueado",
+      "nodeId": "app-almacenamiento",
+      "platform": "android",
+      "evidence": [
+        "docs/ATLAS_ESTADO_FINAL.md (sección 7)",
+        "Atlas: PR-004 (PF-006, 2026-12-17, celular Xiaomi, estable 1.8.1 código 29): carta y capas de Buenos Aires sin red; mediciones conservadas tras reinicio (ejecutado por el asistente con adb)."
+      ],
+      "nextStep": "Confirmar PR-004 (MV-008) y verificar con una provincia no descargada antes.",
+      "manualTaskIds": [
+        "MV-008"
+      ],
+      "kind": "validacion",
+      "impact": "No está confirmado en dispositivo que la app funcione sin conexión. Hay un registro de celular que falta confirmar."
+    },
+    {
+      "id": "P-009",
+      "title": "Lector local de Atlas: no probado con una carpeta real",
+      "severity": "baja",
+      "state": "bloqueado",
+      "nodeId": null,
+      "platform": "navegador",
+      "evidence": [
+        "docs/ATLAS_LECTOR_LOCAL_INSTRUCCIONES.md"
+      ],
+      "nextStep": "Ejecutar MV-012 en Chrome o Edge de escritorio. El selector de carpetas requiere un clic del usuario.",
+      "manualTaskIds": [
+        "MV-012"
+      ],
+      "kind": "validacion",
+      "impact": "El lector local de Atlas no se probó con una carpeta real de SuelosAR."
+    },
+    {
+      "id": "P-010",
+      "title": "Prueba E2E de Supabase no ejecutada: requiere entorno QA",
+      "severity": "baja",
+      "state": "bloqueado",
+      "nodeId": "sync-supabase",
+      "platform": "shared",
+      "evidence": [
+        "docs/ATLAS_VALIDACION_FASE5.md",
+        "Confirmación del responsable del proyecto (2026-12-17): el servicio funciona."
+      ],
+      "nextStep": "No cambia el estado de la funcionalidad, que está validada por confirmación del responsable. La prueba E2E necesita un entorno QA y queda como trabajo técnico pendiente.",
+      "manualTaskIds": [],
+      "kind": "desarrollo",
+      "impact": "Sin esta prueba no hay verificación automatizada de Supabase en un entorno QA. El servicio fue confirmado en uso."
+    }
+  ],
+  "kinds": {
+    "confirmado": {
+      "label": "Bug confirmado",
+      "meaning": "Hay evidencia de un fallo observado o reproducido en una prueba."
+    },
+    "potencial": {
+      "label": "Problema potencial",
+      "meaning": "Sospecha o diferencia sin confirmar. Requiere investigación o una decisión."
+    },
+    "validacion": {
+      "label": "Validación pendiente",
+      "meaning": "No hay confirmación de que funcione. Falta una prueba manual o un entorno."
+    },
+    "desarrollo": {
+      "label": "Tarea de desarrollo",
+      "meaning": "Trabajo técnico pendiente que no es un fallo observado."
+    }
+  }
+}

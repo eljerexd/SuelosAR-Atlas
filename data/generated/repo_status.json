@@ -1,0 +1,1514 @@
+{
+  "generatedAt": "2026-12-16T18:06:18.002Z",
+  "source": {
+    "repository": "eljerexd/suelosar",
+    "remote": "https://github.com/eljerexd/suelosar",
+    "scope": "Último commit remoto (refs origin/*) de cada rama. No incluye cambios locales sin commitear del clon."
+  },
+  "branches": {
+    "main": {
+      "available": true,
+      "head": {
+        "hash": "7388ea4966eabe17f300cdfd8045347b90cc1f8d",
+        "shortHash": "7388ea4",
+        "date": "2026-12-14T22:48:42-03:00",
+        "subject": "fix(gis): permitir pinch-to-zoom sobre tags y carteles del mapa"
+      },
+      "version": "1.8.1+35",
+      "dependencies": {
+        "archive": "^4.6.0",
+        "flutter": "sdk",
+        "flutter_lucide": "^1.11.0",
+        "flutter_map": "^8.3.1",
+        "maplibre_native": "0.4.0-pre.1",
+        "maplibre": "0.4.0-pre.1",
+        "latlong2": "^0.9.1",
+        "pdfrx": "2.6.1",
+        "syncfusion_flutter_pdf": "^33.2.15",
+        "pmtiles": "2.0.0",
+        "vector_tile": "4.0.0",
+        "path_provider": "2.1.6",
+        "geolocator": "^14.0.3",
+        "shared_preferences": "^2.5.5",
+        "share_plus": "^13.2.0",
+        "package_info_plus": "^10.2.0",
+        "http": "^1.6.0",
+        "rhttp": "0.18.0",
+        "crypto": "^3.0.7",
+        "device_info_plus": "^13.2.0",
+        "url_launcher": "^6.3.2",
+        "supabase_flutter": "2.16.0",
+        "qr_flutter": "^4.1.0",
+        "mobile_scanner": "7.2.0",
+        "window_manager": "^0.5.2",
+        "firebase_core": "4.12.1",
+        "firebase_analytics": "12.4.5",
+        "firebase_crashlytics": "5.2.6",
+        "flutter_test": "sdk",
+        "integration_test": "sdk",
+        "vm_service": "15.2.0",
+        "flutter_launcher_icons": "^0.14.4",
+        "flutter_lints": "^6.0.0"
+      },
+      "snapshotSchema": 2,
+      "topLevelDirs": [
+        ".vscode",
+        "android",
+        "artifacts",
+        "assets",
+        "docker",
+        "docs",
+        "integration_test",
+        "ios",
+        "keys",
+        "lib",
+        "linux",
+        "macos",
+        "patches",
+        "scripts",
+        "supabase",
+        "test",
+        "test_driver",
+        "tool",
+        "web",
+        "windows"
+      ],
+      "rootFiles": [
+        ".gitattributes",
+        ".gitignore",
+        ".metadata",
+        "PROJECT.md",
+        "README-SECURITY.md",
+        "README.md",
+        "SetupSuelosAR.iss",
+        "analysis_options.yaml",
+        "build_android.bat",
+        "build_googleplay.bat",
+        "build_windows.bat",
+        "firebase.json",
+        "key.properties.example",
+        "log.txt",
+        "package-lock.json",
+        "package.json",
+        "pubspec.lock",
+        "pubspec.yaml",
+        "secrets.properties.example"
+      ],
+      "counts": {
+        "dartFilesInLib": 170,
+        "pdfFilesBuenosAires": 386,
+        "pdfFilesOtherProvinces": 2,
+        "trackedPmtiles": [
+          "assets/maps/cordoba_soil_polygons.pmtiles",
+          "assets/maps/santa_fe_soil_polygons.pmtiles"
+        ],
+        "testFiles": 103,
+        "integrationTestFiles": 16,
+        "docFiles": 43,
+        "supabaseMigrations": 5
+      },
+      "recentCommits": [
+        {
+          "shortHash": "7388ea4",
+          "date": "2026-12-14T22:48:42-03:00",
+          "subject": "fix(gis): permitir pinch-to-zoom sobre tags y carteles del mapa"
+        },
+        {
+          "shortHash": "46071a4",
+          "date": "2026-12-13T16:58:21-03:00",
+          "subject": "chore: bump build to 1.8.1+35 for Windows validation build"
+        },
+        {
+          "shortHash": "3d03b88",
+          "date": "2026-12-13T16:56:14-03:00",
+          "subject": "chore: bump build to 1.8.1+34 for Android validation build"
+        },
+        {
+          "shortHash": "8bebfa7",
+          "date": "2026-12-13T16:40:55-03:00",
+          "subject": "docs: rewrite README and PROJECT for the current architecture"
+        },
+        {
+          "shortHash": "9d86bf5",
+          "date": "2026-12-13T16:40:05-03:00",
+          "subject": "docs: add release, GIS, Supabase sync and Windows updater documentation"
+        },
+        {
+          "shortHash": "3c967b1",
+          "date": "2026-12-13T16:40:04-03:00",
+          "subject": "test(tools): update integration driver and add main GIS benchmark tool"
+        },
+        {
+          "shortHash": "ff9d077",
+          "date": "2026-12-13T16:39:54-03:00",
+          "subject": "feat(app): wire renderer selection, sync bootstrap and Windows updater"
+        },
+        {
+          "shortHash": "764282a",
+          "date": "2026-12-13T16:39:54-03:00",
+          "subject": "build: add maplibre_native dependency and Android module updates"
+        },
+        {
+          "shortHash": "4dc4691",
+          "date": "2026-12-13T16:39:54-03:00",
+          "subject": "feat(windows): update status UI with shared text and version-hiding"
+        },
+        {
+          "shortHash": "270808f",
+          "date": "2026-12-13T16:39:54-03:00",
+          "subject": "feat(sync): Supabase device pairing with guarded sync startup"
+        },
+        {
+          "shortHash": "87cdd18",
+          "date": "2026-12-13T16:39:54-03:00",
+          "subject": "feat(gis): select MapLibre or FlutterMap renderer with fallback"
+        },
+        {
+          "shortHash": "95c6cd8",
+          "date": "2026-12-13T16:39:45-03:00",
+          "subject": "chore: harden gitignore and untrack local-only files"
+        },
+        {
+          "shortHash": "7af6a5d",
+          "date": "2026-12-09T20:21:21-03:00",
+          "subject": "Add Windows installation analytics"
+        },
+        {
+          "shortHash": "1827b25",
+          "date": "2026-11-24T15:34:55-03:00",
+          "subject": "fix(sync): register device before syncing queued data"
+        },
+        {
+          "shortHash": "f4b60a9",
+          "date": "2026-11-18T23:52:04-03:00",
+          "subject": "fix(windows): select MapLibre in release build"
+        },
+        {
+          "shortHash": "1f86020",
+          "date": "2026-11-18T23:23:41-03:00",
+          "subject": "feat(windows): enable same-version differential updates"
+        },
+        {
+          "shortHash": "c0c875f",
+          "date": "2026-11-18T12:30:48-03:00",
+          "subject": "fix(gis): restore locality labels across zoom levels"
+        },
+        {
+          "shortHash": "c22e488",
+          "date": "2026-11-18T12:14:30-03:00",
+          "subject": "chore(vscode): make MapLibre default in launch profiles"
+        },
+        {
+          "shortHash": "f7f6d7c",
+          "date": "2026-11-17T23:05:41-03:00",
+          "subject": "test(windows): assert popover remains open on check failure"
+        },
+        {
+          "shortHash": "b244ba6",
+          "date": "2026-11-17T23:03:13-03:00",
+          "subject": "chore: ignore local agent instruction files"
+        },
+        {
+          "shortHash": "f492136",
+          "date": "2026-11-17T23:02:30-03:00",
+          "subject": "fix(windows): improve updater popover behavior"
+        },
+        {
+          "shortHash": "9b31638",
+          "date": "2026-11-16T22:50:06-03:00",
+          "subject": "Delete README.md"
+        },
+        {
+          "shortHash": "7a8ba41",
+          "date": "2026-11-14T22:51:38-03:00",
+          "subject": "docs: document application build numbering"
+        },
+        {
+          "shortHash": "d159d15",
+          "date": "2026-11-08T16:54:51-03:00",
+          "subject": "Fix MapLibre rendering recovery and audit tests"
+        },
+        {
+          "shortHash": "ec42ff9",
+          "date": "2026-11-07T23:39:33-03:00",
+          "subject": "merge: promote MapLibre SuelosAR 1.8.0+22 to main"
+        }
+      ],
+      "lastSnapshot": {
+        "since": "7388ea4 (sin cambios desde la última ejecución)",
+        "filesChanged": 0,
+        "truncated": false,
+        "changedFiles": [],
+        "modulesAffected": [],
+        "newCartographyOrPdf": [],
+        "testChanges": [],
+        "dependencyChanges": {
+          "added": [],
+          "removed": [],
+          "changed": []
+        },
+        "structuralChanges": {
+          "added": [],
+          "removed": []
+        }
+      }
+    },
+    "beta": {
+      "available": true,
+      "head": {
+        "hash": "7388ea4966eabe17f300cdfd8045347b90cc1f8d",
+        "shortHash": "7388ea4",
+        "date": "2026-12-14T22:48:42-03:00",
+        "subject": "fix(gis): permitir pinch-to-zoom sobre tags y carteles del mapa"
+      },
+      "version": "1.8.1+35",
+      "dependencies": {
+        "archive": "^4.6.0",
+        "flutter": "sdk",
+        "flutter_lucide": "^1.11.0",
+        "flutter_map": "^8.3.1",
+        "maplibre_native": "0.4.0-pre.1",
+        "maplibre": "0.4.0-pre.1",
+        "latlong2": "^0.9.1",
+        "pdfrx": "2.6.1",
+        "syncfusion_flutter_pdf": "^33.2.15",
+        "pmtiles": "2.0.0",
+        "vector_tile": "4.0.0",
+        "path_provider": "2.1.6",
+        "geolocator": "^14.0.3",
+        "shared_preferences": "^2.5.5",
+        "share_plus": "^13.2.0",
+        "package_info_plus": "^10.2.0",
+        "http": "^1.6.0",
+        "rhttp": "0.18.0",
+        "crypto": "^3.0.7",
+        "device_info_plus": "^13.2.0",
+        "url_launcher": "^6.3.2",
+        "supabase_flutter": "2.16.0",
+        "qr_flutter": "^4.1.0",
+        "mobile_scanner": "7.2.0",
+        "window_manager": "^0.5.2",
+        "firebase_core": "4.12.1",
+        "firebase_analytics": "12.4.5",
+        "firebase_crashlytics": "5.2.6",
+        "flutter_test": "sdk",
+        "integration_test": "sdk",
+        "vm_service": "15.2.0",
+        "flutter_launcher_icons": "^0.14.4",
+        "flutter_lints": "^6.0.0"
+      },
+      "snapshotSchema": 2,
+      "topLevelDirs": [
+        ".vscode",
+        "android",
+        "artifacts",
+        "assets",
+        "docker",
+        "docs",
+        "integration_test",
+        "ios",
+        "keys",
+        "lib",
+        "linux",
+        "macos",
+        "patches",
+        "scripts",
+        "supabase",
+        "test",
+        "test_driver",
+        "tool",
+        "web",
+        "windows"
+      ],
+      "rootFiles": [
+        ".gitattributes",
+        ".gitignore",
+        ".metadata",
+        "PROJECT.md",
+        "README-SECURITY.md",
+        "README.md",
+        "SetupSuelosAR.iss",
+        "analysis_options.yaml",
+        "build_android.bat",
+        "build_googleplay.bat",
+        "build_windows.bat",
+        "firebase.json",
+        "key.properties.example",
+        "log.txt",
+        "package-lock.json",
+        "package.json",
+        "pubspec.lock",
+        "pubspec.yaml",
+        "secrets.properties.example"
+      ],
+      "counts": {
+        "dartFilesInLib": 170,
+        "pdfFilesBuenosAires": 386,
+        "pdfFilesOtherProvinces": 2,
+        "trackedPmtiles": [
+          "assets/maps/cordoba_soil_polygons.pmtiles",
+          "assets/maps/santa_fe_soil_polygons.pmtiles"
+        ],
+        "testFiles": 103,
+        "integrationTestFiles": 16,
+        "docFiles": 43,
+        "supabaseMigrations": 5
+      },
+      "recentCommits": [
+        {
+          "shortHash": "7388ea4",
+          "date": "2026-12-14T22:48:42-03:00",
+          "subject": "fix(gis): permitir pinch-to-zoom sobre tags y carteles del mapa"
+        },
+        {
+          "shortHash": "46071a4",
+          "date": "2026-12-13T16:58:21-03:00",
+          "subject": "chore: bump build to 1.8.1+35 for Windows validation build"
+        },
+        {
+          "shortHash": "3d03b88",
+          "date": "2026-12-13T16:56:14-03:00",
+          "subject": "chore: bump build to 1.8.1+34 for Android validation build"
+        },
+        {
+          "shortHash": "8bebfa7",
+          "date": "2026-12-13T16:40:55-03:00",
+          "subject": "docs: rewrite README and PROJECT for the current architecture"
+        },
+        {
+          "shortHash": "9d86bf5",
+          "date": "2026-12-13T16:40:05-03:00",
+          "subject": "docs: add release, GIS, Supabase sync and Windows updater documentation"
+        },
+        {
+          "shortHash": "3c967b1",
+          "date": "2026-12-13T16:40:04-03:00",
+          "subject": "test(tools): update integration driver and add main GIS benchmark tool"
+        },
+        {
+          "shortHash": "ff9d077",
+          "date": "2026-12-13T16:39:54-03:00",
+          "subject": "feat(app): wire renderer selection, sync bootstrap and Windows updater"
+        },
+        {
+          "shortHash": "764282a",
+          "date": "2026-12-13T16:39:54-03:00",
+          "subject": "build: add maplibre_native dependency and Android module updates"
+        },
+        {
+          "shortHash": "4dc4691",
+          "date": "2026-12-13T16:39:54-03:00",
+          "subject": "feat(windows): update status UI with shared text and version-hiding"
+        },
+        {
+          "shortHash": "270808f",
+          "date": "2026-12-13T16:39:54-03:00",
+          "subject": "feat(sync): Supabase device pairing with guarded sync startup"
+        },
+        {
+          "shortHash": "87cdd18",
+          "date": "2026-12-13T16:39:54-03:00",
+          "subject": "feat(gis): select MapLibre or FlutterMap renderer with fallback"
+        },
+        {
+          "shortHash": "95c6cd8",
+          "date": "2026-12-13T16:39:45-03:00",
+          "subject": "chore: harden gitignore and untrack local-only files"
+        },
+        {
+          "shortHash": "7af6a5d",
+          "date": "2026-12-09T20:21:21-03:00",
+          "subject": "Add Windows installation analytics"
+        },
+        {
+          "shortHash": "1827b25",
+          "date": "2026-11-24T15:34:55-03:00",
+          "subject": "fix(sync): register device before syncing queued data"
+        },
+        {
+          "shortHash": "f4b60a9",
+          "date": "2026-11-18T23:52:04-03:00",
+          "subject": "fix(windows): select MapLibre in release build"
+        },
+        {
+          "shortHash": "1f86020",
+          "date": "2026-11-18T23:23:41-03:00",
+          "subject": "feat(windows): enable same-version differential updates"
+        },
+        {
+          "shortHash": "c0c875f",
+          "date": "2026-11-18T12:30:48-03:00",
+          "subject": "fix(gis): restore locality labels across zoom levels"
+        },
+        {
+          "shortHash": "c22e488",
+          "date": "2026-11-18T12:14:30-03:00",
+          "subject": "chore(vscode): make MapLibre default in launch profiles"
+        },
+        {
+          "shortHash": "f7f6d7c",
+          "date": "2026-11-17T23:05:41-03:00",
+          "subject": "test(windows): assert popover remains open on check failure"
+        },
+        {
+          "shortHash": "b244ba6",
+          "date": "2026-11-17T23:03:13-03:00",
+          "subject": "chore: ignore local agent instruction files"
+        },
+        {
+          "shortHash": "f492136",
+          "date": "2026-11-17T23:02:30-03:00",
+          "subject": "fix(windows): improve updater popover behavior"
+        },
+        {
+          "shortHash": "9b31638",
+          "date": "2026-11-16T22:50:06-03:00",
+          "subject": "Delete README.md"
+        },
+        {
+          "shortHash": "7a8ba41",
+          "date": "2026-11-14T22:51:38-03:00",
+          "subject": "docs: document application build numbering"
+        },
+        {
+          "shortHash": "d159d15",
+          "date": "2026-11-08T16:54:51-03:00",
+          "subject": "Fix MapLibre rendering recovery and audit tests"
+        },
+        {
+          "shortHash": "ec42ff9",
+          "date": "2026-11-07T23:39:33-03:00",
+          "subject": "merge: promote MapLibre SuelosAR 1.8.0+22 to main"
+        }
+      ],
+      "lastSnapshot": {
+        "since": "7388ea4 (sin cambios desde la última ejecución)",
+        "filesChanged": 0,
+        "truncated": false,
+        "changedFiles": [],
+        "modulesAffected": [],
+        "newCartographyOrPdf": [],
+        "testChanges": [],
+        "dependencyChanges": {
+          "added": [],
+          "removed": [],
+          "changed": []
+        },
+        "structuralChanges": {
+          "added": [],
+          "removed": []
+        }
+      }
+    }
+  },
+  "history": [
+    {
+      "branch": "main",
+      "hash": "7388ea4966eabe17f300cdfd8045347b90cc1f8d",
+      "shortHash": "7388ea4",
+      "date": "2026-12-14T22:48:42-03:00",
+      "version": "1.8.1+35",
+      "subject": "fix(gis): permitir pinch-to-zoom sobre tags y carteles del mapa"
+    },
+    {
+      "branch": "beta",
+      "hash": "7388ea4966eabe17f300cdfd8045347b90cc1f8d",
+      "shortHash": "7388ea4",
+      "date": "2026-12-14T22:48:42-03:00",
+      "version": "1.8.1+35",
+      "subject": "fix(gis): permitir pinch-to-zoom sobre tags y carteles del mapa"
+    }
+  ],
+  "nodeActivity": {
+    "gis": {
+      "main": {
+        "shortHash": "7388ea4",
+        "date": "2026-12-14T22:48:42-03:00",
+        "subject": "fix(gis): permitir pinch-to-zoom sobre tags y carteles del mapa"
+      },
+      "beta": {
+        "shortHash": "7388ea4",
+        "date": "2026-12-14T22:48:42-03:00",
+        "subject": "fix(gis): permitir pinch-to-zoom sobre tags y carteles del mapa"
+      }
+    },
+    "gis-motor": {
+      "main": {
+        "shortHash": "7388ea4",
+        "date": "2026-12-14T22:48:42-03:00",
+        "subject": "fix(gis): permitir pinch-to-zoom sobre tags y carteles del mapa"
+      },
+      "beta": {
+        "shortHash": "7388ea4",
+        "date": "2026-12-14T22:48:42-03:00",
+        "subject": "fix(gis): permitir pinch-to-zoom sobre tags y carteles del mapa"
+      }
+    },
+    "gis-pmtiles": {
+      "main": {
+        "shortHash": "46071a4",
+        "date": "2026-12-13T16:58:21-03:00",
+        "subject": "chore: bump build to 1.8.1+35 for Windows validation build"
+      },
+      "beta": {
+        "shortHash": "46071a4",
+        "date": "2026-12-13T16:58:21-03:00",
+        "subject": "chore: bump build to 1.8.1+35 for Windows validation build"
+      }
+    },
+    "gis-poligonos": {
+      "main": {
+        "shortHash": "7388ea4",
+        "date": "2026-12-14T22:48:42-03:00",
+        "subject": "fix(gis): permitir pinch-to-zoom sobre tags y carteles del mapa"
+      },
+      "beta": {
+        "shortHash": "7388ea4",
+        "date": "2026-12-14T22:48:42-03:00",
+        "subject": "fix(gis): permitir pinch-to-zoom sobre tags y carteles del mapa"
+      }
+    },
+    "gis-metadatos": {
+      "main": {
+        "shortHash": "6860fda",
+        "date": "2026-11-06T23:08:08-03:00",
+        "subject": "feat(alpha): integrate MapLibre and province workflows"
+      },
+      "beta": {
+        "shortHash": "6860fda",
+        "date": "2026-11-06T23:08:08-03:00",
+        "subject": "feat(alpha): integrate MapLibre and province workflows"
+      }
+    },
+    "gis-capas": {
+      "main": {
+        "shortHash": "c0c875f",
+        "date": "2026-11-18T12:30:48-03:00",
+        "subject": "fix(gis): restore locality labels across zoom levels"
+      },
+      "beta": {
+        "shortHash": "c0c875f",
+        "date": "2026-11-18T12:30:48-03:00",
+        "subject": "fix(gis): restore locality labels across zoom levels"
+      }
+    },
+    "gis-busqueda": {
+      "main": {
+        "shortHash": "7388ea4",
+        "date": "2026-12-14T22:48:42-03:00",
+        "subject": "fix(gis): permitir pinch-to-zoom sobre tags y carteles del mapa"
+      },
+      "beta": {
+        "shortHash": "7388ea4",
+        "date": "2026-12-14T22:48:42-03:00",
+        "subject": "fix(gis): permitir pinch-to-zoom sobre tags y carteles del mapa"
+      }
+    },
+    "gis-gps": {
+      "main": {
+        "shortHash": "c452955",
+        "date": "2026-07-09T19:22:48-03:00",
+        "subject": "Initial source backup without large GIS assets"
+      },
+      "beta": {
+        "shortHash": "c452955",
+        "date": "2026-07-09T19:22:48-03:00",
+        "subject": "Initial source backup without large GIS assets"
+      }
+    },
+    "gis-mediciones": {
+      "main": {
+        "shortHash": "ccc1de5",
+        "date": "2026-07-16T15:51:28-03:00",
+        "subject": "Fix Windows GIS panel layout freeze and finalize sync UX"
+      },
+      "beta": {
+        "shortHash": "ccc1de5",
+        "date": "2026-07-16T15:51:28-03:00",
+        "subject": "Fix Windows GIS panel layout freeze and finalize sync UX"
+      }
+    },
+    "gis-marcadores": {
+      "main": {
+        "shortHash": "dfb21fb",
+        "date": "2026-07-15T23:48:08-03:00",
+        "subject": "Prepare website for production with download and UX improvements"
+      },
+      "beta": {
+        "shortHash": "dfb21fb",
+        "date": "2026-07-15T23:48:08-03:00",
+        "subject": "Prepare website for production with download and UX improvements"
+      }
+    },
+    "gis-favoritos": {
+      "main": {
+        "shortHash": "dfb21fb",
+        "date": "2026-07-15T23:48:08-03:00",
+        "subject": "Prepare website for production with download and UX improvements"
+      },
+      "beta": {
+        "shortHash": "dfb21fb",
+        "date": "2026-07-15T23:48:08-03:00",
+        "subject": "Prepare website for production with download and UX improvements"
+      }
+    },
+    "gis-lotes": {
+      "main": {
+        "shortHash": "c452955",
+        "date": "2026-07-09T19:22:48-03:00",
+        "subject": "Initial source backup without large GIS assets"
+      },
+      "beta": {
+        "shortHash": "c452955",
+        "date": "2026-07-09T19:22:48-03:00",
+        "subject": "Initial source backup without large GIS assets"
+      }
+    },
+    "gis-export": {
+      "main": {
+        "shortHash": "e0ab16d",
+        "date": "2026-07-12T17:17:36-03:00",
+        "subject": "Optimize search overlay rendering and complete UX/performance audits"
+      },
+      "beta": {
+        "shortHash": "e0ab16d",
+        "date": "2026-07-12T17:17:36-03:00",
+        "subject": "Optimize search overlay rendering and complete UX/performance audits"
+      }
+    },
+    "gis-cache": {
+      "main": {
+        "shortHash": "9d86bf5",
+        "date": "2026-12-13T16:40:05-03:00",
+        "subject": "docs: add release, GIS, Supabase sync and Windows updater documentation"
+      },
+      "beta": {
+        "shortHash": "9d86bf5",
+        "date": "2026-12-13T16:40:05-03:00",
+        "subject": "docs: add release, GIS, Supabase sync and Windows updater documentation"
+      }
+    },
+    "cartas": {
+      "main": {
+        "shortHash": "6860fda",
+        "date": "2026-11-06T23:08:08-03:00",
+        "subject": "feat(alpha): integrate MapLibre and province workflows"
+      },
+      "beta": {
+        "shortHash": "6860fda",
+        "date": "2026-11-06T23:08:08-03:00",
+        "subject": "feat(alpha): integrate MapLibre and province workflows"
+      }
+    },
+    "cartas-biblioteca": {
+      "main": {
+        "shortHash": "698101a",
+        "date": "2026-09-06T16:04:13-03:00",
+        "subject": "perf: optimize bundled soil PDFs"
+      },
+      "beta": {
+        "shortHash": "698101a",
+        "date": "2026-09-06T16:04:13-03:00",
+        "subject": "perf: optimize bundled soil PDFs"
+      }
+    },
+    "cartas-catalogo": {
+      "main": {
+        "shortHash": "c452955",
+        "date": "2026-07-09T19:22:48-03:00",
+        "subject": "Initial source backup without large GIS assets"
+      },
+      "beta": {
+        "shortHash": "c452955",
+        "date": "2026-07-09T19:22:48-03:00",
+        "subject": "Initial source backup without large GIS assets"
+      }
+    },
+    "cartas-buscador": {
+      "main": {
+        "shortHash": "6860fda",
+        "date": "2026-11-06T23:08:08-03:00",
+        "subject": "feat(alpha): integrate MapLibre and province workflows"
+      },
+      "beta": {
+        "shortHash": "6860fda",
+        "date": "2026-11-06T23:08:08-03:00",
+        "subject": "feat(alpha): integrate MapLibre and province workflows"
+      }
+    },
+    "cartas-filtros": {
+      "main": {
+        "shortHash": "6860fda",
+        "date": "2026-11-06T23:08:08-03:00",
+        "subject": "feat(alpha): integrate MapLibre and province workflows"
+      },
+      "beta": {
+        "shortHash": "6860fda",
+        "date": "2026-11-06T23:08:08-03:00",
+        "subject": "feat(alpha): integrate MapLibre and province workflows"
+      }
+    },
+    "cartas-visor": {
+      "main": {
+        "shortHash": "0f87567",
+        "date": "2026-11-07T19:08:10-03:00",
+        "subject": "fix: restore Android module status and distribution parity"
+      },
+      "beta": {
+        "shortHash": "0f87567",
+        "date": "2026-11-07T19:08:10-03:00",
+        "subject": "fix: restore Android module status and distribution parity"
+      }
+    },
+    "cartas-series": {
+      "main": {
+        "shortHash": "6860fda",
+        "date": "2026-11-06T23:08:08-03:00",
+        "subject": "feat(alpha): integrate MapLibre and province workflows"
+      },
+      "beta": {
+        "shortHash": "6860fda",
+        "date": "2026-11-06T23:08:08-03:00",
+        "subject": "feat(alpha): integrate MapLibre and province workflows"
+      }
+    },
+    "cartas-vinculacion": {
+      "main": {
+        "shortHash": "6860fda",
+        "date": "2026-11-06T23:08:08-03:00",
+        "subject": "feat(alpha): integrate MapLibre and province workflows"
+      },
+      "beta": {
+        "shortHash": "6860fda",
+        "date": "2026-11-06T23:08:08-03:00",
+        "subject": "feat(alpha): integrate MapLibre and province workflows"
+      }
+    },
+    "cartas-favoritos": {
+      "main": {
+        "shortHash": "bf76007",
+        "date": "2026-07-18T17:09:32-03:00",
+        "subject": "feat(pdf): migrate PDF viewer from Syncfusion to pdfrx"
+      },
+      "beta": {
+        "shortHash": "bf76007",
+        "date": "2026-07-18T17:09:32-03:00",
+        "subject": "feat(pdf): migrate PDF viewer from Syncfusion to pdfrx"
+      }
+    },
+    "cartas-faltante": {
+      "main": {
+        "shortHash": "c452955",
+        "date": "2026-07-09T19:22:48-03:00",
+        "subject": "Initial source backup without large GIS assets"
+      },
+      "beta": {
+        "shortHash": "c452955",
+        "date": "2026-07-09T19:22:48-03:00",
+        "subject": "Initial source backup without large GIS assets"
+      }
+    },
+    "provincias": {
+      "main": {
+        "shortHash": "6860fda",
+        "date": "2026-11-06T23:08:08-03:00",
+        "subject": "feat(alpha): integrate MapLibre and province workflows"
+      },
+      "beta": {
+        "shortHash": "6860fda",
+        "date": "2026-11-06T23:08:08-03:00",
+        "subject": "feat(alpha): integrate MapLibre and province workflows"
+      }
+    },
+    "prov-ba": {
+      "main": {
+        "shortHash": "6860fda",
+        "date": "2026-11-06T23:08:08-03:00",
+        "subject": "feat(alpha): integrate MapLibre and province workflows"
+      },
+      "beta": {
+        "shortHash": "6860fda",
+        "date": "2026-11-06T23:08:08-03:00",
+        "subject": "feat(alpha): integrate MapLibre and province workflows"
+      }
+    },
+    "ba-villarino": {
+      "main": {
+        "shortHash": "6860fda",
+        "date": "2026-11-06T23:08:08-03:00",
+        "subject": "feat(alpha): integrate MapLibre and province workflows"
+      },
+      "beta": {
+        "shortHash": "6860fda",
+        "date": "2026-11-06T23:08:08-03:00",
+        "subject": "feat(alpha): integrate MapLibre and province workflows"
+      }
+    },
+    "prov-sf": {
+      "main": {
+        "shortHash": "407fafe",
+        "date": "2026-08-26T18:41:27-03:00",
+        "subject": "feat: add Santa Fe and multi-province support"
+      },
+      "beta": {
+        "shortHash": "407fafe",
+        "date": "2026-08-26T18:41:27-03:00",
+        "subject": "feat: add Santa Fe and multi-province support"
+      }
+    },
+    "prov-cba": {
+      "main": {
+        "shortHash": "6860fda",
+        "date": "2026-11-06T23:08:08-03:00",
+        "subject": "feat(alpha): integrate MapLibre and province workflows"
+      },
+      "beta": {
+        "shortHash": "6860fda",
+        "date": "2026-11-06T23:08:08-03:00",
+        "subject": "feat(alpha): integrate MapLibre and province workflows"
+      }
+    },
+    "prov-lp": {
+      "main": null,
+      "beta": null
+    },
+    "prov-otras": {
+      "main": null,
+      "beta": null
+    },
+    "sync": {
+      "main": {
+        "shortHash": "270808f",
+        "date": "2026-12-13T16:39:54-03:00",
+        "subject": "feat(sync): Supabase device pairing with guarded sync startup"
+      },
+      "beta": {
+        "shortHash": "270808f",
+        "date": "2026-12-13T16:39:54-03:00",
+        "subject": "feat(sync): Supabase device pairing with guarded sync startup"
+      }
+    },
+    "sync-supabase": {
+      "main": {
+        "shortHash": "270808f",
+        "date": "2026-12-13T16:39:54-03:00",
+        "subject": "feat(sync): Supabase device pairing with guarded sync startup"
+      },
+      "beta": {
+        "shortHash": "270808f",
+        "date": "2026-12-13T16:39:54-03:00",
+        "subject": "feat(sync): Supabase device pairing with guarded sync startup"
+      }
+    },
+    "sync-identidad": {
+      "main": {
+        "shortHash": "dfb21fb",
+        "date": "2026-07-15T23:48:08-03:00",
+        "subject": "Prepare website for production with download and UX improvements"
+      },
+      "beta": {
+        "shortHash": "dfb21fb",
+        "date": "2026-07-15T23:48:08-03:00",
+        "subject": "Prepare website for production with download and UX improvements"
+      }
+    },
+    "sync-grupos": {
+      "main": {
+        "shortHash": "270808f",
+        "date": "2026-12-13T16:39:54-03:00",
+        "subject": "feat(sync): Supabase device pairing with guarded sync startup"
+      },
+      "beta": {
+        "shortHash": "270808f",
+        "date": "2026-12-13T16:39:54-03:00",
+        "subject": "feat(sync): Supabase device pairing with guarded sync startup"
+      }
+    },
+    "sync-vinculacion": {
+      "main": {
+        "shortHash": "270808f",
+        "date": "2026-12-13T16:39:54-03:00",
+        "subject": "feat(sync): Supabase device pairing with guarded sync startup"
+      },
+      "beta": {
+        "shortHash": "270808f",
+        "date": "2026-12-13T16:39:54-03:00",
+        "subject": "feat(sync): Supabase device pairing with guarded sync startup"
+      }
+    },
+    "sync-dispositivos": {
+      "main": {
+        "shortHash": "270808f",
+        "date": "2026-12-13T16:39:54-03:00",
+        "subject": "feat(sync): Supabase device pairing with guarded sync startup"
+      },
+      "beta": {
+        "shortHash": "270808f",
+        "date": "2026-12-13T16:39:54-03:00",
+        "subject": "feat(sync): Supabase device pairing with guarded sync startup"
+      }
+    },
+    "sync-datos": {
+      "main": {
+        "shortHash": "ccc1de5",
+        "date": "2026-07-16T15:51:28-03:00",
+        "subject": "Fix Windows GIS panel layout freeze and finalize sync UX"
+      },
+      "beta": {
+        "shortHash": "ccc1de5",
+        "date": "2026-07-16T15:51:28-03:00",
+        "subject": "Fix Windows GIS panel layout freeze and finalize sync UX"
+      }
+    },
+    "sync-cola": {
+      "main": {
+        "shortHash": "f7aa392",
+        "date": "2026-07-19T01:35:30-03:00",
+        "subject": "Optimize GIS rendering and add performance profiling suite"
+      },
+      "beta": {
+        "shortHash": "f7aa392",
+        "date": "2026-07-19T01:35:30-03:00",
+        "subject": "Optimize GIS rendering and add performance profiling suite"
+      }
+    },
+    "sync-conflictos": {
+      "main": {
+        "shortHash": "dfb21fb",
+        "date": "2026-07-15T23:48:08-03:00",
+        "subject": "Prepare website for production with download and UX improvements"
+      },
+      "beta": {
+        "shortHash": "dfb21fb",
+        "date": "2026-07-15T23:48:08-03:00",
+        "subject": "Prepare website for production with download and UX improvements"
+      }
+    },
+    "sync-diagnostico": {
+      "main": {
+        "shortHash": "270808f",
+        "date": "2026-12-13T16:39:54-03:00",
+        "subject": "feat(sync): Supabase device pairing with guarded sync startup"
+      },
+      "beta": {
+        "shortHash": "270808f",
+        "date": "2026-12-13T16:39:54-03:00",
+        "subject": "feat(sync): Supabase device pairing with guarded sync startup"
+      }
+    },
+    "sync-no-verificado": {
+      "main": {
+        "shortHash": "ccc1de5",
+        "date": "2026-07-16T15:51:28-03:00",
+        "subject": "Fix Windows GIS panel layout freeze and finalize sync UX"
+      },
+      "beta": {
+        "shortHash": "ccc1de5",
+        "date": "2026-07-16T15:51:28-03:00",
+        "subject": "Fix Windows GIS panel layout freeze and finalize sync UX"
+      }
+    },
+    "app": {
+      "main": {
+        "shortHash": "ff9d077",
+        "date": "2026-12-13T16:39:54-03:00",
+        "subject": "feat(app): wire renderer selection, sync bootstrap and Windows updater"
+      },
+      "beta": {
+        "shortHash": "ff9d077",
+        "date": "2026-12-13T16:39:54-03:00",
+        "subject": "feat(app): wire renderer selection, sync bootstrap and Windows updater"
+      }
+    },
+    "app-inicio": {
+      "main": {
+        "shortHash": "ff9d077",
+        "date": "2026-12-13T16:39:54-03:00",
+        "subject": "feat(app): wire renderer selection, sync bootstrap and Windows updater"
+      },
+      "beta": {
+        "shortHash": "ff9d077",
+        "date": "2026-12-13T16:39:54-03:00",
+        "subject": "feat(app): wire renderer selection, sync bootstrap and Windows updater"
+      }
+    },
+    "app-navegacion": {
+      "main": {
+        "shortHash": "ccc1de5",
+        "date": "2026-07-16T15:51:28-03:00",
+        "subject": "Fix Windows GIS panel layout freeze and finalize sync UX"
+      },
+      "beta": {
+        "shortHash": "ccc1de5",
+        "date": "2026-07-16T15:51:28-03:00",
+        "subject": "Fix Windows GIS panel layout freeze and finalize sync UX"
+      }
+    },
+    "app-gis": {
+      "main": {
+        "shortHash": "7388ea4",
+        "date": "2026-12-14T22:48:42-03:00",
+        "subject": "fix(gis): permitir pinch-to-zoom sobre tags y carteles del mapa"
+      },
+      "beta": {
+        "shortHash": "7388ea4",
+        "date": "2026-12-14T22:48:42-03:00",
+        "subject": "fix(gis): permitir pinch-to-zoom sobre tags y carteles del mapa"
+      }
+    },
+    "app-config": {
+      "main": {
+        "shortHash": "0f87567",
+        "date": "2026-11-07T19:08:10-03:00",
+        "subject": "fix: restore Android module status and distribution parity"
+      },
+      "beta": {
+        "shortHash": "0f87567",
+        "date": "2026-11-07T19:08:10-03:00",
+        "subject": "fix: restore Android module status and distribution parity"
+      }
+    },
+    "app-almacenamiento": {
+      "main": {
+        "shortHash": "0f87567",
+        "date": "2026-11-07T19:08:10-03:00",
+        "subject": "fix: restore Android module status and distribution parity"
+      },
+      "beta": {
+        "shortHash": "0f87567",
+        "date": "2026-11-07T19:08:10-03:00",
+        "subject": "fix: restore Android module status and distribution parity"
+      }
+    },
+    "app-descarga": {
+      "main": {
+        "shortHash": "764282a",
+        "date": "2026-12-13T16:39:54-03:00",
+        "subject": "build: add maplibre_native dependency and Android module updates"
+      },
+      "beta": {
+        "shortHash": "764282a",
+        "date": "2026-12-13T16:39:54-03:00",
+        "subject": "build: add maplibre_native dependency and Android module updates"
+      }
+    },
+    "app-accesibilidad": {
+      "main": null,
+      "beta": null
+    },
+    "app-rendimiento": {
+      "main": {
+        "shortHash": "3c967b1",
+        "date": "2026-12-13T16:40:04-03:00",
+        "subject": "test(tools): update integration driver and add main GIS benchmark tool"
+      },
+      "beta": {
+        "shortHash": "3c967b1",
+        "date": "2026-12-13T16:40:04-03:00",
+        "subject": "test(tools): update integration driver and add main GIS benchmark tool"
+      }
+    },
+    "infra": {
+      "main": {
+        "shortHash": "7388ea4",
+        "date": "2026-12-14T22:48:42-03:00",
+        "subject": "fix(gis): permitir pinch-to-zoom sobre tags y carteles del mapa"
+      },
+      "beta": {
+        "shortHash": "7388ea4",
+        "date": "2026-12-14T22:48:42-03:00",
+        "subject": "fix(gis): permitir pinch-to-zoom sobre tags y carteles del mapa"
+      }
+    },
+    "infra-estructura": {
+      "main": {
+        "shortHash": "7388ea4",
+        "date": "2026-12-14T22:48:42-03:00",
+        "subject": "fix(gis): permitir pinch-to-zoom sobre tags y carteles del mapa"
+      },
+      "beta": {
+        "shortHash": "7388ea4",
+        "date": "2026-12-14T22:48:42-03:00",
+        "subject": "fix(gis): permitir pinch-to-zoom sobre tags y carteles del mapa"
+      }
+    },
+    "infra-prefs": {
+      "main": {
+        "shortHash": "270808f",
+        "date": "2026-12-13T16:39:54-03:00",
+        "subject": "feat(sync): Supabase device pairing with guarded sync startup"
+      },
+      "beta": {
+        "shortHash": "270808f",
+        "date": "2026-12-13T16:39:54-03:00",
+        "subject": "feat(sync): Supabase device pairing with guarded sync startup"
+      }
+    },
+    "infra-metadatos": {
+      "main": {
+        "shortHash": "6860fda",
+        "date": "2026-11-06T23:08:08-03:00",
+        "subject": "feat(alpha): integrate MapLibre and province workflows"
+      },
+      "beta": {
+        "shortHash": "6860fda",
+        "date": "2026-11-06T23:08:08-03:00",
+        "subject": "feat(alpha): integrate MapLibre and province workflows"
+      }
+    },
+    "infra-pmtiles": {
+      "main": {
+        "shortHash": "c0c875f",
+        "date": "2026-11-18T12:30:48-03:00",
+        "subject": "fix(gis): restore locality labels across zoom levels"
+      },
+      "beta": {
+        "shortHash": "c0c875f",
+        "date": "2026-11-18T12:30:48-03:00",
+        "subject": "fix(gis): restore locality labels across zoom levels"
+      }
+    },
+    "infra-cache": {
+      "main": {
+        "shortHash": "7388ea4",
+        "date": "2026-12-14T22:48:42-03:00",
+        "subject": "fix(gis): permitir pinch-to-zoom sobre tags y carteles del mapa"
+      },
+      "beta": {
+        "shortHash": "7388ea4",
+        "date": "2026-12-14T22:48:42-03:00",
+        "subject": "fix(gis): permitir pinch-to-zoom sobre tags y carteles del mapa"
+      }
+    },
+    "infra-generacion": {
+      "main": {
+        "shortHash": "3c967b1",
+        "date": "2026-12-13T16:40:04-03:00",
+        "subject": "test(tools): update integration driver and add main GIS benchmark tool"
+      },
+      "beta": {
+        "shortHash": "3c967b1",
+        "date": "2026-12-13T16:40:04-03:00",
+        "subject": "test(tools): update integration driver and add main GIS benchmark tool"
+      }
+    },
+    "infra-indices": {
+      "main": {
+        "shortHash": "6860fda",
+        "date": "2026-11-06T23:08:08-03:00",
+        "subject": "feat(alpha): integrate MapLibre and province workflows"
+      },
+      "beta": {
+        "shortHash": "6860fda",
+        "date": "2026-11-06T23:08:08-03:00",
+        "subject": "feat(alpha): integrate MapLibre and province workflows"
+      }
+    },
+    "dist": {
+      "main": {
+        "shortHash": "764282a",
+        "date": "2026-12-13T16:39:54-03:00",
+        "subject": "build: add maplibre_native dependency and Android module updates"
+      },
+      "beta": {
+        "shortHash": "764282a",
+        "date": "2026-12-13T16:39:54-03:00",
+        "subject": "build: add maplibre_native dependency and Android module updates"
+      }
+    },
+    "dist-android": {
+      "main": {
+        "shortHash": "764282a",
+        "date": "2026-12-13T16:39:54-03:00",
+        "subject": "build: add maplibre_native dependency and Android module updates"
+      },
+      "beta": {
+        "shortHash": "764282a",
+        "date": "2026-12-13T16:39:54-03:00",
+        "subject": "build: add maplibre_native dependency and Android module updates"
+      }
+    },
+    "dist-play": {
+      "main": {
+        "shortHash": "46071a4",
+        "date": "2026-12-13T16:58:21-03:00",
+        "subject": "chore: bump build to 1.8.1+35 for Windows validation build"
+      },
+      "beta": {
+        "shortHash": "46071a4",
+        "date": "2026-12-13T16:58:21-03:00",
+        "subject": "chore: bump build to 1.8.1+35 for Windows validation build"
+      }
+    },
+    "dist-inno": {
+      "main": {
+        "shortHash": "1f86020",
+        "date": "2026-11-18T23:23:41-03:00",
+        "subject": "feat(windows): enable same-version differential updates"
+      },
+      "beta": {
+        "shortHash": "1f86020",
+        "date": "2026-11-18T23:23:41-03:00",
+        "subject": "feat(windows): enable same-version differential updates"
+      }
+    },
+    "dist-updater": {
+      "main": {
+        "shortHash": "1f86020",
+        "date": "2026-11-18T23:23:41-03:00",
+        "subject": "feat(windows): enable same-version differential updates"
+      },
+      "beta": {
+        "shortHash": "1f86020",
+        "date": "2026-11-18T23:23:41-03:00",
+        "subject": "feat(windows): enable same-version differential updates"
+      }
+    },
+    "dist-github": {
+      "main": null,
+      "beta": null
+    },
+    "dist-diferenciales": {
+      "main": {
+        "shortHash": "1f86020",
+        "date": "2026-11-18T23:23:41-03:00",
+        "subject": "feat(windows): enable same-version differential updates"
+      },
+      "beta": {
+        "shortHash": "1f86020",
+        "date": "2026-11-18T23:23:41-03:00",
+        "subject": "feat(windows): enable same-version differential updates"
+      }
+    },
+    "dist-rollback": {
+      "main": {
+        "shortHash": "9d86bf5",
+        "date": "2026-12-13T16:40:05-03:00",
+        "subject": "docs: add release, GIS, Supabase sync and Windows updater documentation"
+      },
+      "beta": {
+        "shortHash": "9d86bf5",
+        "date": "2026-12-13T16:40:05-03:00",
+        "subject": "docs: add release, GIS, Supabase sync and Windows updater documentation"
+      }
+    },
+    "analytics": {
+      "main": {
+        "shortHash": "7af6a5d",
+        "date": "2026-12-09T20:21:21-03:00",
+        "subject": "Add Windows installation analytics"
+      },
+      "beta": {
+        "shortHash": "7af6a5d",
+        "date": "2026-12-09T20:21:21-03:00",
+        "subject": "Add Windows installation analytics"
+      }
+    },
+    "an-firebase": {
+      "main": {
+        "shortHash": "d0fb7f0",
+        "date": "2026-07-22T14:28:26-03:00",
+        "subject": "Finalize Firebase Analytics and Crashlytics integration"
+      },
+      "beta": {
+        "shortHash": "d0fb7f0",
+        "date": "2026-07-22T14:28:26-03:00",
+        "subject": "Finalize Firebase Analytics and Crashlytics integration"
+      }
+    },
+    "an-windows": {
+      "main": {
+        "shortHash": "7af6a5d",
+        "date": "2026-12-09T20:21:21-03:00",
+        "subject": "Add Windows installation analytics"
+      },
+      "beta": {
+        "shortHash": "7af6a5d",
+        "date": "2026-12-09T20:21:21-03:00",
+        "subject": "Add Windows installation analytics"
+      }
+    },
+    "an-eventos": {
+      "main": {
+        "shortHash": "7af6a5d",
+        "date": "2026-12-09T20:21:21-03:00",
+        "subject": "Add Windows installation analytics"
+      },
+      "beta": {
+        "shortHash": "7af6a5d",
+        "date": "2026-12-09T20:21:21-03:00",
+        "subject": "Add Windows installation analytics"
+      }
+    },
+    "dev": {
+      "main": {
+        "shortHash": "7388ea4",
+        "date": "2026-12-14T22:48:42-03:00",
+        "subject": "fix(gis): permitir pinch-to-zoom sobre tags y carteles del mapa"
+      },
+      "beta": {
+        "shortHash": "7388ea4",
+        "date": "2026-12-14T22:48:42-03:00",
+        "subject": "fix(gis): permitir pinch-to-zoom sobre tags y carteles del mapa"
+      }
+    },
+    "dev-ramas": {
+      "main": null,
+      "beta": null
+    },
+    "dev-scripts": {
+      "main": {
+        "shortHash": "3c967b1",
+        "date": "2026-12-13T16:40:04-03:00",
+        "subject": "test(tools): update integration driver and add main GIS benchmark tool"
+      },
+      "beta": {
+        "shortHash": "3c967b1",
+        "date": "2026-12-13T16:40:04-03:00",
+        "subject": "test(tools): update integration driver and add main GIS benchmark tool"
+      }
+    },
+    "dev-docker": {
+      "main": {
+        "shortHash": "009802a",
+        "date": "2026-09-06T18:33:20-03:00",
+        "subject": "perf: make Buenos Aires PMTiles optimization reproducible"
+      },
+      "beta": {
+        "shortHash": "009802a",
+        "date": "2026-09-06T18:33:20-03:00",
+        "subject": "perf: make Buenos Aires PMTiles optimization reproducible"
+      }
+    },
+    "dev-tests": {
+      "main": {
+        "shortHash": "7388ea4",
+        "date": "2026-12-14T22:48:42-03:00",
+        "subject": "fix(gis): permitir pinch-to-zoom sobre tags y carteles del mapa"
+      },
+      "beta": {
+        "shortHash": "7388ea4",
+        "date": "2026-12-14T22:48:42-03:00",
+        "subject": "fix(gis): permitir pinch-to-zoom sobre tags y carteles del mapa"
+      }
+    },
+    "dev-integration": {
+      "main": {
+        "shortHash": "270808f",
+        "date": "2026-12-13T16:39:54-03:00",
+        "subject": "feat(sync): Supabase device pairing with guarded sync startup"
+      },
+      "beta": {
+        "shortHash": "270808f",
+        "date": "2026-12-13T16:39:54-03:00",
+        "subject": "feat(sync): Supabase device pairing with guarded sync startup"
+      }
+    },
+    "dev-analyze": {
+      "main": {
+        "shortHash": "6860fda",
+        "date": "2026-11-06T23:08:08-03:00",
+        "subject": "feat(alpha): integrate MapLibre and province workflows"
+      },
+      "beta": {
+        "shortHash": "6860fda",
+        "date": "2026-11-06T23:08:08-03:00",
+        "subject": "feat(alpha): integrate MapLibre and province workflows"
+      }
+    },
+    "dev-bench": {
+      "main": {
+        "shortHash": "3c967b1",
+        "date": "2026-12-13T16:40:04-03:00",
+        "subject": "test(tools): update integration driver and add main GIS benchmark tool"
+      },
+      "beta": {
+        "shortHash": "3c967b1",
+        "date": "2026-12-13T16:40:04-03:00",
+        "subject": "test(tools): update integration driver and add main GIS benchmark tool"
+      }
+    },
+    "dev-docs": {
+      "main": {
+        "shortHash": "9d86bf5",
+        "date": "2026-12-13T16:40:05-03:00",
+        "subject": "docs: add release, GIS, Supabase sync and Windows updater documentation"
+      },
+      "beta": {
+        "shortHash": "9d86bf5",
+        "date": "2026-12-13T16:40:05-03:00",
+        "subject": "docs: add release, GIS, Supabase sync and Windows updater documentation"
+      }
+    },
+    "dev-deuda": {
+      "main": {
+        "shortHash": "7388ea4",
+        "date": "2026-12-14T22:48:42-03:00",
+        "subject": "fix(gis): permitir pinch-to-zoom sobre tags y carteles del mapa"
+      },
+      "beta": {
+        "shortHash": "7388ea4",
+        "date": "2026-12-14T22:48:42-03:00",
+        "subject": "fix(gis): permitir pinch-to-zoom sobre tags y carteles del mapa"
+      }
+    },
+    "pend": {
+      "main": null,
+      "beta": null
+    },
+    "pend-trabajo": {
+      "main": null,
+      "beta": null
+    },
+    "pend-desarrollo": {
+      "main": {
+        "shortHash": "1f86020",
+        "date": "2026-11-18T23:23:41-03:00",
+        "subject": "feat(windows): enable same-version differential updates"
+      },
+      "beta": {
+        "shortHash": "1f86020",
+        "date": "2026-11-18T23:23:41-03:00",
+        "subject": "feat(windows): enable same-version differential updates"
+      }
+    },
+    "pend-problemas": {
+      "main": null,
+      "beta": null
+    },
+    "pend-investigar": {
+      "main": null,
+      "beta": null
+    },
+    "pend-ideas": {
+      "main": {
+        "shortHash": "8bebfa7",
+        "date": "2026-12-13T16:40:55-03:00",
+        "subject": "docs: rewrite README and PROJECT for the current architecture"
+      },
+      "beta": {
+        "shortHash": "8bebfa7",
+        "date": "2026-12-13T16:40:55-03:00",
+        "subject": "docs: rewrite README and PROJECT for the current architecture"
+      }
+    }
+  },
+  "missingPaths": [],
+  "localOnly": [
+    {
+      "node": "gis-pmtiles",
+      "path": "assets/maps/soil_polygons.pmtiles",
+      "note": "Archivo local, excluido de Git por diseño; no se verifica desde el repositorio remoto."
+    },
+    {
+      "node": "gis-pmtiles",
+      "path": "assets/maps/soil_polygons.pmtiles.sha256",
+      "note": "Archivo local, excluido de Git por diseño; no se verifica desde el repositorio remoto."
+    },
+    {
+      "node": "prov-ba",
+      "path": "assets/maps/soil_polygons.pmtiles",
+      "note": "Archivo local, excluido de Git por diseño; no se verifica desde el repositorio remoto."
+    }
+  ]
+}

@@ -1,0 +1,165 @@
+{
+  "schemaVersion": 1,
+  "updated": "2026-12-17",
+  "note": "Datos contradictorios encontrados al auditar las fuentes de Atlas. Atlas no elige arbitrariamente entre fuentes: muestra cada valor con su origen y deja el conflicto abierto hasta que el responsable decida. Al resolverlo, cambiar el estado a «resuelto» y anotar la decisión y su fecha.",
+  "states": {
+    "sin_resolver": {
+      "label": "Sin resolver",
+      "meaning": "Las fuentes no coinciden y nadie decidió cuál vale."
+    },
+    "resuelto": {
+      "label": "Resuelto",
+      "meaning": "El responsable decidió; la decisión está registrada en decision."
+    }
+  },
+  "conflicts": [
+    {
+      "id": "C-01",
+      "title": "Conteo de validación: el texto del historial (A-19) no coincide con el catálogo ni con la medición vigente",
+      "sources": [
+        "data/atlas_catalog.json (validation de las 70 funcionalidades; es lo que muestra el mapa y el Panel)",
+        "data/atlas_snapshots.json (medición 2026-12-17): fue registrada de nuevo y hoy coincide con el catálogo",
+        "data/atlas_historial.json, entrada A-19: dice «11 funcionales, 7 ejecutadas, 14 pendientes, 2 fallidas, 1 inconclusa»",
+        "Medición anterior del mismo día (reemplazada, valores conservados aquí): sin validar 14, automatizadas 35, ejecutadas 7, funcional 11, fallida 2, inconclusa 1"
+      ],
+      "differences": [
+        {
+          "concept": "Sin validar",
+          "catalog": 13,
+          "historial_A19": 14
+        },
+        {
+          "concept": "Tests automatizados existentes",
+          "catalog": 34,
+          "historial_A19": 35
+        },
+        {
+          "concept": "Tests ejecutados",
+          "catalog": 6,
+          "historial_A19": 7
+        },
+        {
+          "concept": "Validación funcional",
+          "catalog": 14,
+          "historial_A19": 11
+        },
+        {
+          "concept": "Fallida",
+          "catalog": 3,
+          "historial_A19": 2
+        },
+        {
+          "concept": "Inconclusa",
+          "catalog": 0,
+          "historial_A19": 1
+        }
+      ],
+      "atlasBehavior": "El Panel cuenta desde el catálogo. La medición vigente coincide con el catálogo. El texto de A-19 no se reescribe.",
+      "decisionNeeded": "Confirmar el estado vigente. Si el catálogo es correcto, agregar una nota a A-19 que diga que su cifra quedó superada. Si A-19 es correcta, corregir el campo validation de las funcionalidades afectadas, con evidencia.",
+      "state": "sin_resolver",
+      "decision": null
+    },
+    {
+      "id": "C-02",
+      "title": "Cantidad de pruebas de Atlas: las cifras registradas se contradicen",
+      "sources": [
+        "data/atlas_snapshots.json: 40 de 40",
+        "data/atlas_historial.json, lastAtlasVerification: 40 de 40, pero su nota dice «28 de 28»",
+        "data/atlas_historial.json, A-12: 25 pruebas; A-17: 28 de 28; A-18: 39 de 39",
+        "docs/ATLAS_PANEL_PRODUCTO.md: 28 de 28"
+      ],
+      "differences": [],
+      "atlasBehavior": "El Panel muestra el número que devuelve node --test en el momento de la auditoría, indicado como «registrado». No se toma ninguna cifra escrita a mano como verdadera.",
+      "decisionNeeded": "Volver a correr node --test tests/ y registrar el resultado en una sola fuente. Corregir las cifras antiguas de los documentos.",
+      "state": "sin_resolver",
+      "decision": null
+    },
+    {
+      "id": "C-03",
+      "title": "Registros de celular con PASS para tareas que siguen pendientes",
+      "sources": [
+        "data/atlas_pruebas_dispositivo.json: PR-001 (PF-001 → MV-001), PR-002 (PF-002 → MV-002), PR-005 (PF-003 → MV-004), PR-007 (PF-004 → MV-005), PR-004 (PF-006 → MV-008), PR-006 (PF-007 → MV-013): todos PASS en la versión estable 1.8.1 (29)",
+        "data/atlas_validaciones_manuales.json: MV-001, MV-002, MV-004, MV-005, MV-008 y MV-013 siguen en «pendiente»",
+        "data/atlas_pruebas_dispositivo.json (note) y docs: un resultado de celular «no cambia el estado de ninguna tarea MV»"
+      ],
+      "differences": [],
+      "atlasBehavior": "Las tareas MV se muestran como pendientes, y el registro de celular aparece aparte, con su resultado.",
+      "decisionNeeded": "El responsable decide si cada PASS se convierte en aprobación de su tarea MV (con fecha y origen) o si se repite con evidencia. P-001 sigue abierto hasta entonces.",
+      "state": "sin_resolver",
+      "decision": null
+    },
+    {
+      "id": "C-04",
+      "title": "Un FAIL de celular sobre una tarea que figura como pendiente",
+      "sources": [
+        "data/atlas_pruebas_dispositivo.json: PR-003 (PF-005 → MV-007): FAIL en la versión estable 1.8.1 (29)",
+        "data/atlas_bugs.json: B-001 abierto (descarga por provincia queda en 100 %)",
+        "data/atlas_validaciones_manuales.json: MV-007 «pendiente»"
+      ],
+      "differences": [],
+      "atlasBehavior": "B-001 aparece en Bugs confirmados. MV-007 aparece como pendiente.",
+      "decisionNeeded": "Decidir si MV-007 queda «fallida» en la tabla de verificaciones (requiere que el responsable lo confirme) y dejar B-001 hasta que una nueva prueba muestre la corrección.",
+      "state": "sin_resolver",
+      "decision": null
+    },
+    {
+      "id": "C-05",
+      "title": "Origen de algunos registros de celular y evidencia fuera del repositorio",
+      "sources": [
+        "data/atlas_pruebas_dispositivo.json: el archivo dice que los registros son del usuario, pero PR-002, PR-004 y PR-003 citan capturas y volcados en el scratchpad de la sesión del asistente",
+        "data/atlas_problemas.json, P-008: dice que PR-004 fue «ejecutado por el asistente con adb»",
+        "data/atlas_bugs.json, B-001: sus evidencias son rutas del scratchpad, que no están en el repositorio ni son accesibles desde Atlas"
+      ],
+      "differences": [],
+      "atlasBehavior": "Cada registro muestra su origen tal como figura en el archivo (responsable, asistente con adb o confirmación verbal). No se cambia el origen.",
+      "decisionNeeded": "Definir dónde se guardan las capturas (fuera del repositorio) y cómo se refleja en cada registro quién lo ejecutó.",
+      "state": "sin_resolver",
+      "decision": null
+    },
+    {
+      "id": "C-06",
+      "title": "Funcionalidad marcada como IMPLEMENTADO con una verificación manual en Android todavía pendiente",
+      "sources": [
+        "data/atlas_catalog.json: gis-mediciones, status IMPLEMENTADO (su definición dice «funcionamiento verificado»)",
+        "data/atlas_validaciones_manuales.json: MV-002 «pendiente» (Android). MV-003 (Windows) está aprobada."
+      ],
+      "differences": [],
+      "atlasBehavior": "El mapa muestra IMPLEMENTADO tal como está en el catálogo. El Panel indica que la verificación de Android está pendiente.",
+      "decisionNeeded": "Decidir si el estado debe pasar a VALIDACION_PENDIENTE hasta que MV-002 se confirme, o si la verificación de Windows basta para IMPLEMENTADO. Ver C-03.",
+      "state": "sin_resolver",
+      "decision": null
+    },
+    {
+      "id": "C-07",
+      "title": "Problemas abiertos que piden ejecutar tareas manuales ya aprobadas",
+      "sources": [
+        "data/atlas_problemas.json, P-005: «Ejecutar MV-009, MV-010 y MV-011»",
+        "data/atlas_problemas.json, P-006: «Ejecutar MV-005 (TalkBack) y MV-006 (Narrator)»",
+        "data/atlas_validaciones_manuales.json: MV-006, MV-009, MV-010 y MV-011 figuran como «aprobada»"
+      ],
+      "differences": [],
+      "atlasBehavior": "P-005 se muestra como pendiente de validación con su texto original. Las tareas citadas aparecen como aprobadas en Validaciones.",
+      "decisionNeeded": "Confirmar si P-005 se cierra (las tareas están aprobadas) o si queda abierto por algo que las tareas no cubren. Corregir el texto de «siguiente paso» de P-005 y P-006 en consecuencia. Cerrar un problema requiere evidencia registrada.",
+      "state": "sin_resolver",
+      "decision": null
+    },
+    {
+      "id": "C-08",
+      "title": "PF-001 (PDF → mapa) registra PASS en celular estable, pero B-002 sigue abierto por los datos de la fase 5D",
+      "sources": [
+        "data/atlas_pruebas_dispositivo.json, PR-001: PASS comunicado verbalmente por el responsable, celular 1.8.1 (29), estable, sin capturas adjuntas.",
+        "docs/ATLAS_VALIDACION_FASE5D.md: síntoma reproducido en Windows (copia con diagnóstico) y en el log de Android, con rama beta 1.8.1+35.",
+        "data/atlas_bugs.json, B-002 (antes P-001 y P-002): abierto."
+      ],
+      "differences": [
+        {
+          "concept": "Estado de B-002 (PDF → mapa)",
+          "catalog": "abierto",
+          "otraFuente": "PASS en celular estable (PR-001)"
+        }
+      ],
+      "atlasBehavior": "B-002 queda abierto. El PASS de PR-001 aparece en sus comentarios y no cierra el bug.",
+      "decisionNeeded": "Decidir si PR-001 basta para dar por corregido el síntoma en la versión estable. Para cerrar B-002 se necesita la validación posterior a una corrección, con evidencia (capturas del antes y después de MV-001)."
+    }
+  ]
+}

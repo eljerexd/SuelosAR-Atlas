@@ -1,0 +1,298 @@
+{
+  "schemaVersion": 1,
+  "updated": "2026-12-17",
+  "note": "Registro de pruebas Android realizadas por el usuario en un celular físico con la versión ESTABLE de SuelosAR. Es independiente de las tareas MV de data/atlas_validaciones_manuales.json: un resultado aquí no cambia el estado de ninguna tarea MV. Las pruebas de la beta o del emulador no van en este archivo. Fuente única del documento docs/ATLAS_PRUEBAS_DISPOSITIVO_FISICO.md, generado con scripts/build-device-runs.mjs.",
+  "target": {
+    "channel": "estable",
+    "platform": "android-fisico",
+    "packageId": "ar.com.suelosar",
+    "packageIdNote": "Versión estable: applicationId sin sufijo. La beta usa ar.com.suelosar.beta y se rechaza aquí."
+  },
+  "results": {
+    "PASS": {
+      "label": "PASS",
+      "meaning": "El usuario comprobó que se cumplen los criterios de aprobación de la verificación."
+    },
+    "FAIL": {
+      "label": "FAIL",
+      "meaning": "El usuario comprobó que no se cumple algún criterio. Requiere observaciones y evidencia."
+    }
+  },
+  "checks": [
+    {
+      "id": "PF-001",
+      "mvRef": "MV-001",
+      "title": "PDF → mapa: los símbolos vuelven a verse al regresar del visor",
+      "phoneSteps": [
+        "Abrí SuelosAR (versión estable) en el celular.",
+        "Entrá a «Mapa de Suelos» y sacá una captura con los símbolos de localidades visibles.",
+        "Abrí una carta PDF desde el mapa.",
+        "Volvé al mapa con el botón atrás o el gesto de volver del sistema.",
+        "Esperá 10 segundos y sacá otra captura."
+      ],
+      "passCriteria": "Los símbolos de localidades y departamentos son los mismos en cantidad y ubicación que antes de abrir la carta.",
+      "failCriteria": "Algunos o todos los símbolos desaparecen y no vuelven en 10 segundos.",
+      "evidenceRequested": "Las dos capturas (antes y después) y el modelo del celular."
+    },
+    {
+      "id": "PF-002",
+      "mvRef": "MV-002",
+      "title": "Mediciones: persisten al cerrar y reabrir la app",
+      "phoneSteps": [
+        "Abrí el mapa y creá una medición de distancia con al menos tres puntos. Anotá el valor.",
+        "Creá una medición de superficie con al menos tres puntos. Anotá el valor.",
+        "Sacá una captura con las dos mediciones visibles.",
+        "Cerrá SuelosAR desde la pantalla de aplicaciones recientes.",
+        "Volvé a abrir SuelosAR y abrí el mapa.",
+        "Comprobá que las dos mediciones siguen y tienen los mismos valores. Sacá una captura."
+      ],
+      "passCriteria": "Las dos mediciones aparecen tras reabrir, con el mismo valor que antes del cierre.",
+      "failCriteria": "Una o ambas desaparecen, o cambia su valor.",
+      "evidenceRequested": "Captura antes del cierre y captura después de reabrir, con los valores anotados."
+    },
+    {
+      "id": "PF-003",
+      "mvRef": "MV-004",
+      "title": "GPS: el permiso de ubicación y la posición se muestran en el mapa",
+      "phoneSteps": [
+        "Verificá que el GPS del celular esté activado.",
+        "Quitá el permiso de ubicación de SuelosAR: Ajustes → Aplicaciones → SuelosAR → Permisos → Ubicación → No permitir. Si ya está quitado, seguí.",
+        "Abrí SuelosAR, entrá al mapa y tocá «Mi ubicación».",
+        "Verificá que aparece el diálogo de permiso del sistema y que la app explica qué falta. Sacá una captura del diálogo.",
+        "Concedé el permiso («Mientras se usa la app» o el equivalente de tu celular).",
+        "Si estás en interior, salí al exterior y esperá hasta 30 segundos.",
+        "Tocá «Mi ubicación» de nuevo y esperá a que el mapa se mueva. Sacá una captura del mapa centrado con el marcador de ubicación."
+      ],
+      "passCriteria": "Sin permiso, el diálogo aparece y la app lo explica. Con permiso, el mapa centra la posición y muestra el marcador.",
+      "failCriteria": "La app no pide el permiso, no explica la falta, o con el permiso concedido no centra la posición.",
+      "evidenceRequested": "Captura del diálogo de permiso y captura del mapa centrado, más el tiempo de espera hasta centrar."
+    },
+    {
+      "id": "PF-004",
+      "mvRef": "MV-005",
+      "title": "Accesibilidad: TalkBack recorre los controles principales",
+      "phoneSteps": [
+        "Activá TalkBack: Ajustes → Accesibilidad → TalkBack.",
+        "Abrí SuelosAR y recorré con gestos de deslizamiento la pantalla de inicio, el mapa y las cartas.",
+        "Anotá cada control importante que no se anuncie con nombre, o cuyo nombre no describa su función (por ejemplo, medición y ubicación).",
+        "Al terminar, desactivá TalkBack para volver a la configuración normal."
+      ],
+      "passCriteria": "Los controles principales se anuncian con nombre y función, sin controles sin nombre.",
+      "failCriteria": "Hay controles sin nombre, con nombre que no describe la acción, o el orden de lectura impide usar la pantalla.",
+      "evidenceRequested": "Lista de controles sin nombre o mal anunciados, con la pantalla donde aparecen (o «ninguno»)."
+    },
+    {
+      "id": "PF-005",
+      "mvRef": "MV-007",
+      "title": "Descarga por provincia (instalación estable)",
+      "phoneSteps": [
+        "Confirmá desde qué canal instalaste SuelosAR estable (por ejemplo, Google Play). Anotalo en las observaciones.",
+        "Abrí la sección de descarga por provincia y elegí una provincia. Se recomienda Wi-Fi.",
+        "Esperá a que la descarga termine y sacá una captura del progreso o del mensaje final.",
+        "Abrí el mapa y verificá que la capa de esa provincia aparece. Sacá una captura."
+      ],
+      "passCriteria": "La descarga termina y la capa de la provincia aparece en el mapa.",
+      "failCriteria": "La descarga falla, queda sin progreso, o la capa no aparece al terminar.",
+      "evidenceRequested": "Captura del progreso, captura del mapa con la capa visible y el mensaje de error si aparece."
+    },
+    {
+      "id": "PF-006",
+      "mvRef": "MV-008",
+      "title": "Funcionamiento sin conexión: cartas y mapa descargados",
+      "phoneSteps": [
+        "Con una carta y una capa de provincia ya descargadas, activá el modo avión.",
+        "Abrí una carta descargada desde la biblioteca.",
+        "Abrí el mapa y verificá que las capas descargadas se ven.",
+        "Creá una medición de distancia con tres puntos y anotá el valor.",
+        "Cerrá SuelosAR desde recientes, reabrila sin red y comprobá que la medición sigue con el mismo valor.",
+        "Al terminar, desactivá el modo avión."
+      ],
+      "passCriteria": "Las cartas y capas descargadas abren sin red, y la medición se conserva con el mismo valor.",
+      "failCriteria": "Una carta descargada no abre sin red, la capa no se muestra, o la medición se pierde.",
+      "evidenceRequested": "Captura con el modo avión activado y la carta o capa abierta; captura de la medición tras reabrir."
+    },
+    {
+      "id": "PF-007",
+      "mvRef": "MV-013",
+      "title": "Rendimiento: el mapa responde con una provincia cargada",
+      "phoneSteps": [
+        "Abrí el mapa con una provincia cargada.",
+        "Durante un minuto, hacé zoom y desplazamiento de forma continua.",
+        "Anotá si hubo pausas que impidieran usar el mapa o cierres inesperados.",
+        "Anotá el modelo del celular y la versión de Android (Ajustes → Información del teléfono)."
+      ],
+      "passCriteria": "El mapa responde sin pausas que impidan usarlo y sin cierres durante el minuto.",
+      "failCriteria": "Hay cierres inesperados, o pausas que impiden usar el mapa.",
+      "evidenceRequested": "Descripción del celular, de la versión de Android y de lo observado; captura si aparece un error."
+    }
+  ],
+  "runs": [
+    {
+      "id": "PR-001",
+      "checkId": "PF-001",
+      "packageId": "ar.com.suelosar",
+      "versionName": "1.8.1",
+      "versionCode": "29",
+      "deviceType": "Android físico",
+      "deviceModel": "2312DRA50G (Xiaomi)",
+      "androidVersion": "16",
+      "executedAt": "2026-12-17",
+      "result": "PASS",
+      "evidence": [
+        "Confirmación verbal del responsable en el chat: PASS. Sin capturas adjuntas."
+      ],
+      "observations": "Resultado comunicado por el responsable en la sesión del 2026-12-17. La fecha es la de la sesión, no una fecha registrada por el dispositivo. Versión verificada por adb en el celular (versionName 1.8.1, versionCode 29). No cambia el estado de la tarea MV-001."
+    },
+    {
+      "id": "PR-002",
+      "checkId": "PF-002",
+      "packageId": "ar.com.suelosar",
+      "versionName": "1.8.1",
+      "versionCode": "29",
+      "deviceType": "Android físico",
+      "deviceModel": "2312DRA50G (Xiaomi)",
+      "androidVersion": "16",
+      "executedAt": "2026-12-17",
+      "executedBy": "asistente (adb)",
+      "result": "PASS",
+      "evidence": [
+        "Capturas en el escritorio de trabajo del asistente: pf002_dist_3pts.png, pf002_area_3pts.png, pf002_lista_mediciones.png, pf002_recientes.png, pf002_reabierta_mediciones.png (scratchpad de la sesión).",
+        "Salida de adb (uiautomator) antes y después de reabrir: «Distancia 1 · 284.4 km · 17/12/2026 13:40» y «Área 1 · 1097823.0 ha · Perímetro 493.9 km · 17/12/2026 13:41»."
+      ],
+      "observations": "Ejecutado por el asistente con adb sobre el celular del responsable, no por el responsable. Se crearon una medición de distancia (3 puntos, 284.4 km) y una de área (3 puntos, 1097823.0 ha, perímetro 493.9 km) y se guardaron. La app se cerró desde recientes (proceso verificado como terminado y sin entrada en recientes) y se reabrió. Ambas mediciones aparecen con los mismos valores. Confirmado por el responsable. No cambia el estado de la tarea MV-002.",
+      "userConfirmation": {
+        "confirmed": true,
+        "date": "2026-12-17",
+        "source": "confirmación del responsable en el chat",
+        "scope": "PF-002 en Android físico, estable 1.8.1 código 29: distancia y área con sus valores tras reiniciar la app."
+      }
+    },
+    {
+      "id": "PR-003",
+      "checkId": "PF-005",
+      "packageId": "ar.com.suelosar",
+      "versionName": "1.8.1",
+      "versionCode": "29",
+      "deviceType": "Android físico",
+      "deviceModel": "2312DRA50G (Xiaomi)",
+      "androidVersion": "16",
+      "executedAt": "2026-12-17",
+      "executedBy": "asistente (adb)",
+      "result": "FAIL",
+      "evidence": [
+        "Canal de instalación confirmado por adb: installerPackageName=com.android.vending (Google Play).",
+        "Captura antes del reinicio: scratchpad pf005_antes_reinicio.png («Descargando mapas...», 100 %, 73.4 MB de 73.4 MB).",
+        "Volcado de pantalla antes del reinicio: scratchpad tb_fallo_antes.xml.",
+        "Captura después del reinicio: scratchpad pf005_despues_reinicio_mapa.png.",
+        "Volcado de pantalla después del reinicio: scratchpad tb_now2.xml (Córdoba «Disponible offline», 74 MB)."
+      ],
+      "observations": "Ejecutado por el asistente con adb sobre el celular del responsable, no por el responsable. Descarga de Córdoba por Wi-Fi (red Starlink). El progreso llegó a 100 % y el mensaje quedó en «Descargando mapas...» durante varios minutos. Criterio de falla cumplido: la capa no quedó disponible al terminar la descarga. Tras force-stop y reapertura, Córdoba figura «Disponible offline». No se verificó en el mapa que la capa aparezca después del reinicio. Registrado como bug B-001 en data/atlas_bugs.json. Pendiente la confirmación del responsable. No cambia el estado de la tarea MV-007. Confirmado por el responsable: el bug se reproduce y la capa de Córdoba aparece en el mapa tras reiniciar la app.",
+      "userConfirmation": {
+        "confirmed": true,
+        "date": "2026-12-17",
+        "source": "confirmación del responsable en el chat",
+        "scope": "Android físico, estable 1.8.1 código 29: la descarga de Córdoba termina en 100 % sin dejar la capa disponible hasta reiniciar (B-001)."
+      }
+    },
+    {
+      "id": "PR-004",
+      "checkId": "PF-006",
+      "packageId": "ar.com.suelosar",
+      "versionName": "1.8.1",
+      "versionCode": "29",
+      "deviceType": "Android físico",
+      "deviceModel": "2312DRA50G (Xiaomi)",
+      "androidVersion": "16",
+      "executedAt": "2026-12-17",
+      "executedBy": "asistente (adb)",
+      "result": "PASS",
+      "evidence": [
+        "Modo avión activado y confirmado por adb (settings airplane_mode_on = 1). Desactivado al final (valor 0).",
+        "Captura de la carta descargada (Aarón Castellanos, Buenos Aires) abierta sin red: scratchpad pf006_carta_offline.png.",
+        "Captura del mapa sin red con las capas de Buenos Aires visibles: scratchpad pf006_mapa_offline.png.",
+        "Volcado de la lista de mediciones sin red («Distancia 1 · 284.4 km» y «Área 1 · 1097823.0 ha · Perímetro 493.9 km»), antes y después de force-stop y reapertura: scratchpad pf006_med2.xml y pf006_med3.xml."
+      ],
+      "observations": "Ejecutado por el asistente con adb sobre el celular del responsable, no por el responsable. Desviación respecto de los pasos: no se creó una medición nueva con tres puntos; se usaron las dos mediciones ya guardadas en PF-002 (PR-002), y se comprobó que conservan el mismo valor sin red y tras cerrar y reabrir la app. El criterio de pase (cartas y capas abren sin red, medición conservada con el mismo valor) se cumple con esas mediciones. Pendiente la confirmación del responsable. No cambia el estado de la tarea MV-008.",
+      "userConfirmation": {
+        "confirmed": true,
+        "date": "2026-12-17",
+        "source": "confirmación del responsable en el chat",
+        "scope": "Android físico, estable 1.8.1 código 29: carta, capas de Buenos Aires y mediciones sin conexión."
+      }
+    },
+    {
+      "id": "PR-005",
+      "checkId": "PF-003",
+      "packageId": "ar.com.suelosar",
+      "versionName": "1.8.1",
+      "versionCode": "29",
+      "deviceType": "Android físico",
+      "deviceModel": "2312DRA50G (Xiaomi)",
+      "androidVersion": "16",
+      "executedAt": "2026-12-17",
+      "executedBy": "usuario",
+      "result": "PASS",
+      "evidence": [
+        "Confirmación verbal del responsable en el chat: el diálogo de permiso de ubicación apareció.",
+        "Verificado por el asistente con adb (no es observación del responsable): permiso ACCESS_FINE_LOCATION y ACCESS_COARSE_LOCATION concedidos (USER_SET), modo de ubicación 3 (activo).",
+        "Captura con el marcador de ubicación centrado en el mapa: scratchpad pf003_dialogo.png. Volcado de la pantalla del mapa: scratchpad pf003_mapa.xml."
+      ],
+      "observations": "Pasos: el permiso se encontraba sin conceder; se tocó «Mi ubicación» y el responsable confirmó que el diálogo del sistema apareció. El permiso figura concedido al verificar por adb (no se confirmó con el responsable cómo lo concedió). Con el permiso, el marcador de ubicación aparece en el mapa, centrado. Nota: la captura del marcador fue tomada por el asistente, no por el responsable. No cambia el estado de la tarea MV-004 (que sigue pendiente para el emulador). Confirmado por el responsable.",
+      "userConfirmation": {
+        "confirmed": true,
+        "date": "2026-12-17",
+        "source": "confirmación del responsable en el chat",
+        "scope": "Android físico, estable 1.8.1 código 29: permiso de ubicación y marcador de ubicación en el mapa."
+      }
+    },
+    {
+      "id": "PR-006",
+      "checkId": "PF-007",
+      "packageId": "ar.com.suelosar",
+      "versionName": "1.8.1",
+      "versionCode": "29",
+      "deviceType": "Android físico",
+      "deviceModel": "2312DRA50G (Xiaomi)",
+      "androidVersion": "16",
+      "executedAt": "2026-12-17",
+      "executedBy": "asistente (adb)",
+      "result": "PASS",
+      "evidence": [
+        "Gestos de desplazamiento con adb durante 59,5 s: 104 deslizamientos sobre el mapa con Buenos Aires cargado (salida de adb en scratchpad pf007_latency.txt y registro de la corrida).",
+        "El proceso de SuelosAR mantuvo el mismo PID (32738) durante la corrida: sin reinicio ni cierre inesperado.",
+        "Búsqueda en logcat de FATAL, ANR, am_anr y am_crash de ar.com.suelosar durante la corrida: sin resultados."
+      ],
+      "observations": "Ejecutado por el asistente con adb. El responsable observó el celular durante la corrida y confirmó que el mapa no se traba y anda bien. Limitación: las métricas de frames no estuvieron disponibles (gfxinfo devuelve 0 cuadros para el mapa y SurfaceFlinger no devolvió cuadros para la capa), así que la prueba no mide tiempos de cuadro; el criterio de pausas depende de la observación del responsable. Zoom no probado con gesto de pinza (solo desplazamiento). Sin cambio en MV-013.",
+      "userConfirmation": {
+        "confirmed": true,
+        "date": "2026-12-17",
+        "source": "observación del responsable en el chat: el mapa no se traba y anda bien",
+        "scope": "PF-007 en Android físico: el mapa responde sin trabarse"
+      }
+    },
+    {
+      "id": "PR-007",
+      "checkId": "PF-004",
+      "packageId": "ar.com.suelosar",
+      "versionName": "1.8.1",
+      "versionCode": "29",
+      "deviceType": "Android físico",
+      "deviceModel": "2312DRA50G (Xiaomi)",
+      "androidVersion": "16",
+      "executedAt": "2026-12-17",
+      "executedBy": "usuario",
+      "result": "PASS",
+      "evidence": [
+        "Confirmación del responsable en el chat: TalkBack funciona bien en SuelosAR.",
+        "Revisión previa por adb de nombres accesibles en inicio, mapa y cartas (scratchpad tb_inicio.xml, tb_mapa.xml, tb_cartas.xml): todos los controles tocables tienen nombre, salvo contenedores sin función propia."
+      ],
+      "observations": "Verificación hecha por el responsable con TalkBack en el celular. El asistente revisó por adb que los controles tengan nombre accesible en inicio, mapa y cartas. El campo de búsqueda de cartas anuncia su texto de ayuda («Buscar carta de suelo...»). No cambia el estado de la tarea MV-005.",
+      "userConfirmation": {
+        "confirmed": true,
+        "date": "2026-12-17",
+        "source": "confirmación del responsable en el chat: TalkBack anda bien",
+        "scope": "PF-004 en Android físico, estable 1.8.1 código 29: TalkBack en inicio, mapa y cartas."
+      }
+    }
+  ]
+}

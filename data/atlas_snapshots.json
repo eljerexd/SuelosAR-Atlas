@@ -1,0 +1,32 @@
+{
+  "schemaVersion": 1,
+  "note": "Mediciones fechadas de los indicadores de Atlas. Las genera scripts/record-atlas-snapshot.mjs desde los datos; no editar a mano.",
+  "snapshots": [
+    {
+      "date": "2026-12-17",
+      "functionalities": 70,
+      "implementation": {
+        "completa": 56,
+        "parcial": 9,
+        "no_implementado": 5
+      },
+      "validation": {
+        "no_probado": 7,
+        "automatizadas": 2,
+        "ejecutadas": 1,
+        "funcional": 57,
+        "produccion": 0,
+        "fallida": 3,
+        "inconclusa": 0
+      },
+      "problemsOpen": 10,
+      "manualPending": 8,
+      "atlasTests": {
+        "file": "tests/atlas.test.mjs + tests/control.test.mjs",
+        "total": 69,
+        "pass": 69,
+        "fail": 0
+      }
+    }
+  ]
+}

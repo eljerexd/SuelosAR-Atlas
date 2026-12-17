@@ -1,0 +1,172 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>SuelosAR Atlas — Mapa del ecosistema</title>
+  <meta name="description" content="Mapa interactivo del ecosistema SuelosAR: componentes, relaciones, funcionalidades, estados y actividad del repositorio.">
+  <link rel="stylesheet" href="assets/atlas.css">
+</head>
+<body>
+  <a class="skip" href="#explorer">Ir al mapa</a>
+
+  <!-- A. Encabezado: logo, conexiones, búsqueda y vista -->
+  <header class="app-bar">
+    <div class="brand">
+      <svg class="brand-mark" viewBox="0 0 26 26" aria-hidden="true">
+        <circle cx="5" cy="13" r="3.2" fill="#5fd1a0"/>
+        <circle cx="20" cy="5" r="2.4" fill="#5fd1a0" opacity="0.7"/>
+        <circle cx="20" cy="13" r="2.4" fill="#5fd1a0" opacity="0.7"/>
+        <circle cx="20" cy="21" r="2.4" fill="#5fd1a0" opacity="0.7"/>
+        <path d="M8 13h9M8 12.5L17.6 5.6M8 13.5l9.6 6.9" stroke="#5fd1a0" stroke-width="1.3" fill="none" opacity="0.6"/>
+      </svg>
+      <div>
+        <h1>SUELOSAR <span>ATLAS</span></h1>
+        <p>Mapa del ecosistema</p>
+      </div>
+    </div>
+    <div class="app-status">
+      <button type="button" class="conn conn--action" id="local-project" data-state="off" aria-haspopup="dialog" aria-controls="local-dialog" title="Proyecto local de SuelosAR: conectar una carpeta para ver el estado de la copia local">
+        <i aria-hidden="true"></i><span>Local</span><span class="conn__state" id="local-state">No conectado</span>
+      </button>
+    </div>
+    <div class="search search--head" role="search">
+      <svg class="search__icon" viewBox="0 0 16 16" aria-hidden="true"><circle cx="7" cy="7" r="5" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M11 11l3.5 3.5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>
+      <input id="search" type="text" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="results" aria-label="Buscar en el atlas: módulos, funcionalidades, provincias, archivos, servicios o estados" placeholder="Buscar módulo, provincia, archivo o estado" autocomplete="off">
+      <button type="button" class="search__clear" id="search-clear" aria-label="Limpiar búsqueda" title="Limpiar búsqueda" hidden>×</button>
+      <ul id="results" class="results" role="listbox" aria-label="Resultados de búsqueda" hidden></ul>
+    </div>
+    <div class="seg view-switch" role="group" aria-label="Vista">
+      <button type="button" data-view="list" aria-pressed="true">Lista</button>
+      <button type="button" data-view="map" aria-pressed="false">Mapa</button>
+      <button type="button" data-view="panel" aria-pressed="false" title="Panel: bugs de SuelosAR">Panel</button>
+    </div>
+  </header>
+
+  <!-- C + D. Mapa y ficha de información -->
+  <main class="workspace" id="workspace">
+    <section class="explorer" id="explorer" aria-label="Explorador del ecosistema" data-view="map">
+      <div class="toolbar">
+        <button type="button" class="btn filters-toggle" id="filters-toggle" aria-expanded="false" aria-controls="toolbar-body">Filtros y acciones</button>
+        <div class="toolbar__body" id="toolbar-body">
+          <div class="seg scope-switch" role="group" aria-label="Vista de plataforma">
+            <button type="button" data-scope="general" aria-pressed="true">General</button>
+            <button type="button" data-scope="shared" aria-pressed="false">Compartido</button>
+            <button type="button" data-scope="android" aria-pressed="false">Android</button>
+            <button type="button" data-scope="windows" aria-pressed="false">Windows</button>
+          </div>
+          <div class="toolbar__group">
+            <button type="button" class="btn" id="overview" title="Volver a mostrar el ecosistema completo">Vista general</button>
+            <button type="button" class="btn" id="expand-branch" disabled aria-describedby="expand-hint" title="Despliega los ítems de la rama seleccionada">Expandir rama</button>
+            <button type="button" class="btn" id="collapse-all" title="Cierra todas las ramas abiertas">Contraer todo</button>
+            <button type="button" class="btn" id="process-open" aria-expanded="false" aria-controls="process" title="Recorrido paso a paso de un proceso">Procesos</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="legend-bar" role="group" aria-labelledby="stat-title">
+        <span class="toolbar__status-title" id="stat-title">Estado</span>
+        <ul class="stat-grid" id="stat-grid"></ul>
+        <ul class="line-key" id="line-key" aria-label="Tipos de línea"></ul>
+      </div>
+
+      <div class="status-row">
+        <nav class="location" id="location" aria-label="Ubicación del nodo seleccionado"></nav>
+        <p class="scope-note" id="scope-note" aria-live="polite"></p>
+        <p class="expand-hint" id="expand-hint" aria-live="polite"></p>
+      </div>
+
+      <section class="process" id="process" aria-label="Recorrido de un proceso" hidden>
+        <div class="process__row">
+          <label class="process__field">
+            <span>Proceso</span>
+            <select id="process-select"></select>
+          </label>
+          <label class="process__field">
+            <span>Velocidad</span>
+            <select id="proc-speed">
+              <option value="lento">Lenta</option>
+              <option value="normal" selected>Normal</option>
+              <option value="rapido">Rápida</option>
+            </select>
+          </label>
+        </div>
+        <div class="process__controls" role="group" aria-label="Controles del recorrido">
+          <button type="button" class="btn" id="proc-prev">Paso anterior</button>
+          <button type="button" class="btn btn--primary" id="proc-play" aria-pressed="false">Reproducir</button>
+          <button type="button" class="btn" id="proc-next">Paso siguiente</button>
+          <button type="button" class="btn btn--ghost" id="proc-close">Cerrar recorrido</button>
+        </div>
+        <p class="process__count" id="proc-count" aria-live="polite"></p>
+        <p class="process__text" id="proc-text"></p>
+        <p class="process__status" id="proc-status" aria-live="polite"></p>
+        <details class="process__evidence">
+          <summary>Fuentes del paso</summary>
+          <ul id="proc-evidence"></ul>
+        </details>
+      </section>
+
+      <aside class="help" id="help" aria-label="Cómo usar el atlas" hidden>
+        <p class="help__text" id="help-text"></p>
+        <button type="button" class="btn btn--primary help__ok" id="help-ok">Entendido</button>
+      </aside>
+
+      <div class="viewport" id="viewport">
+        <div class="world" id="world">
+          <svg class="links" id="links" aria-hidden="true"></svg>
+          <div class="nodes" id="nodes"></div>
+        </div>
+        <div class="map-controls" id="map-controls" role="group" aria-label="Controles del mapa">
+          <button type="button" class="btn btn--icon" id="zoom-out" aria-label="Alejar" title="Alejar">−</button>
+          <button type="button" class="btn btn--icon" id="zoom-in" aria-label="Acercar" title="Acercar">+</button>
+          <button type="button" class="btn" id="fit" title="Encuadrar los nodos visibles en la pantalla">Ajustar</button>
+          <button type="button" class="btn btn--desk" id="panel-open" hidden>Mostrar detalle</button>
+        </div>
+      </div>
+
+      <nav class="tree" id="tree" aria-label="Lista jerárquica del ecosistema" hidden></nav>
+
+      <section class="product control" id="product" aria-label="Bugs de SuelosAR" hidden></section>
+
+      <details class="legend-box" id="legend-box">
+        <summary>Leyenda completa: categorías y disponibilidad</summary>
+        <div class="legend" id="legend"></div>
+      </details>
+    </section>
+
+    <aside class="detail" id="panel" aria-label="Ficha de información">
+      <div class="detail__bar">
+        <span class="detail__label">Ficha</span>
+        <button type="button" class="btn btn--ghost btn--desk" id="panel-collapse" aria-expanded="true" aria-controls="panel-body">Ocultar</button>
+        <button type="button" class="btn btn--icon btn--ghost detail__close" id="panel-close" aria-label="Cerrar ficha" title="Cerrar ficha">✕</button>
+      </div>
+      <div class="detail__body" id="panel-body" tabindex="-1"></div>
+    </aside>
+  </main>
+
+  <!-- Pie: alcance, datos de Git y rama -->
+  <footer class="foot" id="foot">
+    <p class="foot__text" id="foot-text"></p>
+    <div class="foot__git">
+      <p class="app-meta" id="header-meta"></p>
+      <a class="conn" id="repo-link" href="#" target="_blank" rel="noopener" data-state="off">
+        <i aria-hidden="true"></i>GitHub
+      </a>
+      <button type="button" class="reload-btn" id="reload-atlas" aria-label="Recargar Atlas para ver los datos y el catálogo más recientes" title="Recargar Atlas: datos y catálogo más recientes">↻</button>
+      <label class="branch-field">
+        <span>Rama de Git</span>
+        <select id="branch" class="branch-select"></select>
+      </label>
+    </div>
+  </footer>
+
+  <dialog class="local-dialog" id="local-dialog" aria-labelledby="local-title">
+    <div class="local-dialog__head">
+      <h2 id="local-title">Proyecto local de SuelosAR</h2>
+      <button type="button" class="btn btn--ghost" id="local-close">Cerrar</button>
+    </div>
+    <div class="local-dialog__body" id="local-body"></div>
+  </dialog>
+  <script src="assets/atlas.js" type="module"></script>
+</body>
+</html>

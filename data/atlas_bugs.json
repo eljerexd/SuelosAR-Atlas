@@ -1,0 +1,373 @@
+{
+  "schemaVersion": 3,
+  "updated": "2026-12-17",
+  "note": "BUG TRACKER de SuelosAR. Fuente única de los bugs, posibles bugs y pendientes de investigación. Cada hallazgo de una auditoría, prueba o validación se registra aquí, y un bug que vuelve a aparecer suma una ocurrencia en lugar de un registro nuevo. Un bug se cierra solo con evidencia de la corrección; un FAIL de prueba sin demostrar un defecto queda como «posible» y no como confirmado. Las prioridades que dice «propuesta» aún no fueron confirmadas por el responsable.",
+  "priorities": {
+    "P0": {
+      "label": "Crítica",
+      "meaning": "Impide usar la aplicación o compromete gravemente una función esencial o los datos."
+    },
+    "P1": {
+      "label": "Alta",
+      "meaning": "Afecta una funcionalidad importante y no existe una solución alternativa razonable."
+    },
+    "P2": {
+      "label": "Media",
+      "meaning": "Afecta parcialmente una funcionalidad o tiene una alternativa."
+    },
+    "P3": {
+      "label": "Baja",
+      "meaning": "Defecto menor, visual o de impacto limitado."
+    }
+  },
+  "states": {
+    "posible": {
+      "label": "Posible bug",
+      "meaning": "Falla o sospecha sin demostrar un defecto. Pendiente de investigación. No se considera error confirmado."
+    },
+    "abierto": {
+      "label": "Abierto",
+      "meaning": "Defecto confirmado con evidencia. Sin corrección registrada."
+    },
+    "corregido_pendiente_validacion": {
+      "label": "Corregido, pendiente de validación",
+      "meaning": "Se informó una corrección. Sigue abierto hasta que una nueva prueba muestre que se solucionó."
+    },
+    "cerrado": {
+      "label": "Cerrado",
+      "meaning": "Solucionado con evidencia de una validación posterior a la corrección."
+    }
+  },
+  "origins": {
+    "auditoria": {
+      "label": "Auditoría o revisión de datos"
+    },
+    "prueba_automatizada": {
+      "label": "Prueba automatizada"
+    },
+    "prueba_dispositivo": {
+      "label": "Prueba en dispositivo"
+    },
+    "validacion_manual": {
+      "label": "Validación manual"
+    },
+    "revision_tecnica": {
+      "label": "Revisión técnica"
+    },
+    "manual": {
+      "label": "Registro manual desde Atlas"
+    }
+  },
+  "bugs": [
+    {
+      "id": "B-001",
+      "title": "Descarga por provincia: queda en 100 % «Descargando mapas...» y la capa no aparece hasta reiniciar la app",
+      "description": "Al descargar una provincia, el progreso llega al 100 % pero el mensaje sigue en «Descargando mapas...» durante varios minutos. La provincia no pasa a lista y su capa no aparece en el mapa hasta cerrar y volver a abrir la app.",
+      "priority": "P2",
+      "priorityBasis": "Afecta una parte de la función de descarga. Hay alternativa: reiniciar la app muestra la capa. Propuesta del asistente, pendiente de confirmación del responsable.",
+      "priorityConfirmed": false,
+      "state": "abierto",
+      "possibleCause": "La app no actualiza el estado de la descarga ni refresca la capa al terminar. No revisado en el código.",
+      "confirmedCause": null,
+      "impact": "La descarga parece no terminar y la capa no aparece sin reiniciar la app.",
+      "platforms": [
+        "android"
+      ],
+      "appVersions": [
+        "1.8.1 (29), canal estable, celular Xiaomi 2312DRA50G, Android 16"
+      ],
+      "functionalityIds": [
+        "app-descarga"
+      ],
+      "relatedChecks": [
+        "PF-005"
+      ],
+      "relatedRuns": [
+        "PR-003"
+      ],
+      "relatedManualTasks": [
+        "MV-007"
+      ],
+      "legacyIds": [
+        "B-001"
+      ],
+      "stepsToReproduce": [
+        "Ajustes de la app → Datos y almacenamiento → Descargar y administrar mapas por provincia.",
+        "Elegir Córdoba (74 MB) y tocar Descargar, con Wi-Fi.",
+        "Esperar a que el progreso llegue al final."
+      ],
+      "expected": "Al terminar, el mensaje indica que la descarga finalizó, la provincia queda disponible y su capa aparece en el mapa sin reiniciar.",
+      "observed": "El progreso llega a 100 % (73.4 MB de 73.4 MB), pero el mensaje sigue en «Descargando mapas...» y la provincia no se muestra como lista durante varios minutos. Tras cerrar la app con force-stop y reabrirla, Córdoba figura como «Disponible offline» (74 MB) y la capa aparece.",
+      "evidence": [
+        {
+          "type": "captura",
+          "ref": "scratchpad pf005_antes_reinicio.png",
+          "note": "Mensaje «Descargando mapas...» con 100 %."
+        },
+        {
+          "type": "log",
+          "ref": "scratchpad tb_fallo_antes.xml",
+          "note": "Volcado de pantalla antes del reinicio."
+        },
+        {
+          "type": "captura",
+          "ref": "scratchpad pf005_despues_reinicio_mapa.png",
+          "note": "Capa de Córdoba después del reinicio."
+        },
+        {
+          "type": "log",
+          "ref": "scratchpad tb_now2.xml",
+          "note": "Córdoba «Disponible offline», 74 MB."
+        }
+      ],
+      "detectedAt": "2026-12-17",
+      "origin": "prueba_dispositivo",
+      "nextAction": "Revisar el cierre de la descarga: que el estado pase a «Disponible» y que la capa se refresque al terminar. Repetir PF-005 con la corrección.",
+      "occurrences": [
+        {
+          "id": "O-1",
+          "date": "2026-12-17",
+          "origin": "prueba_dispositivo",
+          "appVersion": "1.8.1 (29), estable",
+          "platform": "android",
+          "observed": "Descarga de Córdoba: 100 % sin cambio de mensaje; capa visible solo tras reiniciar.",
+          "runId": "PR-003",
+          "evidence": []
+        }
+      ],
+      "comments": [
+        {
+          "date": "2026-12-17",
+          "text": "Confirmado por el responsable en el chat: la capa de Córdoba aparece en el mapa después de reiniciar la app."
+        }
+      ],
+      "history": [
+        {
+          "date": "2026-12-17",
+          "event": "Registrado",
+          "detail": "Migrado desde data/atlas_bugs.json (schemaVersion 2). Sin cambios en estado ni evidencia."
+        },
+        {
+          "date": "2026-12-17",
+          "event": "Prioridad propuesta",
+          "detail": "P2. Sin confirmar por el responsable."
+        }
+      ],
+      "closure": null
+    },
+    {
+      "id": "B-002",
+      "title": "PDF → mapa: los símbolos de localidades desaparecen al volver del visor",
+      "description": "Tras abrir una carta PDF desde el mapa y volver con el botón atrás o el gesto del sistema, el mapa dibuja menos símbolos de localidades y administrativos que antes de abrir la carta. En la prueba de la fase 5D, la fuente llega completa pero no se dibujan todos los símbolos. Se mantiene el síntoma en la prueba de reanudación del motor de mapas (registrado antes como P-001 y P-002).",
+      "priority": "P1",
+      "priorityBasis": "Afecta el mapa, función principal, y no hay una alternativa documentada. Propuesta del asistente, pendiente de confirmación del responsable.",
+      "priorityConfirmed": false,
+      "state": "abierto",
+      "possibleCause": "Renderizado o colocación de los símbolos al reanudar el mapa (clase C del informe 5D). No demostrado. El informe 5D dice que la causa sigue indeterminada.",
+      "confirmedCause": null,
+      "impact": "Al volver del visor de cartas, los símbolos de localidades desaparecen del mapa. En la prueba de fase 5D se midieron menos símbolos tras reanudar en Windows y Android.",
+      "platforms": [
+        "windows",
+        "android"
+      ],
+      "appVersions": [
+        "1.8.1+35 (rama beta, commit 7388ea4), copia de validación de la fase 5D. La versión estable no se probó con este síntoma en la fase 5D."
+      ],
+      "functionalityIds": [
+        "cartas-visor",
+        "gis-motor"
+      ],
+      "relatedChecks": [
+        "PF-001"
+      ],
+      "relatedRuns": [
+        "PR-001"
+      ],
+      "relatedManualTasks": [
+        "MV-001"
+      ],
+      "legacyIds": [
+        "P-001",
+        "P-002"
+      ],
+      "stepsToReproduce": [
+        "Abrir el mapa con símbolos de localidades visibles (en Windows, 73 antes del PDF).",
+        "Abrir una carta PDF desde el mapa.",
+        "Volver al mapa con el botón atrás o el gesto del sistema.",
+        "Esperar 10 segundos y contar los símbolos."
+      ],
+      "expected": "Los símbolos de localidades y departamentos son los mismos en cantidad y ubicación que antes de abrir la carta.",
+      "observed": "Según el informe 5D, tras reanudar el mapa renderiza menos de 73 símbolos en Windows (copia con diagnóstico, donde se reproduce) y menos de 36 en el log de Android. En el test original la prueba se detiene antes de medir símbolos, así que la evidencia proviene de una copia aislada con diagnóstico.",
+      "evidence": [
+        {
+          "type": "informe",
+          "ref": "docs/ATLAS_VALIDACION_FASE5D.md (secciones 8, 14 y 17)",
+          "note": "Fallo confirmado, causa indeterminada."
+        },
+        {
+          "type": "log",
+          "ref": "scratchpad fase5d_investigacion_copia_lifecycle_win.log",
+          "note": "Windows, copia con diagnóstico: «fewer than 73 locality or administrative symbols after resume»."
+        },
+        {
+          "type": "log",
+          "ref": "fase5d_corr_android_lifecycle.log",
+          "note": "Android: «fewer than 36 symbols after resume» (carpeta de trabajo, fuera del repo)."
+        },
+        {
+          "type": "log",
+          "ref": "fase5d_corr_win_lifecycle.log",
+          "note": "Windows, corrida con expectativas corregidas: FAIL en la aserción del síntoma."
+        }
+      ],
+      "detectedAt": "2026-12-17",
+      "origin": "prueba_automatizada",
+      "nextAction": "Confirmar en dispositivo con MV-001 (ver conflicto C-08: PR-001 registra PASS en celular estable). Después, decidir si se autoriza un arnés de captura para aislar la causa.",
+      "occurrences": [
+        {
+          "id": "O-1",
+          "date": "2026-12-17",
+          "origin": "prueba_automatizada",
+          "appVersion": "1.8.1+35 beta (copia con diagnóstico)",
+          "platform": "windows",
+          "observed": "Tras reanudar, menos de 73 símbolos de localidades y administrativos.",
+          "runId": null,
+          "evidence": []
+        },
+        {
+          "id": "O-2",
+          "date": "2026-12-17",
+          "origin": "prueba_automatizada",
+          "appVersion": "1.8.1+35 beta",
+          "platform": "android",
+          "observed": "Tras reanudar, menos de 36 símbolos en el log de la corrida corregida. El test original falla antes de medir.",
+          "runId": null,
+          "evidence": []
+        }
+      ],
+      "comments": [
+        {
+          "date": "2026-12-17",
+          "text": "PR-001 (PF-001, celular estable 1.8.1 (29)) registra PASS comunicado verbalmente por el responsable, sin capturas. No cierra el bug: el canal y la versión son distintos de la fase 5D, y el registro no tiene evidencia adjunta. Ver conflicto C-08."
+        }
+      ],
+      "history": [
+        {
+          "date": "2026-12-17",
+          "event": "Registrado",
+          "detail": "Migrado desde P-001 y P-002 de data/atlas_problemas.json. Se unen porque son el mismo síntoma: P-002 es la prueba que lo detecta."
+        },
+        {
+          "date": "2026-12-17",
+          "event": "Prioridad propuesta",
+          "detail": "P1. Sin confirmar por el responsable."
+        }
+      ],
+      "closure": null
+    },
+    {
+      "id": "B-003",
+      "title": "Resaltado de provincia: solo funciona en Android, sin justificación documentada",
+      "description": "El método que resalta el límite de la provincia sale temprano fuera de Android. Si la diferencia no es intencional, el resaltado se comporta distinto según la plataforma.",
+      "priority": null,
+      "priorityBasis": "Pendiente de investigación. Se asigna prioridad si el responsable confirma que es un defecto.",
+      "priorityConfirmed": false,
+      "state": "posible",
+      "possibleCause": "La salida temprana fuera de Android podría ser intencional. No se encontró documentación que lo justifique.",
+      "confirmedCause": null,
+      "impact": "Si no es intencional, el resaltado de provincias funciona distinto en Windows que en Android.",
+      "platforms": [
+        "windows"
+      ],
+      "appVersions": [],
+      "functionalityIds": [
+        "gis-capas"
+      ],
+      "relatedChecks": [],
+      "relatedRuns": [],
+      "relatedManualTasks": [],
+      "legacyIds": [
+        "P-003"
+      ],
+      "stepsToReproduce": [],
+      "expected": "No registrado. Depende de la decisión del responsable sobre si la diferencia es intencional.",
+      "observed": "Según la revisión de código, setProvinceBoundaryHighlight sale temprano fuera de Android. No se probó en dispositivo.",
+      "evidence": [
+        {
+          "type": "informe",
+          "ref": "SuelosAR: lib/gis/engine/maplibre_engine.dart (setProvinceBoundaryHighlight)",
+          "note": "Revisión de código en solo lectura."
+        },
+        {
+          "type": "informe",
+          "ref": "docs/ATLAS_VALIDACION_FASE5D.md (sección 17)",
+          "note": "Referencia del hallazgo."
+        }
+      ],
+      "detectedAt": "2026-12-17",
+      "origin": "revision_tecnica",
+      "nextAction": "El responsable confirma si la diferencia es intencional. Si no lo es, pasa a bug con prioridad asignada.",
+      "occurrences": [],
+      "comments": [],
+      "history": [
+        {
+          "date": "2026-12-17",
+          "event": "Registrado",
+          "detail": "Migrado desde P-003 (tipo potencial, decisión pendiente)."
+        }
+      ],
+      "closure": null
+    },
+    {
+      "id": "B-004",
+      "title": "Prueba de integración gis_interactive en Android: el servicio de VM rechazó la conexión",
+      "description": "El perfilado de gis_interactive necesita conectarse al servicio de VM del propio arnés. En el emulador, la conexión fue rechazada. El pan y el zoom sí cargaron teselas antes del fallo.",
+      "priority": null,
+      "priorityBasis": "Pendiente de investigación. Hasta saber si el fallo es del arnés o de la función, no se asigna prioridad.",
+      "priorityConfirmed": false,
+      "state": "posible",
+      "possibleCause": "Según el informe 5B, el fallo estaría en el arnés de perfilado y no en la función. No demostrado.",
+      "confirmedCause": null,
+      "impact": "La prueba de integración no pudo completarse. No se sabe si el fallo es del arnés de prueba o de la función.",
+      "platforms": [
+        "android"
+      ],
+      "appVersions": [],
+      "functionalityIds": [
+        "gis-motor"
+      ],
+      "relatedChecks": [],
+      "relatedRuns": [],
+      "relatedManualTasks": [],
+      "legacyIds": [
+        "P-004"
+      ],
+      "stepsToReproduce": [
+        "Ejecutar gis_interactive_profile_test en el emulador Android."
+      ],
+      "expected": "La prueba completa el perfilado sin error de conexión.",
+      "observed": "TEST_ERROR: VM service connection refused. Pan y zoom cargaron teselas antes del fallo.",
+      "evidence": [
+        {
+          "type": "informe",
+          "ref": "docs/ATLAS_VALIDACION_FASE5B.md (tabla de pruebas)",
+          "note": "TEST_ERROR en gis_interactive_profile_test. Sin corregir."
+        }
+      ],
+      "detectedAt": "2026-12-17",
+      "detectedAtNote": "Fecha de registro en el tracker. El informe 5B no indica fecha.",
+      "origin": "prueba_automatizada",
+      "nextAction": "Repetir la prueba en el emulador autorizado. Si vuelve a fallar, registrarla como defecto del arnés y no de la función.",
+      "occurrences": [],
+      "comments": [],
+      "history": [
+        {
+          "date": "2026-12-17",
+          "event": "Registrado",
+          "detail": "Migrado desde P-004 (tipo potencial)."
+        }
+      ],
+      "closure": null
+    }
+  ]
+}

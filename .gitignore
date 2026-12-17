@@ -1,0 +1,34 @@
+# Dependencias y cachés
+node_modules/
+.cache/
+.dart_tool/
+*.tsbuildinfo
+
+# Salidas de build y sitio generado
+_site/
+
+# Credenciales, variables de entorno y claves
+.env
+.env.*
+*.env.json
+*.pem
+*.key
+*.keystore
+*.jks
+key.properties
+google-services.json
+
+# Copias de seguridad, temporales y registros
+backup*/
+*.bak
+*.tmp
+*.log
+*.orig
+scratchpad/
+.claude/
+
+# Archivos de sistema y editor
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/

@@ -1,0 +1,363 @@
+{
+  "schemaVersion": 2,
+  "updated": "2026-12-17",
+  "note": "Historial de auditorías y verificaciones de Atlas. Cada entrada apunta a su informe en docs/. La fecha solo se registra si el informe la trae; si no, figura como «fecha no registrada». No se inventan fechas.",
+  "lastAtlasVerification": {
+    "date": "2026-12-17",
+    "atlasTests": {
+      "file": "tests/atlas.test.mjs + tests/control.test.mjs + tests/control-importacion.test.mjs",
+      "total": 72,
+      "pass": 72,
+      "fail": 0
+    },
+    "catalogValidator": "0 errores, 0 advertencias",
+    "bugsValidator": "4 registros oficiales, 0 errores",
+    "note": "Registrado tras la corrección de datos de la segunda auditoría (A-25). Reemplaza la cifra anterior."
+  },
+  "entries": [
+    {
+      "id": "A-01",
+      "date": "2026-12-16",
+      "dateNote": "Fecha de la auditoría del catálogo, tomada del campo «Última auditoría» de las funcionalidades.",
+      "title": "Auditoría de estados y origen de los datos",
+      "summary": "Revisión de qué datos son manuales y cuáles se generan desde SuelosAR.",
+      "docs": [
+        "docs/ATLAS_AUDITORIA_ESTADOS.md"
+      ],
+      "outcome": "Informe de referencia para la separación de estados.",
+      "type": "auditoria"
+    },
+    {
+      "id": "A-02",
+      "date": "2026-12-16",
+      "dateNote": "Fecha de la auditoría del catálogo, tomada del campo «Última auditoría» de las funcionalidades.",
+      "title": "Fase 2: auditoría del catálogo",
+      "summary": "Revisión del catálogo de SuelosAR Atlas contra el repositorio.",
+      "docs": [
+        "docs/ATLAS_AUDITORIA_FASE2.md"
+      ],
+      "outcome": "Catálogo corregido en la fase.",
+      "type": "auditoria"
+    },
+    {
+      "id": "A-03",
+      "date": "2026-12-16",
+      "dateNote": "Fecha de la auditoría del catálogo, tomada del campo «Última auditoría» de las funcionalidades.",
+      "title": "Fase 2b y 2c: implementación, validación y estados corregidos",
+      "summary": "Separación de implementación y validación en el catálogo.",
+      "docs": [
+        "docs/ATLAS_AUDITORIA_FASE2B.md"
+      ],
+      "outcome": "Estados corregidos con evidencia.",
+      "type": "cambio"
+    },
+    {
+      "id": "A-04",
+      "date": "2026-12-16",
+      "dateNote": "Fecha de la auditoría del catálogo, tomada del campo «Última auditoría» de las funcionalidades.",
+      "title": "Fase 3: cobertura y preparación de validación",
+      "summary": "Cobertura de pruebas existentes y de las que requieren servicios externos.",
+      "docs": [
+        "docs/ATLAS_VALIDACION_FASE3.md"
+      ],
+      "outcome": "Pruebas identificadas; ninguna ejecutada en esta fase.",
+      "type": "auditoria"
+    },
+    {
+      "id": "A-05",
+      "date": "2026-12-16",
+      "dateNote": "Fecha de la auditoría del catálogo, tomada del campo «Última auditoría» de las funcionalidades.",
+      "title": "Fase 4: pruebas faltantes en entorno aislado",
+      "summary": "Pruebas nuevas creadas en una copia aislada de SuelosAR, sin incorporarlas al original.",
+      "docs": [
+        "docs/ATLAS_EVIDENCIA_FASE4.md"
+      ],
+      "outcome": "Pruebas creadas en la copia; pendientes de decisión de incorporación.",
+      "type": "prueba"
+    },
+    {
+      "id": "A-06",
+      "date": null,
+      "dateNote": "El informe no registra fecha.",
+      "title": "Fase 5: validación funcional de Android y Windows",
+      "summary": "Primera ejecución de pruebas de integración en Android y Windows.",
+      "docs": [
+        "docs/ATLAS_VALIDACION_FASE5.md"
+      ],
+      "outcome": "Fallos registrados; algunas pruebas bloqueadas por entorno.",
+      "type": "prueba"
+    },
+    {
+      "id": "A-07",
+      "date": null,
+      "dateNote": "El informe no registra fecha.",
+      "title": "Fase 5B: investigación y corrección de fallos funcionales",
+      "summary": "Investigación de los fallos de la fase 5 en la copia aislada.",
+      "docs": [
+        "docs/ATLAS_VALIDACION_FASE5B.md"
+      ],
+      "outcome": "PDF → mapa sin resolver; lifecycle y mediciones con diagnóstico.",
+      "type": "prueba"
+    },
+    {
+      "id": "A-08",
+      "date": null,
+      "dateNote": "El informe no registra fecha.",
+      "title": "Fase 5C: auditoría de incorporación al repositorio original",
+      "summary": "Clasificación de las correcciones de la copia para incorporarlas al original.",
+      "docs": [
+        "docs/ATLAS_FASE5C_INCORPORACION.md"
+      ],
+      "outcome": "Siete pruebas incorporadas con autorización; ningún cambio de funcionalidad.",
+      "type": "cambio"
+    },
+    {
+      "id": "A-09",
+      "date": "2026-12-17",
+      "dateNote": "Fecha registrada en el informe.",
+      "title": "Fase 5D: validación de las correcciones en el repositorio original",
+      "summary": "Ejecución en Windows y Android de las pruebas incorporadas. Corrección de expectativas autorizada y nueva corrida.",
+      "docs": [
+        "docs/ATLAS_VALIDACION_FASE5D.md"
+      ],
+      "outcome": "Medición: PASS en Windows (provincia no aplicable) y Android. Lifecycle: FAIL en ambas por el síntoma PDF → mapa.",
+      "type": "prueba"
+    },
+    {
+      "id": "A-10",
+      "date": "2026-12-17",
+      "dateNote": "Fecha registrada en el informe.",
+      "title": "Estado final de la jornada",
+      "summary": "Cifras por dimensión, problemas abiertos y decisiones pendientes.",
+      "docs": [
+        "docs/ATLAS_ESTADO_FINAL.md"
+      ],
+      "outcome": "Supabase validado por confirmación del responsable. Problemas abiertos registrados en el centro de problemas.",
+      "type": "auditoria"
+    },
+    {
+      "id": "A-11",
+      "date": "2026-12-17",
+      "dateNote": "Fecha registrada en el informe.",
+      "title": "Validación manual asistida",
+      "summary": "Lista de 13 comprobaciones manuales con pasos, criterios y checklist.",
+      "docs": [
+        "docs/ATLAS_VALIDACIONES_MANUALES.md",
+        "docs/ATLAS_CHECKLIST_MANUAL.md"
+      ],
+      "outcome": "13 pendientes. Ninguna aprobada sin confirmación.",
+      "type": "validacion"
+    },
+    {
+      "id": "A-12",
+      "date": "2026-12-17",
+      "dateNote": "Fecha registrada en el informe.",
+      "title": "Panel del proyecto: indicadores, centro de problemas, verificaciones e historial",
+      "summary": "Vista Panel con indicadores calculados desde el catálogo y los datos, centro de problemas con evidencia y acceso al mapa, verificaciones manuales con filtros, e historial de auditorías.",
+      "docs": [
+        "docs/ATLAS_PANEL_PRODUCTO.md"
+      ],
+      "outcome": "Operativo en la página: filtros, enlaces al mapa y fechas verificadas. 25 pruebas de Atlas pasan.",
+      "type": "cambio"
+    },
+    {
+      "id": "A-13",
+      "date": "2026-12-17",
+      "dateNote": "Fecha registrada en el informe.",
+      "title": "Actualización incremental y registro de mediciones",
+      "summary": "Botón Actualizar datos: vuelve a leer los archivos de datos y aplica solo los que cambiaron. Registro fechado de indicadores para mostrar la evolución.",
+      "docs": [
+        "docs/ATLAS_PANEL_PRODUCTO.md"
+      ],
+      "outcome": "Probado con un cambio temporal en un archivo de datos, restaurado byte por byte. Recorrido de controles sin errores de script. 28 de 28 pruebas.",
+      "type": "prueba"
+    },
+    {
+      "id": "A-14",
+      "date": "2026-12-17",
+      "dateNote": "Fecha de la ejecución registrada en el log.",
+      "title": "Prueba de localidades tras zoom y paneo en Android (evidencia automatizada)",
+      "summary": "maplibre_locality_zoom_recovery_test.dart en emulador-5554 (Pixel_10_Pro, flavor beta), sobre una copia de trabajo. Resultado: 32 áreas de zoom y paneo; All tests passed. No cierra el defecto de ciclo de vida (P-002), que en la misma jornada volvió a fallar en la prueba de reanudación.",
+      "docs": [
+        "docs/ATLAS_PANEL_PRODUCTO.md"
+      ],
+      "outcome": "Evidencia automatizada registrada. El estado de gis-motor no cambia: la validación requiere confirmación del usuario y el defecto P-002 sigue abierto.",
+      "type": "prueba"
+    },
+    {
+      "id": "A-15",
+      "date": "2026-12-17",
+      "dateNote": "Fecha de la auditoría registrada en el informe.",
+      "title": "Auditoría documental de SuelosAR (solo lectura)",
+      "summary": "Comprobación de las 70 funcionalidades: rutas de implementación y archivos de prueba citados existen en SuelosAR. 76 archivos de prueba distintos, 0 faltantes. 18 funcionalidades sin prueba citada.",
+      "docs": [
+        "docs/ATLAS_AUDITORIA_SUELOSAR.md"
+      ],
+      "outcome": "Auditoría documental completa. No ejecuta pruebas de SuelosAR ni valida en dispositivo; las verificaciones manuales siguen pendientes.",
+      "type": "auditoria"
+    },
+    {
+      "id": "A-16",
+      "date": "2026-12-17",
+      "dateNote": "Fecha de la ejecución registrada en el log.",
+      "title": "Pruebas automatizadas del actualizador de Windows (evidencia, no validación manual)",
+      "summary": "windows_update_service_test, windows_update_success_confirmation_test y windows_update_indicator_controller_test, en Windows, sobre la copia de trabajo: 99 pruebas, todas pasan. Incluye reanudación de una descarga verificada tras reiniciar la app.",
+      "docs": [
+        "docs/ATLAS_ESTADO_FINAL.md"
+      ],
+      "outcome": "Evidencia automatizada. MV-010 (actualización real desde una versión anterior) y MV-011 (rollback) siguen pendientes: requieren instalación real en un equipo de prueba.",
+      "type": "prueba"
+    },
+    {
+      "id": "A-17",
+      "date": "2026-12-17",
+      "dateNote": "Fecha de la confirmación registrada.",
+      "title": "Verificaciones manuales de Windows confirmadas por el usuario",
+      "summary": "MV-003, MV-006, MV-009, MV-010 y MV-011 registradas como aprobadas, con origen validación manual del usuario, a partir de la confirmación del responsable: \"Windows todas pasan\". Sin capturas adjuntas.",
+      "docs": [
+        "docs/ATLAS_CHECKLIST_MANUAL.md"
+      ],
+      "outcome": "Verificaciones manuales: 5 aprobadas, 8 pendientes. Pruebas de Atlas: 28 de 28.",
+      "type": "validacion"
+    },
+    {
+      "id": "A-18",
+      "date": "2026-12-17",
+      "dateNote": "Fecha de la preparación del registro de dispositivo físico.",
+      "title": "Registro de pruebas Android en celular físico con la versión estable",
+      "summary": "Nuevo registro separado para pruebas en un celular físico con SuelosAR estable (paquete ar.com.suelosar). Cada resultado exige versión exacta, código de versión o su motivo, modelo, fecha, PASS o FAIL y evidencia. Se rechazan resultados de la beta (ar.com.suelosar.beta) o con nombre de versión beta o QA. Siete verificaciones con instrucciones para el celular, equivalentes a MV-001, 002, 004, 005, 007, 008 y 013. Sin resultados registrados todavía. Las tareas MV no cambian de estado.",
+      "docs": [
+        "docs/ATLAS_PRUEBAS_DISPOSITIVO_FISICO.md",
+        "data/atlas_pruebas_dispositivo.json"
+      ],
+      "outcome": "7 verificaciones de dispositivo, 0 resultados. Pruebas de Atlas: 39 de 39. MV-004: diagnóstico del emulador anotado en observaciones; estado sin cambios (pendiente).",
+      "type": "prueba"
+    },
+    {
+      "id": "A-19",
+      "date": "2026-12-17",
+      "dateNote": "Fecha de la actualización de validación de las funcionalidades.",
+      "title": "Actualización de validación de funcionalidades con evidencia de Fases 2B a 5D y de comprobaciones del celular",
+      "summary": "Se separaron implementación y validación. Se agregaron los estados fallida e inconclusa (y «no probado» pasa a mostrarse como «Pendiente»). Quince nodos actualizados con evidencia verificada: fallidas gis-motor y cartas-visor (defectos abiertos P-002 y P-001); inconclusa gis-gps (MV-004); funcionales por confirmación del responsable gis-mediciones (Windows), app-accesibilidad (Windows), dist-inno, dist-updater y dist-rollback; ejecutadas por logs de Fases 5B a 5D: gis-capas, gis-poligonos, gis-pmtiles, infra-pmtiles, app-gis, app-descarga y prov-sf. Las pruebas del celular con la estable (PR-001 y PR-002) no cambian por sí solas los nodos de Android. No se inventó ninguna validación ni se convirtió un test existente en ejecutado sin log.",
+      "docs": [
+        "data/atlas_catalog.json",
+        "docs/ATLAS_ESTADO_FINAL.md",
+        "docs/ATLAS_ARCHITECTURE.md",
+        "docs/ATLAS_MAINTENANCE.md"
+      ],
+      "outcome": "Validación: 11 funcionales, 7 ejecutadas, 35 automatizadas, 14 pendientes, 2 fallidas, 1 inconclusa (70). Implementación sin cambios: 56 completas, 9 parciales, 5 no implementadas. Pruebas de Atlas: 40 de 40. Advertencias del validador: 5 (funcional sin fuente, pendientes de confirmar).",
+      "type": "cambio"
+    },
+    {
+      "id": "A-20",
+      "date": "2026-12-17",
+      "title": "Pruebas del celular y sección Bugs en Atlas",
+      "summary": "Se registraron siete pruebas del celular (PF-001 a PF-007) con su ejecutor: usuario o asistente con adb. Resultados: 6 PASS y 1 FAIL (PF-005, bug B-001: la capa de descarga por provincia aparece solo tras reiniciar). Se agregó la sección Bugs en el panel, con datos en data/atlas_bugs.json. Se agregó un botón de recarga en la cabecera. El estado de tarjeta se deriva de implementación y validación; se recalculó.",
+      "outcome": "Registro de pruebas: 6 PASS, 1 FAIL. Catálogo: 70 funcionalidades; validaciones funcionales en Android (celular): gis-gps, app-almacenamiento, gis-cache, gis-mediciones (PF-002 confirmado). Pendientes: MV-004 (emulador), PF-005 tras corrección del bug.",
+      "docs": [
+        "docs/ATLAS_PRUEBAS_DISPOSITIVO_FISICO.md",
+        "docs/ATLAS_ESTADO_FINAL.md",
+        "data/atlas_bugs.json"
+      ],
+      "type": "prueba"
+    },
+    {
+      "id": "A-21",
+      "date": "2026-12-17",
+      "dateNote": "Fecha del cambio en la herramienta Atlas.",
+      "type": "cambio",
+      "title": "Centro de control: reorganización de la vista Panel",
+      "summary": "La vista Panel pasa a ser el centro de control, con seis secciones: Resumen, Funcionalidades (70 fichas), Problemas separados por tipo (bugs confirmados, potenciales, advertencias, tareas de desarrollo y validaciones pendientes), Validaciones (registro de PASS, FAIL o inconcluso guardado en el navegador, con exportación), Historial y Técnico. La sección Bugs pasa a Problemas. Se agregan tipo e impacto a problemas y bugs, tipo al historial y el archivo data/atlas_conflictos.json (C-01 a C-07).",
+      "docs": [
+        "docs/ATLAS_PANEL_PRODUCTO.md",
+        "data/atlas_conflictos.json"
+      ],
+      "outcome": "Implementación y validación siguen separadas. Ninguna cifra cambió por este cambio. Los conflictos quedan abiertos para decisión del responsable. Pruebas de Atlas: 72 de 72 (tests/atlas.test.mjs y tests/control.test.mjs)."
+    },
+    {
+      "id": "A-22",
+      "date": "2026-12-17",
+      "dateNote": "Fecha del cambio en la herramienta Atlas.",
+      "type": "cambio",
+      "title": "Panel convertido en BUG TRACKER de SuelosAR",
+      "summary": "La vista Panel deja de mostrar resumen, funcionalidades, problemas, validaciones, historial y datos técnicos. Pasa a ser un registro de bugs con prioridades P0 a P3, estados, causa como hipótesis, ocurrencias, evidencias y cierre solo con validación. Se migran B-001 (descarga por provincia) y B-002 (unión de P-001 y P-002); B-003 y B-004 quedan como posibles bugs. Se agrega scripts/bugs.mjs para registrar desde auditorías y pruebas, y el conflicto C-08 (PASS del celular en PR-001 frente a B-002 abierto).",
+      "docs": [
+        "docs/ATLAS_PANEL_PRODUCTO.md",
+        "docs/ATLAS_MAINTENANCE.md",
+        "data/atlas_bugs.json",
+        "data/atlas_conflictos.json"
+      ],
+      "outcome": "Prioridades propuestas, pendientes de confirmación del responsable. B-002 sigue abierto. Pruebas de Atlas: ver lastAtlasVerification."
+    },
+    {
+      "id": "A-23",
+      "date": null,
+      "dateNote": "Sin fecha confirmada: pendiente de confirmar. El registro original la indicaba como 2026-12-18, posterior a la fecha de hoy (2026-12-17); no hay evidencia que la confirme. Se conserva el valor original para trazabilidad.",
+      "type": "cambio",
+      "title": "Panel simplificado: BUGS con reporte rápido",
+      "summary": "El Panel muestra solo el encabezado BUGS — SUELOSAR, el botón + Reportar bug y la lista compacta ordenada por prioridad. El reporte pide título, descripción y prioridad; fecha y estado Abierto se asignan solos. Se quitaron resumen, contadores, filtros, comentarios, ocurrencias visibles, historial y tablas del Panel. Los datos y evidencias del registro oficial no cambiaron.",
+      "docs": [
+        "docs/ATLAS_PANEL_PRODUCTO.md"
+      ],
+      "outcome": "Reportes guardados en el navegador, separados del registro oficial. Pruebas: 69 de 69."
+    },
+    {
+      "id": "A-24",
+      "date": "2026-12-17",
+      "dateNote": "Fecha del cambio en la herramienta Atlas.",
+      "type": "cambio",
+      "title": "Mejoras UX de Atlas: mapa legible, ficha sin repeticiones, móvil compacto",
+      "summary": "Mapa con escala mínima de legibilidad y arranque en la raíz; estados y tipos de línea visibles; filtros en una fila. Ficha con una línea de implementación y validación, sin códigos internos y con detalle técnico plegado. Móvil con cabecera compacta y filtros desplegables. Pastilla de proyecto local corta. Inicio en el Mapa (escritorio) o la Lista (móvil). Pendiente en tono neutro; rojo reservado para errores. Detalle en docs/ATLAS_AUDITORIA_UX.md.",
+      "docs": [
+        "docs/ATLAS_AUDITORIA_UX.md"
+      ],
+      "outcome": "Pruebas de Atlas y del Panel: 69 de 69. Validadores del catálogo, bugs, conteos y snapshots sin errores. Revisado en escritorio (1366 y 1920) y en móvil (375). Pendientes en el documento."
+    },
+    {
+      "id": "A-25",
+      "date": "2026-12-17",
+      "dateNote": "Fecha del cambio en la herramienta Atlas.",
+      "type": "correccion",
+      "title": "Segunda auditoría: correcciones de catálogo, importación y fechas",
+      "summary": "Catálogo: las funcionalidades diferentes y exclusivas de Windows que faltaban en includes de su rama se agregan (8 en Android y Windows, app-config y dos exclusivas de Windows en Windows; sin duplicar nodos). dist-diferenciales: validación de ejecutadas (preflight) en lugar de funcional, porque la aplicación desde la interfaz no se ejecutó. gis-capas: sin cambio de alcance; se agrega verificación pendiente en Windows sobre el resaltado de provincia. Actualización del Atlas: fuente del primer paso (workflow y repo_status.json). Importación: un registro oficial sin novedades no genera copia local. Fechas: A-24 y verificación pasan a 2026-12-17. Documentación: vista inicial, cabecera y botón de exportación corregidos. Copias previas en scratchpad (backup_20261217_121418).",
+      "docs": [
+        "docs/ATLAS_PANEL_PRODUCTO.md",
+        "docs/ATLAS_ARCHITECTURE.md",
+        "docs/ATLAS_MAINTENANCE.md",
+        "docs/ATLAS_AUDITORIA_UX.md"
+      ],
+      "outcome": "validate-catalog 0 errores; bugs 0 errores; 72 de 72 pruebas. Pendiente: estructurales sin validación (el esquema no admite validation en kind estructura) y alcance de gis-capas."
+    },
+    {
+      "id": "A-26",
+      "date": "2026-12-17",
+      "dateNote": "Fecha del cambio en la herramienta Atlas.",
+      "type": "correccion",
+      "title": "Estructura con validación no aplicable; gis-capas en comprobación; A-23 sin fecha confirmada",
+      "summary": "Esquema: validación no_aplica admitida solo en nodos kind estructura (infra-estructura, dev-ramas, dev-docs), con implementación completa y check verde conservados. Totales de funcionalidades sin cambios (70). Ficha: explicación en lenguaje sencillo para no_aplica. gis-capas: alcance shared sin cambios; pendiente de comprobación funcional en Windows, relacionado con B-003. A-23: fecha pendiente de confirmar; el valor original (2026-12-18, posterior a la fecha de hoy) queda en dateNote. Corrección adicional: la etiqueta de tipo en la ficha y el buscador decía «Funcionalidad» para cualquier hoja; ahora usa el kind real (Estructura, Herramienta o Funcionalidad). Los totales no cambian.",
+      "docs": [
+        "docs/ATLAS_ARCHITECTURE.md",
+        "docs/ATLAS_MAINTENANCE.md"
+      ],
+      "outcome": "validate-catalog 0 errores y 0 advertencias; bugs 0 errores; check-doc-counts coincide (70 funcionalidades); snapshots, checklist y device-runs sin errores (device-runs: 6 PASS, 1 FAIL, sin cambios); 72 de 72 pruebas. Ficha y mapa verificados en navegador (ver informe de la etapa)."
+    }
+  ],
+  "types": {
+    "auditoria": {
+      "label": "Resultado de auditoría",
+      "meaning": "Revisión de datos o documentos. No ejecuta pruebas de SuelosAR."
+    },
+    "prueba": {
+      "label": "Prueba ejecutada",
+      "meaning": "Pruebas automatizadas o de dispositivo con resultado registrado."
+    },
+    "validacion": {
+      "label": "Validación manual",
+      "meaning": "Verificación hecha o confirmada por una persona."
+    },
+    "cambio": {
+      "label": "Cambio de estado o de Atlas",
+      "meaning": "Cambio en los estados del catálogo o en la herramienta Atlas."
+    }
+  }
+}
