@@ -32,17 +32,18 @@ test("cada estado encuentra exactamente sus funcionalidades, y entre todos cubre
   assert.equal(total, leaves.length, "la suma por estado da las 71 funcionalidades");
 });
 
-test("validación pendiente encuentra todas las funcionalidades sin validación funcional o de producción", () => {
+test("validación pendiente encuentra las funcionalidades construidas sin validación funcional o de producción", () => {
   const found = hits({ type: "validation" });
-  const expected = leaves.filter((n) => !["funcional", "produccion"].includes(n.validation || "sin_dato"));
+  const expected = leaves.filter((n) => n.implementation !== "no_implementado" && !["funcional", "produccion"].includes(n.validation || "sin_dato"));
   assert.deepEqual(found.map((n) => n.id).sort(), expected.map((n) => n.id).sort());
-  assert.equal(found.length, 15, "15 funcionalidades con validación pendiente en el catálogo actual");
+  assert.equal(found.length, 5, "5 funcionalidades construidas con validación pendiente en el catálogo actual");
 });
 
-test("validación pendiente incluye nodos de cualquier implementación, no solo VALIDACION_PENDIENTE", () => {
+test("validación pendiente incluye lo parcial y deja fuera lo no implementado", () => {
   const impls = new Set(hits({ type: "validation" }).map((n) => n.implementation || "sin_dato"));
   assert.ok(impls.has("parcial"), "hay parciales con validación pendiente");
-  assert.ok(impls.has("no_implementado"), "hay no implementados con validación pendiente");
+  assert.ok(!impls.has("no_implementado"), "lo no implementado no tiene nada que validar");
+  assert.ok(leaves.some((n) => n.implementation === "no_implementado"), "el catálogo tiene no implementados");
   const statuses = new Set(hits({ type: "validation" }).map((n) => n.status));
   assert.ok(statuses.size > 1, "aparecen varios estados");
 });

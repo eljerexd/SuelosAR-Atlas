@@ -242,7 +242,7 @@ function renderChip() {
   if (!chip) return;
   // Sin carpeta conectada en este navegador, el indicador refleja el monitor local si responde.
   const viaMonitor = ["no-conectado", "sin-soporte"].includes(st.state) && document.documentElement.dataset.monitor === "on";
-  const meta = viaMonitor ? { label: "Monitor conectado", data: "ok" } : STATES[st.state];
+  const meta = viaMonitor ? { label: document.documentElement.dataset.localSummary || "Monitor conectado", data: "ok" } : STATES[st.state];
   chip.dataset.state = meta.data;
   const counts = st.report?.git?.changes?.length;
   $("local-state").textContent = !viaMonitor && counts !== undefined && st.state !== "no-conectado" ? `${meta.label} · ${counts} cambios` : meta.label;
@@ -340,7 +340,7 @@ function renderDialog() {
       ),
     );
   } else {
-    children.push(h("p", { class: "local-note", text: "Todavía no hay análisis. Al conectar, Atlas lee solo lib/, android/, windows/, assets/, test/, docs/, .github/ y la configuración de la raíz." }));
+    children.push(h("p", { class: "local-note", text: "Todavía no hay análisis. Al conectar, Atlas lee el código, las pruebas, las herramientas y la documentación del proyecto. Nunca claves ni archivos con secretos." }));
     children.push(h("p", { class: "local-note", text: "No se leen build/, .dart_tool/, node_modules/, cachés, claves de firma, archivos .env ni binarios pesados. Atlas no modifica la carpeta ni sube su contenido." }));
   }
 
@@ -361,6 +361,7 @@ export function initLocalProject({ getGithub } = {}) {
   const dialog = $("local-dialog");
   if (!chip || !dialog) return;
   document.addEventListener("atlas:monitor", renderChip);
+  document.addEventListener("atlas:local", renderChip);
   renderChip();
   chip.addEventListener("click", () => {
     renderDialog();

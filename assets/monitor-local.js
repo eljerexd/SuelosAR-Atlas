@@ -45,7 +45,7 @@ async function api(ruta, { metodo = "GET", cuerpo } = {}) {
   }
 }
 
-const estado = { conectado: false, info: null, hallazgos: null, error: "", analizando: false, abiertas: new Set(), evidencia: new Map() };
+const estado = { conectado: false, info: null, hallazgos: null, local: null, visto: null, error: "", analizando: false, abiertas: new Set(), evidencia: new Map() };
 let raiz = null;
 let timerSondeo = null;
 
@@ -63,14 +63,21 @@ async function refrescar() {
     estado.info = await api("/api/estado");
     estado.conectado = true;
     estado.error = "";
-    if (!estado.hallazgos) {
+    // El monitor puede haber analizado solo: si hay un análisis nuevo se vuelve a pedir todo.
+    if (!estado.hallazgos || estado.visto !== estado.info.ultimoAnalisis) {
       estado.hallazgos = await api("/api/hallazgos");
+      // Un monitor anterior a esta función no tiene /api/local: se avisa en lugar de fallar.
+      estado.local = await api("/api/local").catch(() => ({ desactualizado: true }));
+      estado.visto = estado.info.ultimoAnalisis;
     }
   } catch {
     estado.conectado = false;
     estado.info = null;
+    estado.local = null;
+    estado.hallazgos = null;
     estado.error = "";
   }
+  publicar();
   render();
 }
 
@@ -105,7 +112,8 @@ async function detener() {
   try {
     await api("/api/detener", { metodo: "POST", cuerpo: {} });
   } catch { /* el servicio puede cerrar antes de responder */ }
-  estado.conectado = false; estado.info = null; estado.hallazgos = null; estado.error = "";
+  estado.conectado = false; estado.info = null; estado.hallazgos = null; estado.local = null; estado.error = "";
+  publicar();
   setTimeout(refrescar, 600);
   render();
 }
@@ -128,6 +136,41 @@ async function verEvidencia(id) {
     catch (e) { estado.error = `No se pudo leer la evidencia: ${e.message}`; }
   }
   render();
+}
+
+// Pasa al mapa lo que hay en el equipo y todavía no en GitHub.
+let publicado = "";
+function publicar() {
+  const l = estado.local?.porNodo ? estado.local : null;
+  const commits = l?.commits?.length || 0;
+  document.documentElement.dataset.localSummary = commits
+    ? `${commits} ${commits === 1 ? "commit" : "commits"} sin publicar`
+    : l?.archivosSinCommit ? `${l.archivosSinCommit} sin commit` : "";
+  const firma = JSON.stringify(l && { ...l, analizado: null });
+  if (firma === publicado) return;
+  publicado = firma;
+  document.dispatchEvent(new CustomEvent("atlas:local", { detail: l }));
+}
+
+function seccionLocal() {
+  const l = estado.local;
+  if (!l || l.sinAnalisis) return [];
+  const titulo = el("h4", { class: "monitor-sub", text: "En tu compu, todavía no en GitHub" });
+  if (l.desactualizado) return [titulo, el("p", { class: "monitor-help", text: "El monitor que está corriendo es anterior a esta función: detenelo y volvé a iniciarlo para ver lo que está sin publicar." })];
+  const partes = [titulo];
+  if (l.commits === null) partes.push(el("p", { class: "monitor-help", text: "No se pudo consultar Git: no se sabe qué commits faltan publicar." }));
+  else if (l.commits.length) {
+    partes.push(el("p", { class: "monitor-help", text: `${l.commits.length} commit(s) de la rama ${l.rama || "actual"} sin publicar, según lo último que Git trajo de GitHub:` }));
+    partes.push(el("ul", { class: "monitor-list" }, l.commits.map((c) => el("li", { text: `${c.hash} · ${fecha(c.fecha)} · ${c.asunto} (${c.archivos} archivos)` }))));
+  } else partes.push(el("p", { class: "monitor-help", text: "Todos los commits de la rama están publicados." }));
+  partes.push(el("p", { class: "monitor-help", text: `Archivos sin commit: ${l.archivosSinCommit}.` }));
+  const tarjetas = Object.values(l.porNodo);
+  if (tarjetas.length) partes.push(el("p", { class: "monitor-help", text: `Tarjetas con cambios (${tarjetas.length}): ${tarjetas.map((t) => t.titulo).join(", ")}.` }));
+  if (l.sinTarjeta.total) {
+    partes.push(el("p", { class: "monitor-help", text: `${l.sinTarjeta.total} archivo(s) cambiados no corresponden a ninguna tarjeta:` }));
+    partes.push(el("ul", { class: "monitor-list" }, Object.entries(l.sinTarjeta.carpetas).sort((a, b) => b[1] - a[1]).map(([k, n]) => el("li", { text: `${k}: ${n}` }))));
+  }
+  return partes;
 }
 
 function render() {
@@ -177,6 +220,7 @@ function render() {
     return;
   }
 
+  raiz.append(...seccionLocal());
   const c = h.cambios || { gitSinCommit: {}, desdeUltimoAnalisis: {} };
   const g = c.gitSinCommit || {};
   raiz.append(el("h4", { class: "monitor-sub", text: "Cambios detectados" }));
@@ -346,7 +390,10 @@ export function initMonitorLocal() {
   });
   render();
   // Solo con Atlas servido en este equipo: desde una página publicada no se consulta la red local al cargar.
-  if (["localhost", "127.0.0.1"].includes(location.hostname)) refrescar();
+  if (["localhost", "127.0.0.1"].includes(location.hostname)) {
+    refrescar();
+    setInterval(() => { if (!document.hidden) refrescar(); }, 60000);
+  }
 }
 
 initMonitorLocal();

@@ -29,7 +29,14 @@ SuelosATLAS/
 │   ├── atlas.js                  Lógica: mapa, lista jerárquica, panel, buscador, resumen, datos
 │   ├── local-project.js          Proyecto local: selector de carpeta, permiso, revisión cada 15 min, diálogo
 │   ├── local-scan.js             Lector de solo lectura (Git, exclusiones, análisis); sin DOM, también corre en Node
-│   ├── control.js                Panel de bugs (vista «Panel»): encabezado, botón de reporte, lista y detalle
+│   ├── control.js                Panel de bugs: un recuadro dentro de la vista «Panel», que es una grilla preparada para sumar otros paneles (ver renderProduct en atlas.js). Lista por estado, ficha desplegable y enlace a las tarjetas afectadas
+│   ├── ideas.js                  Panel «Ideas», al lado del de bugs (localStorage atlas.ideas.v1)
+│   ├── panels.js                 Mover y estirar los recuadros de la vista «Panel»
+│   ├── panels-model.mjs          Medidas y disposición guardada; sin DOM
+│   ├── ideas-file.js             Guardado de las ideas en un archivo elegido por el usuario (File System Access API)
+│   ├── ideas-model.mjs           Tipos, grupos, importar y exportar ideas; sin DOM
+│   ├── encargo.js                Botón «Copiar encargo» de las fichas del mapa y de bugs
+│   ├── encargo-model.mjs         Texto del encargo para Claude Code, armado desde el catálogo y el registro de bugs; sin DOM
 │   ├── control-model.mjs         Reglas del Panel de bugs (prioridades, estados, cierre, reporte rápido, importación); sin DOM, corre en Node
 │   └── product-model.mjs         Cálculos base compartidos (catálogo de funcionalidades, advertencias, pendientes)
 ├── data/
@@ -63,7 +70,7 @@ SuelosATLAS/
 
 - `project`: nombre, `tagline`, repositorio, `branchesToTrack`, `defaultBranch` (rama inicial de la página) y `scope` (alcance de los datos, mostrado en la página).
 - `statuses`: los seis estados con su etiqueta y significado.
-- `categories`: nombre y color de cada categoría (central, gis, edafologia, sync, app, infra, dist, dev, pend). El color se usa en el borde izquierdo del nodo y en la leyenda.
+- `categories`: nombre y color de cada categoría (central, gis, edafologia, sync, app, infra, dist, dev, pend). La interfaz muestra solo el nombre; el color del catálogo no se pinta.
 - `root`: nodo central `SUELOSAR`. Sus `children` son las ramas principales (01 a 10).
 - Cada nodo tiene: `id` (ASCII, único), `title`, `description`, `status`, `category` (los hijos heredan la del padre), `paths` (rutas relativas al repositorio de SuelosAR), `localOnlyPaths` (cuando aplica), `dependencies` (ids de otros nodos), `notes`, `pending`, `evidence` (obligatorio si el estado es `IMPLEMENTADO`) y `children`. Solo la raíz y un nodo tienen `subtitle`.
 
@@ -153,7 +160,7 @@ Reglas de cálculo en el navegador:
 |---|---|---|
 | A. Encabezado | Logo y nombre; indicador «Proyecto local» (estado del lector, sección 13) y «GitHub» (verde si hay datos del repositorio); buscador; vistas Lista/Mapa | `header.app-bar` |
 | B. Estado del proyecto | Seis chips compactos (cifra, color y nombre del estado) junto a «Procesos», siempre visibles y sin desplegarse. Tocar uno activa el filtro del mapa (pasa a Mapa, expande las ramas necesarias, resalta sus funcionalidades y las encuadra; si no caben todas a la vez, centra la primera y ofrece Anterior/Siguiente con el contador). Tocar el mismo otra vez, o «Quitar filtro», vuelve a la vista general. «Validación pendiente» es la dimensión de validación: cuenta las funcionalidades sin validación funcional ni de producción, sea cual sea su implementación. Las cifras y sus definiciones están en la ficha de bienvenida («Cómo se cuenta»). | `#stat-grid` dentro de `.toolbar__status` |
-| C. Explorador | Selector de plataforma (General, Compartido, Android, Windows), acciones (Vista general, Expandir rama, Contraer todo, Procesos), franja de estado (ubicación en migas, alcance de la vista y motivo de expansión, en una sola línea), mapa o lista, ayuda de primera visita, leyenda plegable | `section.explorer` |
+| C. Explorador | Selector de plataforma (General, Android, Windows), acciones (Vista general, Expandir rama, Contraer todo, Procesos), ubicación en migas y aviso de la vista (en escritorio flotan sobre el mapa y solo aparecen cuando dicen algo), mapa o lista, ayuda de primera visita, leyenda plegable | `section.explorer` |
 | D. Detalle | Información del nodo, o resumen del ecosistema si no hay selección | `aside.detail` |
 
 El pie (`footer.foot`) muestra el alcance corto, la fecha de los datos de Git y el commit, y el selector «Rama de Git» (`main` o `beta`; no son las ramas del mapa, que son módulos). El alcance completo está en la ficha («Alcance de los datos»).
@@ -164,10 +171,13 @@ El pie (`footer.foot`) muestra el alcance corto, la fecha de los datos de Git y 
 - **Bordes**: `--line` `#26392f` (separadores decorativos) y `--line-2` `#56786a` (borde de controles y campos).
 - **Texto**: `--text` `#e7efea`, `--text-2` `#b9cabf`, `--text-3` `#97ab9f`.
 - **Marca**: `--brand` `#5fd1a0` (verde SuelosAR), `--brand-2` `#2e8a63`, `--focus` `#9ef3cc` (anillo de foco).
-- **Estados**: `--st-IMPLEMENTADO` `#34d399`, `--st-PARCIAL` `#fbbf24`, `--st-EN_DESARROLLO` `#60a5fa`, `--st-PENDIENTE` `#f87171`, `--st-INVESTIGAR` `#c084fc`, `--st-VALIDACION_PENDIENTE` `#94a3b8`. Cada estado se muestra con color **y** texto (pastilla con punto y etiqueta). Nunca solo color.
-- **Categorías**: el color viene de `data/atlas_catalog.json` y se aplica como `--cat` desde `atlas.js`. Se usa en la franja izquierda del nodo, en el borde de los elementos de la lista y en la leyenda. No es el único indicador: la categoría también aparece con su nombre en el panel.
+- **Estados**: `--st-IMPLEMENTADO` `#34d399`, `--st-PARCIAL` `#fbbf24`, `--st-EN_DESARROLLO` `#60a5fa`, `--st-PENDIENTE` `#d6d3d1`, `--st-INVESTIGAR` `#c084fc`, `--st-VALIDACION_PENDIENTE` `#94a3b8`. Cada estado se muestra con color **y** texto (pastilla con punto y etiqueta). Nunca solo color.
+- **Color = estado**: el borde izquierdo de los nodos (mapa y lista) y el texto del estado usan el color del estado. Las categorías y las plataformas se muestran con su nombre en gris. Las líneas de relación son grises (`--map-line`, `--map-rel`) y se distinguen por el trazo; solo «En desarrollo» lleva color, porque es un estado.
+- **Android y Windows**: `--os-android` `#b4e052` y `--os-windows` `#38d6f5`, distintos de los colores de estado y siempre junto al nombre. Se aplican al elegir la vista (botón, borde y fondo del mapa, conexiones) o un nodo de esa plataforma (borde, fondo, conexiones y ficha), y a las etiquetas «Solo Android» y «Solo Windows». La pestaña General usa el verde de marca.
+- **Mapa**: tarjetas de módulo de 330 × 74 y de ítem de 240 × 88, con 26 px entre tarjetas y aire extra alrededor de cada rama abierta (`DIMS`). La columna más corta se centra respecto de la otra. A 1366 × 768 la vista general entra completa.
+- **Centro del mapa**: rectángulo de 244 × 82 con marco y halo verdes (del color de la plataforma en Android y Windows), solo nombre y subtítulo. No muestra estado ni conteo; su estado se explica en la ficha.
 - **Radios**: `--r-sm` 6 px, `--r` 10 px, `--r-lg` 14 px.
-- **Tipografía**: `system-ui` con respaldo. Escala: 11, 12, 13, 14, 16, 20, 24 px (`--fs-2xs` a `--fs-2xl`).
+- **Tipografía**: «Segoe UI Variable Text» con `system-ui` de respaldo (sin fuentes externas). Escala: 11, 12, 13, 14, 16, 20, 24 px (`--fs-2xs` a `--fs-2xl`).
 - **Espaciados**: múltiplos de 4 px (`--sp-1` a `--sp-6`).
 - **Sombras**: `--shadow-1` (nodos y controles) y `--shadow-2` (hoja móvil, resultados).
 - **Movimiento**: `--t` 160 ms (estados, colores), `--t-panel` 240 ms (hoja inferior). Con `prefers-reduced-motion: reduce` todas las transiciones duran 0 ms.
@@ -182,7 +192,7 @@ Reglas de color: fondo negro verdoso, superficies grisáceas, un solo color de a
 | Botón | `.btn`, `--ghost`, `--primary`, `--icon`, `--on`, `--desk` | Estados hover, active, focus-visible, disabled (opacidad 0,55 y cursor no permitido). |
 | Segmentado | `.seg` (`[aria-pressed]`) | Lista / Mapa. |
 | Tarjeta de estado | `.stat` (`--c`) | Cantidad, etiqueta con punto de color y descripción. `title` con el significado completo. |
-| Nodo del mapa | `.node`, `--root`, `--branch`, `--item` | Título sin truncar salvo 2 líneas, pastilla de estado, conteo de ítems. `aria-current` marca la selección. |
+| Nodo del mapa | `.node`, `--root`, `--branch`, `--item` | Título sin truncar salvo 2 líneas; estado como texto de color, sin recuadro. Los módulos principales dicen «N de M implementadas» (funcionalidades, sin porcentajes). Con escala menor a 0,6 quedan solo título y estado, con letra más grande. `aria-current` marca la selección. |
 | Expansión | `.toggle` | Botón `+` / `−` de 28 px visibles; área de toque de 44 px en pantalla (`::before` con `calc(44px / var(--s))`). |
 | Pastilla de estado | `.pill`, `.pill--s-<ESTADO>` | Punto de color + texto. |
 | Chip | `.chip`, `.chip--static` | Dependencias, nodos relacionados. Navegables con clic. |
@@ -190,7 +200,7 @@ Reglas de color: fondo negro verdoso, superficies grisáceas, un solo color de a
 | Detalles técnicos | `.tech` (`details`) | Archivos y carpetas, plegados por defecto. |
 | Buscador | `.search`, `.search__clear`, `.results`, `.results__group`, `.result`, `mark` | Combobox con `aria-activedescendant`. Botón «Limpiar búsqueda». |
 | Ubicación (migas) | `.location`, `.crumb`, `.location__here` | Ruta del nodo seleccionado: SUELOSAR → rama → nodo. Vista general si no hay selección. |
-| Ayuda de primera visita | `.help` | Una línea, con botón «Entendido». Se recuerda en `localStorage` (clave `atlas.ayuda.v1`). |
+| Ayuda de primera visita | `.help` | Solo por debajo de 961 px (en escritorio la ficha ya explica los pasos). Una línea, con botón «Entendido». Se recuerda en `localStorage` (clave `atlas.ayuda.v1`). |
 | Resaltados | `.is-flash`, `.is-match` | `is-flash`: el nodo buscado o elegido se marca durante unos segundos. `is-match`: las funcionalidades que coinciden con el filtro llevan un contorno y un resplandor verdes; no cambian su borde ni su color de estado. Las ramas no coincidentes se atenúan, no se ocultan. Los criterios están en `assets/filter-model.mjs` (sin DOM, probado en `tests/filtros-estado.test.mjs`). |
 | Lista jerárquica | `.tree`, `.tree-row`, `.tree-main`, `.tree-toggle` | Vista móvil (y alternativa en escritorio). |
 | Leyenda | `.legend-box`, `.legend`, `.legend__item`, `.legend__cat` | Plegable. Estados con texto y definición. |
@@ -202,10 +212,10 @@ Tooltips: `title` en nodos, tarjetas de resumen y botones con texto corto. Los n
 ### 6.4 Distribución de escritorio (más de 960 px)
 
 - Encabezado de 56 px en una línea.
-- Los chips de estado están **siempre visibles**. Desde 1700 px de ancho comparten fila con los filtros; por debajo bajan a una segunda. «Validación pendiente» va separada con la etiqueta «Del total:» porque es otra dimensión y no se suma a las demás. Los tipos de línea ya no se repiten en la barra: están en la leyenda.
+- Los chips de estado están **siempre visibles**. Desde 1700 px de ancho comparten fila con los filtros; por debajo bajan a una segunda. «Validación pendiente» va separada con la etiqueta «Del total:» porque es otra dimensión y no se suma a las demás. Cuenta solo lo construido: lo no implementado no tiene nada que validar. Los tipos de línea ya no se repiten en la barra: están en la leyenda.
 - Altura del mapa medida (panel abierto, 2026-12-21): 902 px en 1920 × 1080 (83 %); 550 px en 1366 × 768 (72 %); 450 px en 1024 × 768 (59 %). La leyenda flota sobre el lienzo, abajo a la derecha, y no quita alto. Al abrir un recorrido, el mapa cede alto y el pie no se pisa.
 - Explorador a la izquierda (el mapa ocupa el resto), panel de detalle de 360 px a la derecha.
-- «Ocultar» en el panel lo cierra y el mapa ocupa todo el ancho. «Mostrar detalle» (en los controles del mapa) lo reabre.
+- «Ocultar» en el panel lo cierra y el mapa ocupa todo el ancho. «Ver ficha» (en los controles del mapa) lo reabre.
 - Sin desplazamiento vertical en 1366 × 768 ni en 1920 × 1080 (medido). Sin desbordes horizontales en 375, 390, 768, 1024, 1366 y 1920 de ancho.
 
 ### 6.5 Distribución móvil
@@ -224,14 +234,14 @@ Tooltips: `title` en nodos, tarjetas de resumen y botones con texto corto. Los n
 - **Conexiones**: curvas SVG desde el borde del padre hacia el hijo. La conexión del nodo seleccionado y de su padre se resalta.
 - **Estado inicial**: raíz y sus 12 ramas principales visibles. Se encuadran al cargar y al cambiar de tamaño.
 - **Zoom y desplazamiento**: rueda del mouse (zoom hacia el cursor), arrastre para mover, pellizco en pantallas táctiles, botones «−», «+», «Ajustar» y «Centrar». Zoom entre 0,3 y 2,4.
-- **Ajustar**: muestra todos los nodos visibles a la vez, aunque la escala baje de la de lectura (mínimo 0,3). El encuadre automático (al cargar o cambiar de vista) no baja de 0,9. El área considerada excluye la franja de los controles y, en móvil, la parte cubierta por la hoja.
+- **Ajustar**: muestra todos los nodos visibles a la vez, aunque la escala baje de la de lectura (mínimo 0,3). El encuadre automático (al cargar o cambiar de vista) no baja de 0,9. En escritorio los controles y la leyenda van abajo al centro; en la vista general no se les reserva alto. Con ramas abiertas, el área considerada excluye la franja de los controles y, en móvil, la parte cubierta por la hoja.
 - **Centrar**: al seleccionar, expandir o contraer un nodo, el mapa lo centra sin bajar la escala de legibilidad (0,8 en escritorio, 0,9 en móvil) y sin encuadrar el subárbol completo.
 - **Reutilización de elementos**: al re-renderizar, los nodos existentes se actualizan en lugar de recrearse. El foco del teclado no se pierde al seleccionar o expandir.
 
 ### 6.7 Expansión y contracción
 
 - Cada nodo con hijos tiene su propio `+` / `−`. Permite profundizar varios niveles.
-- **«Expandir rama»** despliega solo el nodo seleccionado. Nunca expande todas las ramas a la vez. Si no se puede usar, queda deshabilitado y la línea sobre el mapa explica el motivo: no hay selección, es la raíz, es una hoja, ya está expandida o no está visible.
+- **«Expandir rama»** despliega solo el nodo seleccionado. Nunca expande todas las ramas a la vez. Solo se muestra cuando se puede usar.
 - **«Contraer todo»** vuelve a mostrar solo la raíz y las ramas principales. Siempre está disponible, incluso sin ramas abiertas, porque no conviene deshabilitar un control sin motivo visible.
 - **«Vista general»** deselecciona y muestra el resumen del ecosistema en el panel.
 - La raíz no se contrae.
@@ -300,7 +310,7 @@ Contraste (WCAG 2.x, calculado con script sobre los tokens del CSS y los colores
 
 - Todos los textos (`--text`, `--text-2`, `--text-3`, `--brand`, `--focus`, estados dentro de sus pastillas) cumplen 4,5:1 sobre sus superficies. El texto más débil (`--text-3` sobre `--surface-3`) está en 5,5:1.
 - Bordes de controles (`--line-2`, `#56786a`): 3,9:1 sobre el fondo y 3,5:1 sobre las superficies; cumplen 3:1 (WCAG 1.4.11).
-- Colores de categoría usados como borde: todos cumplen 3:1 sobre `--surface`. Se ajustaron `central` (de `#1f6b4a` a `#33966b`) y `edafologia` (de `#8a5a2b` a `#ad7440`) en `data/atlas_catalog.json` porque no llegaban a 3:1 (cambio solo de presentación).
+- Los colores de categoría del catálogo cumplen 3:1 sobre `--surface` (se ajustaron `central` y `edafologia`), aunque la interfaz ya no los pinta. Las líneas del árbol tienen 4,1:1 sobre el fondo.
 - Los separadores `--line` (`#26392f`, 1,6:1) son decorativos y no identifican ningún control.
 - Botones deshabilitados: opacidad 0,55 y motivo en texto, como indica WCAG para controles no disponibles.
 
@@ -337,7 +347,7 @@ Seguridad del render: el contenido se escribe con `textContent` y nodos DOM. No 
 - **Sin perder el mapa**: expandir o contraer un nodo mueve el mapa solo lo necesario para que el nodo y sus hijos inmediatos sigan a la vista. Seleccionar un nodo no mueve el mapa, salvo que venga de una navegación con destino.
 - **Estados**: los seis estados se explican en la leyenda, en cada tarjeta del resumen (su descripción), en la ficha del nodo y en la ficha de estado. Tocar un chip de estado muestra su ficha; tocarlo otra vez vuelve a la vista general.
 - **Conteos**: el resumen separa 71 funcionalidades (hojas con `kind` «funcionalidad», que son las que tienen tarjeta), 11 herramientas y 7 elementos de estructura (hojas sin tarjeta) y 14 nodos estructurales (la raíz, las 12 ramas principales y el agrupador «Buenos Aires»). Ambos tienen estado asignado; el texto lo explica debajo de las tarjetas. No hay porcentajes de avance.
-- **Ayuda de primera visita**: una franja con dos líneas que explica cómo explorar, con botón «Entendido». Se muestra una sola vez por navegador (`localStorage`, clave `atlas.ayuda.v1`). No hay tutoriales ni ventanas emergentes. El texto cambia en móvil para mencionar el «+» y la lista.
+- **Ayuda de primera visita**: una franja con dos líneas que explica cómo explorar, con botón «Entendido». Solo aparece por debajo de 961 px. Se muestra una sola vez por navegador (`localStorage`, clave `atlas.ayuda.v1`). No hay tutoriales ni ventanas emergentes. El texto cambia en móvil para mencionar el «+» y la lista.
 
 ## 7. Integración con GitHub
 
@@ -398,18 +408,18 @@ Permisos: `contents: write` (solo para el commit de datos), `pages: write`, `id-
 
 ### 6.15 Plataformas: vistas, disponibilidad y comparación
 
-- **Selector de vista** (General, Compartido, Android, Windows): es un filtro sobre el mismo árbol. No duplica nodos. `viewSet()` decide qué se ve: *Compartido* muestra los nodos con alcance `shared` o `different`; *Android* y *Windows* muestran su rama, sus `includes`, las dependencias compartidas de esos componentes y los nodos de su alcance, más los ancestros necesarios para llegar desde la raíz.
+- **Selector de vista** (General, Android, Windows): es un filtro sobre el mismo árbol. No duplica nodos. `viewSet()` decide qué se ve: *Android* y *Windows* muestran todo lo disponible en esa versión (alcance `shared`, `different` o el propio), su rama y sus `includes`, más los ancestros necesarios para llegar desde la raíz. Lo que está sin verificar (`unverified`) solo se ve en General. Los conteos de la barra de estado, las fichas de estado y «Cómo se cuenta» son los de la pestaña elegida.
 - **General**: la bifurcación se ve en las ramas 11 y 12, que cuelgan de la raíz. Las conexiones de plataforma (trazo y punto) aparecen solo al seleccionar una de esas ramas o un componente que usan; así no cruzan el mapa.
-- **Disponibilidad** en cada funcionalidad: pastilla con texto y color (Compartida, Solo Android, Solo Windows, Implementación diferente, Pendiente de verificar; «No aplica» no se muestra en el mapa). En la vista General, las tarjetas no etiquetan «Compartida» (es lo habitual; la ficha y la leyenda lo indican); en las demás vistas se muestran todas.
+- **Disponibilidad** en cada funcionalidad: pastilla con texto y color (Compartida, Solo Android, Solo Windows, Implementación diferente, Pendiente de verificar; «No aplica» no se muestra en el mapa). Las tarjetas no etiquetan «Compartida» (es lo habitual; la ficha y la leyenda lo indican).
 - **Ficha**: sección «Disponibilidad por plataforma» con la evidencia revisada, y tabla «Comparación Android y Windows» con disponibilidad, implementación, archivos, dependencias, diferencias y estado de validación. Es una tabla simple, sin comparador.
 - **Móvil**: el mismo selector, en una fila propia del panel superior, con botones de 44 px de alto.
 - **Texto de cada vista**: `SCOPE_NOTES` en `assets/atlas.js`, visible debajo de la barra de herramientas.
 
 ### 6.16 Animaciones, relaciones y recorridos
 
-- **Tipos de relación** (leyenda del panel): técnica (trazo sólido, con flecha), flujo de datos (discontinuo, con flecha), conceptual (punteado, sin flecha: no es ejecución) y plataforma (trazo y punto).
+- **Tipos de relación** (leyenda del panel): técnica (trazo sólido), flujo de datos (discontinuo), conceptual (punteado: no es ejecución) y plataforma (trazo y punto).
 - **Al expandir**: el trazo se dibuja en 500 ms para el árbol y las dependencias sólidas; el resto se funde. Los nodos nuevos aparecen en 300 ms. Solo se animan las conexiones nuevas: al volver a seleccionar no se repiten.
-- **Al seleccionar**: el nodo y sus conexiones directas quedan resaltados; el resto se atenúa (opacidad 0,85 en nodos y 0,42 en conexiones, para no ocultar nada). **Tocar el fondo** del mapa quita la selección y restaura todo, sin cambiar zoom ni posición.
+- **Al seleccionar**: el nodo y sus conexiones directas quedan resaltados; el resto se atenúa (opacidad 0,85 en nodos y 0,42 en conexiones, para no ocultar nada; con un filtro de estado activo, lo que no coincide baja a 0,35). **Tocar el fondo** del mapa quita la selección y restaura todo, sin cambiar zoom ni posición.
 - **Dependencias**: al señalar un chip de dependencia (puntero o foco) se dibuja el camino con su flecha y un punto que lo recorre dos veces (1,2 s). Al tocarlo se navega, y el camino se mantiene 1,8 s.
 - **Recorridos** (botón «Procesos»): cinco procesos del catálogo, con anterior, reproducir/pausar, siguiente y velocidad (lenta 4,0 s, normal 2,6 s, rápida 1,4 s por paso). No mueven el mapa: al iniciar, abren las ramas necesarias y encuadran una sola vez. Cada paso lista sus fuentes en el código o la documentación.
 - **Movimiento reducido**: con `prefers-reduced-motion` no hay trazos, fundidos ni puntos. Los recorridos siguen funcionando porque los controla el usuario.
@@ -472,7 +482,7 @@ Un servicio pequeño en Node (`scripts/monitor-local.mjs`) permite que Atlas con
 
 ### 14.1 Piezas
 - `scripts/monitor-local.mjs`: servicio HTTP en `127.0.0.1` (puerto 4180 por defecto). Vigila el repositorio, analiza y guarda el estado privado.
-- `assets/local-scan.js`: lector de solo lectura ya existente (`scanRepository`). Lee el índice de Git sin ejecutar `git`, detecta cambios sin commit y analiza el código. Es el mismo que usa la comprobación `check-local-reader.mjs`.
+- `assets/local-scan.js`: lector de solo lectura ya existente (`scanRepository`). Lee el índice de Git sin ejecutar `git`, detecta cambios sin commit y analiza el código. Abarca `lib`, `android`, `windows`, `assets`, `test`, `integration_test`, `tool`, `docker`, `supabase`, `scripts`, `knowledge`, `docs`, `.github` y la configuración y guías de la raíz. Es el mismo que usa la comprobación `check-local-reader.mjs`.
 - `assets/monitor-model.mjs`: interpreta el escaneo sin tocar el disco. Agrupa archivos por carpeta, relaciona cada grupo con el catálogo y produce los hallazgos.
 - `assets/monitor-local.js`: sección «Monitor local» dentro del diálogo de Proyecto local. Solo usa `textContent`.
 
@@ -482,6 +492,13 @@ Un servicio pequeño en Node (`scripts/monitor-local.mjs`) permite que Atlas con
 - **Tecnologías candidatas**: un grupo de carpeta con al menos dos archivos nuevos de código fuera de tests. Sus tests y documentos se asocian por imports o por nombre.
 - **Relación con el catálogo**: `AMPLIACION` (un nodo ya lista esas rutas), `POSIBLE_EXISTENTE` (una palabra de la carpeta coincide con un título del catálogo; hay falsos positivos posibles y por eso se marca para revisar), `INDEPENDIENTE` (clase de servicio y varios archivos), `FUNCIONALIDAD` o `DESCONOCIDO`.
 - **Dependencias, tests y documentación nuevos**, y módulos modificados.
+
+**En el equipo y todavía no en GitHub** (`resumenLocal`, `GET /api/local`):
+- Commits sin publicar: el monitor ejecuta `git log HEAD --not --remotes=origin` en solo lectura (`--no-optional-locks`, `core.fsmonitor=false`, sin programas externos de diff). No consulta la red: vale lo último que Git trajo de GitHub. Es el único comando de Git que ejecuta.
+- Archivos sin commit: los que informa el lector desde el índice.
+- Atribución a tarjetas: por las rutas del nodo (archivo exacto o carpeta de al menos dos niveles; `pubspec.yaml` no cuenta) y, en las provincias, por su evidencia exclusiva o su nombre en la ruta. Lo que no encaja se cuenta aparte como «sin tarjeta».
+- En la página: marca «Sin publicar», «Sin commit» o «N con cambios locales» en mapa y lista (borde a rayas, sin color de estado), sección «En tu compu» en las fichas y el total en el indicador «Local». Nunca cambia estados ni el catálogo, y no afirma que algo funcione.
+- El catálogo se relee en cada análisis; los cambios del código del monitor exigen reiniciarlo.
 
 ### 14.3 Estados de detección
 - `DETECTADO`: hay archivos o cambios en un grupo.
@@ -521,6 +538,7 @@ Detectar código no significa que esté implementado ni que funcione. El monitor
 
 ### 14.8 Reconocimiento de integraciones provinciales
 - Módulo: `assets/provincias-model.mjs`. Lo llama `assets/local-scan.js` al leer cada archivo de texto. Solo guarda identificadores, rutas y conteos (nunca el texto del archivo).
+- Las constantes de assets que usa cada `ProvinceConfig` asocian mapas sin el nombre de la provincia (Buenos Aires usa `soil_polygons.pmtiles`). Un `.sha256` declarado y excluido de Git cuenta como presente, avisando que no se revisó.
 - **Identidad** de una provincia, siempre por contenido: `ProvinceConfig(id: …)`, un JSON con `"province"`, o una ruta `assets/maps/<provincia>_soil_polygons.pmtiles` referenciada en al menos dos archivos. Un nombre suelto (por ejemplo la serie «San Luis Beltrán») no identifica a una provincia.
 - **Componentes** del patrón observado en Santa Fe y Córdoba. Núcleo: configuración de provincia, cobertura (`MapCoverage` declarado), constantes de assets, cartografía (PMTiles presente y referenciado), integridad (SHA-256 presente y con contenido de hash válido) y pruebas. Opcionales: entrega bajo demanda, repositorio de series, referencia, metadatos y documentación.
 - **Estado sugerido**: nunca IMPLEMENTADO. Núcleo completo: PARCIAL. Núcleo incompleto: EN_DESARROLLO. Provincia declarada cuya cartografía no sigue el patrón de nombre: sin estado sugerido (se pide revisión a mano).

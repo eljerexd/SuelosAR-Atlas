@@ -162,3 +162,18 @@ test("construirHallazgos agrega las provincias y las decisiones las conservan", 
   const descartada = recalcularDecisiones(h, aplicarDecision({}, "prov:san_luis_ficticia", "descartar"));
   assert.equal(descartada.propuestas.some((p) => p.id === "prov:san_luis_ficticia"), false);
 });
+
+test("la configuración que usa constantes asocia mapas cuyo nombre no lleva la provincia", () => {
+  const dart = (texto, rel) => ({ kind: "dart", menciones: extraerMenciones(rel, texto) });
+  const files = {
+    "lib/constants/asset_paths.dart": dart("static const String gisPmTiles = 'assets/maps/soil_polygons.pmtiles';\n  static const String gisPmTilesVersion =\n      'assets/maps/soil_polygons.pmtiles.sha256';", "lib/constants/asset_paths.dart"),
+    "lib/gis/province_config.dart": dart("static final a = ProvinceConfig(\n id: 'buenos_aires',\n pmtilesAsset: AssetPaths.gisPmTiles,\n pmtilesVersionAsset: AssetPaths.gisPmTilesVersion,\n);", "lib/gis/province_config.dart"),
+    "lib/gis/otra_config.dart": dart("class OtraProvince {\n static const String id = 'san_luis';\n static final config = ProvinceConfig(\n id: id,\n);\n}", "lib/gis/otra_config.dart"),
+  };
+  const archivosProvinciales = [{ path: "assets/maps/soil_polygons.pmtiles", size: 9 }, { path: "assets/maps/soil_polygons.pmtiles.sha256", size: 9 }];
+  const r = reconocerProvincias({ scan: { code: { files }, archivosProvinciales } });
+  const ba = r.find((p) => p.slug === "buenos_aires");
+  for (const rol of ["configuracion", "constantes", "cartografia", "integridad"]) assert.ok(ba.componentes.find((c) => c.rol === rol).encontrado, rol);
+  assert.ok(ba.desconocido.some((t) => t.includes("excluido de Git")), "avisa que el hash no se revisó");
+  assert.ok(r.find((p) => p.slug === "san_luis").componentes.find((c) => c.rol === "configuracion").encontrado);
+});

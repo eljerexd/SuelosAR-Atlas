@@ -36,7 +36,7 @@ console.log(`      Commit local: ${full.repo.headSha?.slice(0, 7)} · ${full.rep
 console.log(`      Comparación con origin: ${JSON.stringify(full.repo.comparison)}`);
 
 // 2) Comparación con git status (solo lectura) en el alcance.
-const gitOut = execFileSync("git", ["-C", repo, "--no-optional-locks", "status", "--porcelain", "-uall"], { encoding: "utf8", env: { ...process.env, GIT_OPTIONAL_LOCKS: "0" } });
+const gitOut = execFileSync("git", ["-C", repo, "--no-optional-locks", "-c", "core.quotepath=false", "status", "--porcelain", "-uall"], { encoding: "utf8", env: { ...process.env, GIT_OPTIONAL_LOCKS: "0" } });
 const gitSide = new Set();
 let indexOnly = 0;
 for (const line of gitOut.split("\n")) {

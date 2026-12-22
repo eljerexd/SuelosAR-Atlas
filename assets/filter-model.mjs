@@ -9,8 +9,10 @@ export function isFunctionality(node) {
   return (node?.kind || "funcionalidad") === "funcionalidad";
 }
 
-// Validación pendiente: sin validación funcional ni de producción, sea cual sea la implementación.
+// Validación pendiente: algo construido (completo o parcial) sin validación funcional ni de producción.
+// Lo no implementado queda fuera: todavía no hay nada que probar.
 export function isValidationPending(node) {
+  if (node?.implementation === "no_implementado") return false;
   return !VALIDATED_LEVELS.includes(node?.validation || "sin_dato");
 }
 

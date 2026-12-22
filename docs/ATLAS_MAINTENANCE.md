@@ -66,7 +66,7 @@ Completarlos solo con información confirmada (en el repositorio o por el usuari
 ## 3. Cambiar el estado de un nodo
 
 1. Buscar el `id` en `data/atlas_catalog.json`.
-Los indicadores de ESTADO del mapa filtran por `status` (y «Validación pendiente» por `validation`, sin importar la implementación). Después de cambiar un estado, comprobar que el indicador correspondiente cuenta el nodo: los criterios son los de `assets/filter-model.mjs`.
+Los indicadores de ESTADO del mapa filtran por `status` (y «Validación pendiente» por `validation`, solo de lo construido: `implementation` completa o parcial). Después de cambiar un estado, comprobar que el indicador correspondiente cuenta el nodo: los criterios son los de `assets/filter-model.mjs`.
 2. Cambiar `status` a uno de: `IMPLEMENTADO`, `PARCIAL`, `EN_DESARROLLO`, `PENDIENTE`, `INVESTIGAR`, `VALIDACION_PENDIENTE`.
 3. Si pasa a `IMPLEMENTADO`, agregar `evidence` con la prueba concreta: commit (hash), test que pasa, o documento de QA. Sin eso, `validate-catalog.mjs` falla.
 4. Si pasa a `PARCIAL` o `PENDIENTE`, agregar en `pending` qué falta.
@@ -147,7 +147,7 @@ Reglas para cambios visuales:
 
 1. **Colores**: cambiar solo los tokens de `:root`. No poner colores sueltos en componentes. Los colores de estado y de categoría deben seguir cumpliendo contraste (texto 4,5:1, bordes y colores de categoría 3:1). Recalcular con un script antes de cambiar un token.
 2. **Estados**: el estado siempre se muestra con color **y** texto (pastilla). No quitar la etiqueta para ahorrar espacio.
-3. **Categorías**: el color viene de `data/atlas_catalog.json` (`categories`). Cambiarlo ahí, no en el CSS. Si se cambia, verificar contraste.
+3. **Categorías**: se muestran solo con su nombre. El color queda en `data/atlas_catalog.json` (`categories`) pero no se pinta: el color de la interfaz significa estado.
 4. **Tamaños de nodo**: objeto `DIMS` en `atlas.js`. Si se agranda un nodo, aumentar también `row` para que no se superpongan. El alto del nodo debe alcanzar para título de dos líneas, pastilla y conteo.
 5. **Breakpoints**: 960 px (hoja inferior) y 600 px (vista de lista y encabezado compacto). Si se cambian, cambiar también `MQ` en `atlas.js`.
 6. **Controles táctiles**: nunca menos de 44 px de alto en móvil. El `+` del mapa mantiene su área de toque con `--s`; no quitar el `::before`.
@@ -173,7 +173,7 @@ Comprobaciones mínimas en cada tamaño:
 - [ ] Sin desplazamiento horizontal (`document.documentElement.scrollWidth <= innerWidth`).
 - [ ] Los nodos de la raíz y las diez ramas se ven con su título completo y su estado.
 - [ ] Expandir una rama con `+` y con «Expandir rama» (la rama debe estar seleccionada).
-- [ ] Seleccionar un nodo abre el detalle; «Ocultar» y «Mostrar detalle» (escritorio) funcionan.
+- [ ] Seleccionar un nodo abre el detalle; «Ocultar» y «Ver ficha» (escritorio) funcionan.
 - [ ] Buscar «pmtil» muestra resultados; Abajo + Enter selecciona el segundo.
 - [ ] «Ajustar», «Centrar», «+» y «−» funcionan (escritorio).
 - [ ] Tab recorre los controles con foco visible.
@@ -183,7 +183,7 @@ Comprobaciones mínimas en cada tamaño:
 - [ ] Chips de estado: tocar uno (por ejemplo «Pendiente») muestra su ficha con el significado y las funcionalidades agrupadas; tocarlo otra vez vuelve a la vista general.
 - [ ] Ayuda: aparece la primera vez; «Entendido» la oculta y no vuelve a aparecer en el mismo navegador.
 - [ ] Móvil: la lista empieza cerca de los 342 px en 375 px de ancho (con los chips de estado en su franja) y la hoja tiene desplazamiento propio.
-- [ ] «Expandir rama» deshabilitado muestra el motivo en la línea bajo la barra.
+- [ ] «Expandir rama» aparece solo con una rama seleccionada que se pueda desplegar.
 
 Limitación: estas pruebas se hacen en el navegador con emulación de tamaño. **No declarar probado el uso táctil real sin un dispositivo.**
 
@@ -257,6 +257,7 @@ node scripts/bugs.mjs listar --grupo todos
   node scripts/bugs.mjs ocurrencia B-002 --origen prueba_dispositivo --plataforma android --version "1.8.1 (29)" --observado "Qué se vio" --prueba PR-003 --evidencia "ruta/o/captura.png"
   ```
   Para una validación posterior a una corrección, agregar `--tipo validacion` y evidencia. Solo así se puede cerrar el bug.
+- **Encargo** (botón «Copiar encargo»): tres campos opcionales del bug lo mejoran. `files` (archivos para mirar; si faltan, se usan los de las tarjetas afectadas), `tests` (qué tiene que pasar) y `attempts` (qué ya se probó y no sirvió). Anotar cada intento fallido evita repetirlo.
 - **Estado** (corregir, cerrar). Cerrar exige estar corregido y tener una validación con evidencia; si no, el script rechaza el cambio:
   ```powershell
   node scripts/bugs.mjs estado B-002 corregido_pendiente_validacion --nota "Qué se corrigió y cómo se verificó"
@@ -270,7 +271,7 @@ node scripts/bugs.mjs listar --grupo todos
   ```powershell
   node scripts/bugs.mjs prioridad B-001 P1 --motivo "Bloquea la descarga completa"
   ```
-- **Importar** un archivo exportado desde el Panel («Exportar reportes locales (JSON)»). Un registro oficial sin novedades no genera copia local; solo se guardan ocurrencias y comentarios nuevos:
+- **Importar** un archivo exportado desde el Panel («Exportar cambios de este navegador (JSON)»; incluye las marcas de «Marcar como arreglado», que al importar cierran el bug). Un registro oficial sin novedades no genera copia local; solo se guardan ocurrencias y comentarios nuevos:
   ```powershell
   node scripts/bugs.mjs importar ruta/al/archivo.json
   ```
@@ -287,6 +288,10 @@ Reglas: la causa se escribe como hipótesis salvo que haya evidencia. Las fallas
 2. Abrir Atlas (`node scripts/serve.mjs`, `http://localhost:4173`), tocar «Local» y revisar «Monitor local». Indica si está conectado o no.
 3. «Analizar ahora» fuerza un análisis. «Monitor automático» activa o desactiva la observación. «Detener monitor» pide confirmación y detiene el servicio.
 4. Para aceptar, descartar o marcar como incorporada una propuesta, usar sus botones. Atlas nunca agrega nodos ni cambia el catálogo; el borrador de la tarjeta se copia a `data/atlas_catalog.json` a mano.
+
+Después de actualizar el código del monitor hay que detenerlo y volver a iniciarlo: el servicio que ya está corriendo conserva el código anterior. El catálogo sí se relee en cada análisis.
+
+Las marcas «Sin publicar» y «Sin commit» del mapa salen de este servicio; si no está corriendo, el mapa muestra solo lo publicado.
 
 ### 14.2 Automatización (tarea de Windows)
 La tarea «SuelosAR Atlas - Monitor local» se registra para tu usuario, sin privilegios de administrador:

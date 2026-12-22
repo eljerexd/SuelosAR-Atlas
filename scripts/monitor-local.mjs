@@ -16,6 +16,7 @@ import http from "node:http";
 import { promises as fs, watch as fsWatch } from "node:fs";
 import path from "node:path";
 import os from "node:os";
+import { execFile } from "node:child_process";
 import crypto from "node:crypto";
 import { fileURLToPath } from "node:url";
 import * as scan from "../assets/local-scan.js";
@@ -54,11 +55,23 @@ if (!opt("--repo", process.env.SUELOSAR_REPO)) {
 }
 
 const adapter = scan.nodeAdapter(fs, path, crypto, REPO);
-const catalogo = JSON.parse(await fs.readFile(path.join(ATLAS_DIR, "data", "atlas_catalog.json"), "utf8"));
-const conocimiento = JSON.parse(await fs.readFile(path.join(ATLAS_DIR, "data", "atlas_arquitectura.json"), "utf8"));
+// Se releen en cada análisis: así los cambios del catálogo valen sin reiniciar el servicio.
+const leerDatos = async (nombre) => JSON.parse(await fs.readFile(path.join(ATLAS_DIR, "data", nombre), "utf8"));
+await leerDatos("atlas_catalog.json");
+
+// Commits de la rama actual que no están en ninguna rama de origin. Solo lectura: sin candados,
+// sin fsmonitor y sin programas externos de diff. No consulta la red (usa lo último que trajo Git).
+function commitsSinPublicar() {
+  const args = ["--no-optional-locks", "-c", "core.fsmonitor=false", "-c", "core.quotepath=false", "-C", REPO,
+    "log", "HEAD", "--not", "--remotes=origin", "--name-status", "--no-renames", "--no-ext-diff", "--no-textconv",
+    "--format=%x01%h%x09%cI%x09%s", "-n", "100"];
+  return new Promise((resolve) => {
+    execFile("git", args, { maxBuffer: 8e6, windowsHide: true, timeout: 20000 }, (error, salida) => resolve(error ? null : model.parsearLog(salida)));
+  });
+}
 
 // ---------- Estado persistente (fuera del repositorio) ----------
-let estado = { ultimo: null, hallazgos: null, decisiones: {}, monitorActivo: false, ultimoAnalisis: null, analisis: 0 };
+let estado = { ultimo: null, hallazgos: null, local: null, decisiones: {}, monitorActivo: false, ultimoAnalisis: null, analisis: 0 };
 try {
   estado = { ...estado, ...JSON.parse(await fs.readFile(STATE_FILE, "utf8")) };
 } catch { /* primera vez */ }
@@ -76,10 +89,13 @@ let enCurso = null;
 async function analizar({ completo = false } = {}) {
   if (enCurso) return enCurso;
   enCurso = (async () => {
-    const anterior = estado.ultimo;
+    // Si cambió lo que se lee, el análisis anterior no sirve para comparar: se toma una referencia nueva.
+    const anterior = estado.ultimo?.version === scan.SCAN_VERSION ? estado.ultimo : null;
+    const [catalogo, conocimiento] = await Promise.all([leerDatos("atlas_catalog.json"), leerDatos("atlas_arquitectura.json")]);
     const resultado = await scan.scanRepository(adapter, { prev: completo ? null : anterior, full: completo });
     estado.ultimo = resultado;
     estado.hallazgos = model.construirHallazgos({ scan: resultado, prev: anterior, catalogo, decisiones: estado.decisiones, conocimiento });
+    estado.local = model.resumenLocal({ scan: resultado, commits: await commitsSinPublicar(), catalogo, provincias: estado.hallazgos.integracionesProvinciales });
     estado.ultimoAnalisis = new Date().toISOString();
     estado.analisis = (estado.analisis || 0) + 1;
     await guardar();
@@ -183,6 +199,7 @@ const servidor = http.createServer(async (req, res) => {
   const url = new URL(req.url, `http://127.0.0.1:${PUERTO}`);
   try {
     if (req.method === "GET" && url.pathname === "/api/estado") return enviar(res, 200, estadoPublico(), origen);
+    if (req.method === "GET" && url.pathname === "/api/local") return enviar(res, 200, estado.local || { sinAnalisis: true }, origen);
     if (req.method === "GET" && url.pathname === "/api/hallazgos") return enviar(res, 200, estado.hallazgos || { sinAnalisis: true }, origen);
     if (req.method === "GET" && url.pathname === "/api/evidencia") {
       const t = estado.hallazgos?.tecnologias.find((x) => x.id === url.searchParams.get("id"));

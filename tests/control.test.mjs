@@ -18,6 +18,8 @@ const problems = json("data/atlas_problemas.json");
 const conflicts = json("data/atlas_conflictos.json");
 const bugs = official.bugs;
 const TODAY = "2026-12-18";
+// Id que le toca al próximo registro, según los que haya en el archivo oficial.
+const NEXT = "B-" + String(Math.max(...bugs.map((b) => Number(b.id.slice(2)))) + 1).padStart(3, "0");
 const byId = (id, list = bugs) => list.find((b) => b.id === id);
 const clone = (x) => JSON.parse(JSON.stringify(x));
 
@@ -30,7 +32,7 @@ test("el archivo oficial es schemaVersion 3 y todos sus bugs pasan la validació
 });
 
 test("los bugs originales siguen con sus evidencias, ids y fechas", () => {
-  assert.deepEqual(bugs.map((b) => b.id), ["B-001", "B-002", "B-003", "B-004"]);
+  assert.deepEqual(bugs.map((b) => b.id).slice(0, 4), ["B-001", "B-002", "B-003", "B-004"]);
   assert.ok(byId("B-001").evidence.length >= 4, "B-001 perdió evidencias");
   assert.ok(byId("B-002").evidence.length >= 4, "B-002 perdió evidencias");
   assert.equal(byId("B-001").detectedAt, "2026-12-17");
@@ -98,7 +100,7 @@ test("los cerrados se consultan con su filtro y no aparecen por defecto", () => 
 // ---------- Reporte rápido ----------
 
 test("reportar exige solo título, descripción y prioridad; fecha y estado se asignan solos", () => {
-  const r = M.buildQuickBug({ title: "Ícono roto", description: "En la barra no se ve.", priority: "P1" }, { id: "B-005", today: TODAY });
+  const r = M.buildQuickBug({ title: "Ícono roto", description: "En la barra no se ve.", priority: "P1" }, { id: NEXT, today: TODAY });
   assert.equal(r.errors, undefined);
   assert.equal(r.bug.state, "abierto");
   assert.equal(r.bug.detectedAt, TODAY);
@@ -107,23 +109,23 @@ test("reportar exige solo título, descripción y prioridad; fecha y estado se a
 });
 
 test("sin título, descripción o prioridad el reporte se rechaza con mensajes claros", () => {
-  const r = M.buildQuickBug({ title: " ", description: "", priority: "" }, { id: "B-005", today: TODAY });
+  const r = M.buildQuickBug({ title: " ", description: "", priority: "" }, { id: NEXT, today: TODAY });
   assert.equal(r.errors.length, 3);
   assert.match(r.errors.join(), /prioridad/);
 });
 
 test("la plataforma y la captura son opcionales", () => {
-  const sin = M.buildQuickBug({ title: "t", description: "d", priority: "P3" }, { id: "B-005", today: TODAY });
+  const sin = M.buildQuickBug({ title: "t", description: "d", priority: "P3" }, { id: NEXT, today: TODAY });
   assert.deepEqual(sin.bug.platforms, []);
   assert.deepEqual(sin.bug.evidence, []);
-  const con = M.buildQuickBug({ title: "t", description: "d", priority: "P3", platform: "windows", evidenceRef: "captura.png" }, { id: "B-005", today: TODAY });
+  const con = M.buildQuickBug({ title: "t", description: "d", priority: "P3", platform: "windows", evidenceRef: "captura.png" }, { id: NEXT, today: TODAY });
   assert.deepEqual(con.bug.platforms, ["windows"]);
   assert.equal(con.bug.evidence[0].ref, "captura.png");
-  assert.match(M.buildQuickBug({ title: "t", description: "d", priority: "P3", platform: "ios" }, { id: "B-005", today: TODAY }).errors.join(), /plataforma/);
+  assert.match(M.buildQuickBug({ title: "t", description: "d", priority: "P3", platform: "ios" }, { id: NEXT, today: TODAY }).errors.join(), /plataforma/);
 });
 
 test("el siguiente id sigue a los existentes", () => {
-  assert.equal(M.nextBugId(bugs), "B-005");
+  assert.equal(M.nextBugId(bugs), NEXT);
 });
 
 // ---------- Reglas de cambio (usadas por el script) ----------
@@ -181,12 +183,12 @@ test("las ocurrencias se numeran sin repetir", () => {
 // ---------- Registro local frente al oficial ----------
 
 test("un reporte local aparece en la lista sin tocar el archivo oficial", () => {
-  const r = M.buildQuickBug({ title: "Nuevo", description: "d", priority: "P2" }, { id: "B-005", today: TODAY });
-  const local = { schemaVersion: 3, bugs: { "B-005": { bug: r.bug, baseHash: null } } };
+  const r = M.buildQuickBug({ title: "Nuevo", description: "d", priority: "P2" }, { id: NEXT, today: TODAY });
+  const local = { schemaVersion: 3, bugs: { [NEXT]: { bug: r.bug, baseHash: null } } };
   const eff = M.effectiveBugs(official, local).bugs;
-  assert.equal(eff.length, 5);
-  assert.equal(eff.find((b) => b.id === "B-005").local, true);
-  assert.equal(bugs.length, 4, "el archivo oficial no cambió");
+  assert.equal(eff.length, bugs.length + 1);
+  assert.equal(eff.find((b) => b.id === NEXT).local, true);
+  assert.equal(official.bugs.length, eff.length - 1, "el archivo oficial no cambió");
 });
 
 test("si el archivo oficial cambió después de una copia local, se avisa", () => {
@@ -199,7 +201,7 @@ test("importar: agrega reportes nuevos, no duplica ocurrencias y no cambia estad
     schemaVersion: 3, origen: "atlas-local",
     bugs: [
       { ...b001Abierto(), occurrences: [{ id: "O-9", date: TODAY, kind: "deteccion", origin: "prueba_dispositivo", platform: "android", observed: "Nueva.", evidence: [] }], state: "corregido_pendiente_validacion", priority: "P0" },
-      { ...M.buildQuickBug({ title: "Importado", description: "d", priority: "P2" }, { id: "B-005", today: TODAY }).bug },
+      { ...M.buildQuickBug({ title: "Importado", description: "d", priority: "P2" }, { id: NEXT, today: TODAY }).bug },
     ],
   };
   const first = M.importLocal(M.emptyLocal(), payload, official);
@@ -266,4 +268,28 @@ test("las prioridades muestran color y texto, nunca solo color", () => {
 test("el módulo de reglas no toca el DOM (puede correr en Node)", () => {
   const src = read("assets/control-model.mjs").replace(/\/\/.*$/gm, "");
   assert.doesNotMatch(src, /\bdocument\.|\bwindow\.|localStorage/);
+});
+
+test("«Marcar como arreglado» cierra el bug, se puede deshacer y se cae si vuelve a detectarse", () => {
+  const official = { bugs: [M.buildQuickBug({ title: "Falla", description: "No abre.", priority: "P1" }, { id: "B-100", today: "2026-01-01" }).bug] };
+  const local = M.emptyLocal();
+  local.fixed = { "B-100": M.fixMark(official.bugs[0], "2026-01-02") };
+  const [fixed] = M.effectiveBugs(official, local).bugs;
+  assert.equal(fixed.state, "cerrado");
+  assert.equal(fixed.fixedByUser, "2026-01-02");
+  assert.deepEqual(M.validateBug(fixed), []);
+  assert.equal(official.bugs[0].state, "abierto", "no muta el registro");
+  assert.equal(M.effectiveBugs(official, M.emptyLocal()).bugs[0].state, "abierto", "sin marca vuelve a estar abierto");
+  const again = M.applyChange(official.bugs[0], { type: "ocurrencia", occurrence: { date: "2026-01-03", origin: "validacion_manual", observed: "Volvió." } }, "2026-01-03").bug;
+  assert.equal(M.effectiveBugs({ bugs: [again] }, local).bugs[0].state, "abierto");
+});
+
+test("la marca de arreglado viaja al exportar e importar", () => {
+  const official = { bugs: [M.buildQuickBug({ title: "Falla", description: "No abre.", priority: "P2" }, { id: "B-101", today: "2026-01-01" }).bug] };
+  const local = M.emptyLocal();
+  local.fixed = { "B-101": M.fixMark(official.bugs[0], "2026-01-02") };
+  const { local: imported, report } = M.importLocal(M.emptyLocal(), M.exportLocal(local), official);
+  assert.equal(report.arreglados, 1);
+  assert.deepEqual(imported.fixed, local.fixed);
+  assert.equal(M.importLocal(M.emptyLocal(), { bugs: [], arreglados: [{ id: "B-999", date: "2026-01-02", detections: 0 }] }, official).report.arreglados, 0);
 });

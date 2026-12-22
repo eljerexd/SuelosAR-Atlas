@@ -76,6 +76,10 @@ function walk(node, depth, inherited) {
       errors.push(`${where}: implementation y validation solo aplican a funcionalidades (kind "funcionalidad") y a estructura con "no_aplica".`);
     }
   }
+  // La ficha recorre estos campos como listas: un texto suelto rompe la ficha sin avisar.
+  for (const field of ["notes", "pending", "paths", "dependencies"]) {
+    if (node[field] !== undefined && !Array.isArray(node[field])) errors.push(`${where}: ${field} debe ser una lista.`);
+  }
   if (node.status === "PARCIAL" && !node.children && !(node.notes?.length || node.pending?.length)) {
     warnings.push(`${where}: PARCIAL sin notas ni pendientes; agregar qué falta.`);
   }

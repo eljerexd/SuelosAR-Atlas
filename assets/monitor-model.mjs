@@ -5,7 +5,8 @@
 // Regla: detectar código no significa que esté implementado ni que funcione. Nunca marca VALIDADO
 // ni agrega nodos: las propuestas quedan para que el usuario las apruebe y edite el catálogo.
 
-import { reconocerProvincias } from "./provincias-model.mjs";
+import { reconocerProvincias, camelDe } from "./provincias-model.mjs";
+import { isSensitive, isExcludedDir } from "./local-scan.js";
 import { analizarDesarrollos } from "./arquitectura-model.mjs";
 export const ESTADOS_DETECCION = ["DETECTADO", "IDENTIFICADO", "PROPUESTA", "INCORPORADO", "VALIDADO"];
 export const RELACIONES = {
@@ -225,4 +226,88 @@ export function aplicarDecision(decisiones, id, accion, ahora = new Date().toISO
     d[id] = { estado: "INCORPORADO", fecha: ahora };
   } else throw new Error(`Acción desconocida: ${accion}`);
   return d;
+}
+
+// ---------- Lo que está en el equipo y todavía no en GitHub ----------
+
+// Salida de `git log --name-status --format=%x01%h%x09%cI%x09%s`.
+export function parsearLog(salida) {
+  return String(salida || "").split("\x01").filter((b) => b.trim()).map((bloque) => {
+    const [cabecera, ...lineas] = bloque.split("\n");
+    const [hash, fecha, ...asunto] = cabecera.split("\t");
+    const archivos = lineas.map((l) => l.trim().split("\t")).filter((p) => p.length > 1).map((p) => p.at(-1));
+    return { hash, fecha, asunto: asunto.join("\t").trim(), archivos };
+  });
+}
+
+// Archivos que cambian por cualquier motivo: no dicen nada de una tarjeta en particular.
+const RUTAS_GENERICAS = new Set(["pubspec.yaml", "pubspec.lock"]);
+const MAX_ARCHIVOS = 12;
+
+function rutasDeNodo(n) {
+  const p = n.platforms || {};
+  return [...(n.paths || []), ...(n.localOnlyPaths || []), ...(p.android?.paths || []), ...(p.windows?.paths || [])]
+    .filter((r) => !RUTAS_GENERICAS.has(r));
+}
+
+// Una carpeta de un solo nivel (lib, android, docs) es demasiado amplia para atribuirle cambios.
+const coincide = (archivo, ruta) => archivo === ruta || (ruta.includes("/") && archivo.startsWith(`${ruta}/`));
+
+// Archivos de una provincia: su evidencia exclusiva y los que llevan su nombre.
+function archivosDeProvincia(p, provincias, archivos) {
+  const usos = new Map();
+  for (const q of provincias) for (const f of new Set((q.componentes || []).flatMap((c) => c.evidencia))) usos.set(f, (usos.get(f) || 0) + 1);
+  const propias = new Set((p.componentes || []).flatMap((c) => c.evidencia).filter((f) => usos.get(f) === 1));
+  const nombres = [p.slug, camelDe(p.slug)].map((x) => x.toLowerCase());
+  return archivos.filter((f) => propias.has(f) || nombres.some((n) => f.toLowerCase().includes(n)));
+}
+
+// Qué hay en la copia local que GitHub no tiene, y a qué tarjetas toca. No dice que funcione.
+// `commits` es null cuando no se pudo consultar Git.
+export function resumenLocal({ scan, commits, catalogo, provincias = [] }) {
+  const visible = (p) => !isSensitive(p) && !isExcludedDir(p);
+  const sinPublicar = new Set((commits || []).flatMap((c) => c.archivos).filter(visible));
+  const sinCommit = new Set((scan.git?.changes || []).map((c) => c.path).filter(visible));
+  const todos = [...new Set([...sinPublicar, ...sinCommit])].sort();
+
+  const porArchivo = new Map(); // nodo -> archivos cambiados que le corresponden
+  const nodos = [];
+  const walk = (n, depth) => { if (!n) return; if (depth > 0) nodos.push(n); (n.children || []).forEach((h) => walk(h, depth + 1)); };
+  walk(catalogo?.root, 0);
+  for (const n of nodos) {
+    const rutas = rutasDeNodo(n);
+    const hits = todos.filter((f) => rutas.some((r) => coincide(f, r)));
+    if (hits.length) porArchivo.set(n.id, new Set(hits));
+  }
+  for (const p of provincias) {
+    if (!p.nodo) continue;
+    const hits = archivosDeProvincia(p, provincias, todos);
+    if (hits.length) porArchivo.set(p.nodo, new Set([...(porArchivo.get(p.nodo) || []), ...hits]));
+  }
+
+  const grupo = (lista) => ({ total: lista.length, archivos: lista.slice(0, MAX_ARCHIVOS) });
+  const porNodo = {};
+  const conTarjeta = new Set();
+  for (const n of nodos) {
+    const hits = [...(porArchivo.get(n.id) || [])].sort();
+    if (!hits.length) continue;
+    hits.forEach((f) => conTarjeta.add(f));
+    porNodo[n.id] = {
+      titulo: n.title,
+      sinPublicar: grupo(hits.filter((f) => sinPublicar.has(f))),
+      sinCommit: grupo(hits.filter((f) => sinCommit.has(f))),
+    };
+  }
+  const carpetas = {};
+  for (const f of todos.filter((x) => !conTarjeta.has(x))) carpetas[groupKey(f)] = (carpetas[groupKey(f)] || 0) + 1;
+
+  return {
+    analizado: scan.scannedAt,
+    rama: scan.repo?.branch || null,
+    commits: commits ? commits.map((c) => ({ hash: c.hash, fecha: c.fecha, asunto: c.asunto, archivos: c.archivos.length })) : null,
+    archivosSinPublicar: sinPublicar.size,
+    archivosSinCommit: sinCommit.size,
+    porNodo,
+    sinTarjeta: { total: todos.length - conTarjeta.size, carpetas },
+  };
 }

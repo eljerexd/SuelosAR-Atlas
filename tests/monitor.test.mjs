@@ -328,3 +328,51 @@ test("servicio: /api/detener responde y el proceso termina; no queda duplicado",
   await new Promise((r2) => setTimeout(r2, 300));
   await assert.rejects(pedir(puerto, "GET", "/api/estado", { host: `127.0.0.1:${puerto}` }));
 });
+
+// ---------- Lo que está en el equipo y todavía no en GitHub ----------
+
+test("el lector abarca pruebas, herramientas y documentación, y deja fuera secretos", () => {
+  for (const p of ["knowledge/gis/x.md", "integration_test/a_test.dart", "tool/a.dart", "docker/build.sh", "supabase/migrations/1.sql", "scripts/a.ps1", "CLAUDE.md"]) {
+    assert.ok(scan.inScope(p), p);
+  }
+  assert.equal(scan.inScope("supabase/.temp/pooler-url"), false);
+  assert.equal(scan.inScope("keys/x.txt"), false);
+  assert.equal(scan.canRead("supabase/.env", { size: 10 }), false);
+  assert.equal(scan.canRead("scripts/supabase.env.json", { size: 10 }), false);
+});
+
+test("parsearLog separa commits y archivos", () => {
+  const salida = "\x01abc1234\t2026-12-21T10:00:00-03:00\tfeat: algo\n\nM\tlib/a.dart\nA\tlib/b.dart\n\x01def5678\t2026-12-20T10:00:00-03:00\tmerge\n";
+  const commits = M.parsearLog(salida);
+  assert.deepEqual(commits.map((c) => [c.hash, c.asunto, c.archivos]), [["abc1234", "feat: algo", ["lib/a.dart", "lib/b.dart"]], ["def5678", "merge", []]]);
+  assert.deepEqual(M.parsearLog(""), []);
+});
+
+test("resumenLocal atribuye los cambios a sus tarjetas sin mostrar archivos sensibles ni cambiar estados", () => {
+  const catalogo = { root: { id: "raiz", title: "R", paths: ["lib/gis/a.dart"], children: [
+    { id: "gis", title: "GIS", status: "PARCIAL", paths: ["lib/gis"], children: [{ id: "visor", title: "Visor", paths: ["lib/gis/visor.dart", "pubspec.yaml"] }] },
+    { id: "amplio", title: "Amplio", paths: ["lib", "docs"] },
+    { id: "prov-x", title: "X", paths: [] },
+  ] } };
+  const provincias = [{ slug: "san_luis", nodo: "prov-x", componentes: [{ rol: "cobertura", evidencia: ["lib/gis/mapa.dart"] }] }];
+  const escaneo = { scannedAt: "t", repo: { branch: "beta" }, git: { changes: [{ path: "pubspec.yaml" }, { path: "lib/gis/visor.dart" }, { path: "android/key.properties" }] } };
+  const commits = [{ hash: "a", fecha: "f", asunto: "s", archivos: ["assets/maps/san_luis_soil_polygons.pmtiles", "lib/gis/mapa.dart", "docs/nuevo.md", ".vscode/supabase.env.json"] }];
+  const copia = JSON.stringify(catalogo);
+  const r = M.resumenLocal({ scan: escaneo, commits, catalogo, provincias });
+  assert.equal(r.porNodo.raiz, undefined, "el nodo central no lleva marca");
+  assert.equal(r.porNodo.amplio, undefined, "una carpeta de un solo nivel no atribuye cambios");
+  assert.deepEqual(r.porNodo.visor.sinCommit.archivos, ["lib/gis/visor.dart"], "pubspec.yaml no atribuye");
+  assert.equal(r.porNodo.gis.sinPublicar.total, 1);
+  assert.deepEqual(r.porNodo["prov-x"].sinPublicar.archivos, ["assets/maps/san_luis_soil_polygons.pmtiles", "lib/gis/mapa.dart"]);
+  assert.equal(r.archivosSinCommit, 2);
+  assert.equal(r.archivosSinPublicar, 3);
+  assert.equal(r.sinTarjeta.total, 2);
+  assert.ok(!JSON.stringify(r).includes("key.properties") && !JSON.stringify(r).includes("supabase.env"));
+  assert.equal(JSON.stringify(catalogo), copia);
+});
+
+test("resumenLocal distingue «no hay commits pendientes» de «no se pudo consultar Git»", () => {
+  const base = { scan: { repo: {}, git: { changes: [] } }, catalogo: { root: { id: "r", children: [] } } };
+  assert.deepEqual(M.resumenLocal({ ...base, commits: [] }).commits, []);
+  assert.equal(M.resumenLocal({ ...base, commits: null }).commits, null);
+});

@@ -4,13 +4,16 @@
 // nunca guarda contenido de archivos: solo metadatos (rutas, tamaños, hashes, conteos).
 
 import { extraerMenciones } from "./provincias-model.mjs";
-export const ROOTS = ["lib", "android", "windows", "assets", "test", "docs", ".github"];
-export const TOP_FILES = ["pubspec.yaml", "pubspec.lock", "analysis_options.yaml", "README.md", ".gitignore", ".gitattributes"];
+export const ROOTS = ["lib", "android", "windows", "assets", "test", "integration_test", "tool", "docker", "supabase", "scripts", "knowledge", "docs", ".github"];
+export const TOP_FILES = ["pubspec.yaml", "pubspec.lock", "analysis_options.yaml", "README.md", "README-SECURITY.md", "PROJECT.md", "CLAUDE.md", "AGENTS.md", ".gitignore", ".gitattributes"];
+// Sube cuando cambia lo que se lee o se extrae: obliga a releer y a tomar una referencia nueva.
+export const SCAN_VERSION = 2;
 
 // Nunca se listan ni se leen, en ningún nivel.
 const EXCLUDED_DIRS = new Set([
   "build", ".dart_tool", "node_modules", ".git", ".gradle", ".idea", ".vscode",
   ".cache", ".pub-cache", ".symlinks", "Pods", "DerivedData", "ephemeral", ".fvm", "keys",
+  ".temp", ".branches", // estado local de la herramienta de Supabase (puede traer datos de conexión)
 ]);
 // Credenciales, claves de firma y configuración con secretos: no se leen. Solo cuentan.
 const SENSITIVE_PATH = [
@@ -397,7 +400,7 @@ export async function analyzeCode(adapter, { listing, tracked, ignore, prev, ful
   const changed = new Set();
   for (const p of analyzable) {
     const old = prevFiles[p];
-    if (!old || old.sig !== sigOf(listing.get(p)) || !("menciones" in old)) { todo.add(p); changed.add(p); }
+    if (!old || old.sig !== sigOf(listing.get(p)) || old.v !== SCAN_VERSION) { todo.add(p); changed.add(p); }
   }
   if (!full && prev) {
     for (const p of Object.keys(prev.files)) if (!known.has(p)) changed.add(p);
@@ -420,6 +423,7 @@ export async function analyzeCode(adapter, { listing, tracked, ignore, prev, ful
       const bytes = await adapter.readFile(p);
       const rec = analyzeText(p, td.decode(bytes), known);
       rec.sig = sigOf(listing.get(p));
+      rec.v = SCAN_VERSION;
       files[p] = rec;
     } else {
       files[p] = prevFiles[p];
@@ -600,6 +604,7 @@ export async function scanRepository(adapter, { prev = null, full = false } = {}
     byModule[mod] = (byModule[mod] || 0) + 1;
   }
   return {
+    version: SCAN_VERSION,
     scannedAt: new Date().toISOString(),
     durationMs: Date.now() - started,
     full: full || !prev,
@@ -617,7 +622,7 @@ export async function scanRepository(adapter, { prev = null, full = false } = {}
     code: { files: code.files, reanalyzed: code.reanalyzed, analyzable: code.analyzableCount, summary },
     hashCache,
     limits: [
-      "Solo se leen archivos de texto de lib/, android/, windows/, assets/, test/, docs/, .github/ y los archivos de configuración de la raíz.",
+      `Solo se leen archivos de texto de ${ROOTS.join("/, ")}/ y los archivos de configuración y guía de la raíz.`,
       "Los archivos binarios y de más de 8 MB se comparan solo por tamaño.",
       "Los commits de paquetes (.git/objects/pack) no se leen: si el commit local está en un paquete, la comparación con GitHub puede no determinarse.",
       "Se aplican los .gitignore de cada carpeta y .git/info/exclude; no se consideran reglas globales de Git del equipo.",

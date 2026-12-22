@@ -121,6 +121,16 @@ switch (command) {
       if (exists) replaceBug(data, entry.bug);
       else data.bugs.push(entry.bug);
     }
+    let cerrados = 0;
+    for (const [id, mark] of Object.entries(local.fixed || {})) {
+      const bug = data.bugs.find((b) => b.id === id);
+      const fixed = bug && M.applyFixMark(bug, mark);
+      if (!fixed || fixed === bug) continue;
+      delete fixed.fixedByUser;
+      replaceBug(data, fixed);
+      cerrados++;
+    }
+    if (cerrados) console.log(`Cerrados por marca de arreglado: ${cerrados}.`);
     if (report.errores.length) console.log(`Rechazados:\n  ${report.errores.join("\n  ")}`);
     for (const i of report.ignorados) console.log(`No aplicado: ${i}`);
     save(data);

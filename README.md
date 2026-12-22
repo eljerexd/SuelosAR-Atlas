@@ -16,8 +16,8 @@ Atlas es un proyecto **independiente**. Es una página estática (HTML, CSS y Ja
 
 - **Mapa mental** de dos lados con la raíz al centro, ramas plegables y panel lateral.
 - **Lista jerárquica** como vista principal en móvil, con fichas de cada nodo.
-- **Indicadores de estado filtrables**: al tocar un estado, el mapa muestra solo sus funcionalidades, expande las ramas necesarias y permite recorrer los resultados. «Validación pendiente» cuenta según la dimensión de validación, sin importar la implementación.
-- **Vistas por plataforma**: General, Compartido, Android y Windows.
+- **Indicadores de estado filtrables**: al tocar un estado, el mapa muestra solo sus funcionalidades, expande las ramas necesarias y permite recorrer los resultados. «Validación pendiente» cuenta lo que ya está construido (completo o en parte) y todavía no se validó.
+- **Vistas por plataforma**: General, Android y Windows.
 - **Procesos explicados**: recorridos paso a paso con su fuente en el código o en la documentación.
 - **Buscador** de módulos, funcionalidades, provincias, archivos y estados.
 - **Panel de reportes de bugs** con almacenamiento local y oficial separados, y exportación e importación en JSON.

@@ -39,7 +39,7 @@
     <div class="seg view-switch" role="group" aria-label="Vista">
       <button type="button" data-view="list" aria-pressed="true">Lista</button>
       <button type="button" data-view="map" aria-pressed="false">Mapa</button>
-      <button type="button" data-view="panel" aria-pressed="false" title="Panel: bugs de SuelosAR">Panel</button>
+      <button type="button" data-view="panel" aria-pressed="false" title="Panel: bugs e ideas de SuelosAR">Panel</button>
     </div>
   </header>
 
@@ -52,13 +52,12 @@
         <div class="toolbar__body" id="toolbar-body">
           <div class="seg scope-switch" role="group" aria-label="Vista de plataforma">
             <button type="button" data-scope="general" aria-pressed="true">General</button>
-            <button type="button" data-scope="shared" aria-pressed="false">Compartido</button>
             <button type="button" data-scope="android" aria-pressed="false">Android</button>
             <button type="button" data-scope="windows" aria-pressed="false">Windows</button>
           </div>
           <div class="toolbar__group">
             <button type="button" class="btn" id="overview" title="Volver a mostrar el ecosistema completo">Vista general</button>
-            <button type="button" class="btn" id="expand-branch" disabled aria-describedby="expand-hint" title="Despliega los ítems de la rama seleccionada">Expandir rama</button>
+            <button type="button" class="btn" id="expand-branch" disabled hidden title="Despliega los ítems de la rama seleccionada">Expandir rama</button>
             <button type="button" class="btn" id="collapse-all" title="Cierra todas las ramas abiertas">Contraer todo</button>
             <button type="button" class="btn" id="process-open" aria-expanded="false" aria-controls="process" title="Recorrido paso a paso de un proceso">Procesos</button>
           </div>
@@ -76,7 +75,6 @@
       <div class="status-row">
         <nav class="location" id="location" aria-label="Ubicación del nodo seleccionado"></nav>
         <p class="scope-note" id="scope-note" aria-live="polite"></p>
-        <p class="expand-hint" id="expand-hint" aria-live="polite"></p>
       </div>
 
       <section class="process" id="process" aria-label="Recorrido de un proceso" hidden>
@@ -123,16 +121,16 @@
           <button type="button" class="btn btn--icon" id="zoom-out" aria-label="Alejar" title="Alejar">−</button>
           <button type="button" class="btn btn--icon" id="zoom-in" aria-label="Acercar" title="Acercar">+</button>
           <button type="button" class="btn" id="fit" title="Ver todos los nodos visibles a la vez (el texto puede achicarse)">Ajustar</button>
-          <button type="button" class="btn btn--desk" id="panel-open" hidden>Mostrar detalle</button>
+          <button type="button" class="btn btn--desk" id="panel-open" title="Mostrar la ficha de información" hidden>Ver ficha</button>
         </div>
       </div>
 
       <nav class="tree" id="tree" aria-label="Lista jerárquica del ecosistema" hidden></nav>
 
-      <section class="product control" id="product" aria-label="Bugs de SuelosAR" hidden></section>
+      <section class="product control" id="product" aria-label="Paneles" hidden></section>
 
       <details class="legend-box" id="legend-box">
-        <summary>Leyenda completa: categorías y disponibilidad</summary>
+        <summary title="Estados, plataformas y tipos de línea">Leyenda</summary>
         <div class="legend" id="legend"></div>
       </details>
     </section>

@@ -267,7 +267,9 @@ test("el Panel es el BUG TRACKER (vista independiente): HTML, montaje desde atla
   assert.match(html, /data-view="panel"/);
   assert.match(html, /id="product"/);
   assert.match(js, /import \{ mount as mountBugTracker \} from "\.\/control\.js";/);
-  assert.match(js, /mountBugTracker\(\$\("product"\), \{/);
+  // Bugs es un panel dentro de la grilla de la vista «Panel», no la vista entera.
+  assert.match(js, /\$\("product"\)\.replaceChildren\(bugsPanel\);/);
+  assert.match(js, /mountBugTracker\(bugsPanel, \{/);
   assert.match(js, /setMode\(MQ\.phone\.matches \? "list" : "map"\);\n\}\n\ninit\(\);/, "la vista inicial es el mapa en escritorio y la lista en móvil");
   assert.match(read("assets/control.js"), /from "\.\/control-model\.mjs"/);
   assert.doesNotMatch(js, /control\.mount|refreshStatusText/, "no debe quedar código del panel anterior");

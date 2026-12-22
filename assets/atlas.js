@@ -4,7 +4,12 @@
 
 import { initLocalProject } from "./local-project.js";
 import { mount as mountBugTracker } from "./control.js";
-import { matchesFilter } from "./filter-model.mjs";
+import { currentBugs } from "./control.js";
+import { mount as mountIdeas } from "./ideas.js";
+import { arrange } from "./panels.js";
+import { botonEncargo } from "./encargo.js";
+import { encargoNodo } from "./encargo-model.mjs";
+import { matchesFilter, isValidationPending, VALIDATED_LEVELS } from "./filter-model.mjs";
 
 const ROOT_ID = "suelosar";
 const HELP_KEY = "atlas.ayuda.v1";
@@ -17,12 +22,13 @@ const MQ = {
 
 // Tamaños de nodo según jerarquía (raíz > rama > ítem) y separaciones del árbol.
 const DIMS = {
-  root: { w: 244, h: 100 },
-  branch: { w: 236, h: 98 },  // título de 2 líneas (34) + fila de estado y conteo que puede partirse en 2 (40) + márgenes
-  item: { w: 212, h: 96 },  // alto para título de 2 líneas + dos filas de etiquetas (estado y disponibilidad)
-  xStep: 300,       // distancia horizontal entre niveles
-  row: 110,         // alto de cada fila de hojas (debe ser mayor que el alto del nodo)
-  pad: 28,          // margen interior al encuadrar (en píxeles de pantalla)
+  root: { w: 244, h: 82 },  // nombre y subtítulo, sin estado ni conteo
+  branch: { w: 330, h: 74 }, // ancho: título y «estado · conteo» entran en una línea cada uno
+  item: { w: 240, h: 88 },   // título de 2 líneas + estado y disponibilidad
+  xStep: 360,       // distancia horizontal entre niveles
+  gap: 26,          // aire vertical entre tarjetas
+  group: 14,        // aire extra antes y después de una rama abierta
+  pad: 24,          // margen interior al encuadrar (en píxeles de pantalla)
   fitMin: 0.9,      // escala mínima de legibilidad: si no entra todo, se recorre arrastrando (no se achica)
   fitMax: 1.15,     // escala máxima al encuadrar (no agranda de más)
   zoomMin: 0.3,
@@ -35,9 +41,8 @@ const EDGE = 40; // margen de las coordenadas del mapa (las posiciones no quedan
 // Vistas de plataforma: filtran el mismo árbol. Ningún nodo se duplica; cada vista decide qué se ve.
 const SCOPE_NOTES = {
   general: "Android (rama 11) y Windows (rama 12) salen del núcleo compartido.",
-  shared: "Núcleo compartido: funciones que son iguales en Android y Windows, o que tienen variantes según la plataforma. Lo exclusivo de cada plataforma no aparece aquí.",
-  android: "Versión Android: su rama, sus limitaciones y los componentes compartidos que usa.",
-  windows: "Versión Windows: su rama, sus diferencias y los componentes compartidos que usa.",
+  android: "Versión Android: todo lo que tiene, propio y compartido. Lo sin verificar está solo en General.",
+  windows: "Versión Windows: todo lo que tiene, propio y compartido. Lo sin verificar está solo en General.",
 };
 const PLATFORM_BRANCHES = ["plat-android", "plat-windows"];
 const PLATFORM_NAME = { android: "Android", windows: "Windows" };
@@ -58,6 +63,7 @@ const STATUS_HELP = {
 };
 
 const state = {
+  local: null, // lo que está en el equipo y todavía no en GitHub (lo informa el monitor local)
   catalog: null,
   repo: null,
   manual: null,
@@ -85,7 +91,7 @@ const state = {
   pinch: null,
   panelHidden: false,
   panelKey: null,
-  scopeView: "general",    // "general" | "shared" | "android" | "windows"
+  scopeView: "general",    // "general" | "android" | "windows"
   scopeCache: null,        // {key, set}: ids visibles en la vista de plataforma actual
   neighbors: new Set(),    // nodos conectados directamente con el seleccionado (para atenuar el resto)
   preview: null,           // dependencia señalada (foco o puntero) para mostrar el camino
@@ -171,8 +177,8 @@ const catOf = (node) => state.catalog.categories[node.category] || { label: node
 const availLabel = (key) => state.catalog.availability?.[key]?.label || key;
 
 // Ids de la vista de plataforma actual. null = vista general (todo el árbol).
-// Compartido: nodos con alcance «shared» o «different». Android/Windows: su rama, sus componentes
-// declarados (includes), las dependencias compartidas de esos componentes y los nodos de su alcance.
+// Android/Windows: todo lo disponible en esa versión (alcance «shared», «different» o propio), su rama
+// y los componentes que declara usar (includes), salvo los que están sin verificar.
 // Siempre se agregan los ancestros, para que cada nodo siga siendo alcanzable desde la raíz.
 function viewSet() {
   if (state.scopeView === "general") return null;
@@ -183,19 +189,13 @@ function viewSet() {
     set.add(id);
     for (const a of ancestors(id)) set.add(a);
   };
-  const sharedScope = (id) => ["shared", "different"].includes(state.nodes.get(id)?.platforms?.scope);
-  if (state.scopeView === "shared") {
-    for (const n of state.nodes.values()) if (sharedScope(n.id)) add(n.id);
-  } else {
-    const branch = state.scopeView === "android" ? "plat-android" : "plat-windows";
-    add(branch);
-    for (const id of subtreeIds(branch)) add(id);
-    for (const inc of state.nodes.get(branch)?.includes || []) {
-      add(inc);
-      for (const dep of state.nodes.get(inc)?.dependencies || []) if (sharedScope(dep)) add(dep);
-    }
-    for (const n of state.nodes.values()) if (n.platforms?.scope === state.scopeView) add(n.id);
-  }
+  const scopeOf = (id) => state.nodes.get(id)?.platforms?.scope;
+  const branch = state.scopeView === "android" ? "plat-android" : "plat-windows";
+  add(branch);
+  for (const id of subtreeIds(branch)) add(id);
+  for (const inc of state.nodes.get(branch)?.includes || []) if (scopeOf(inc) !== "unverified") add(inc);
+  const available = ["shared", "different", state.scopeView];
+  for (const n of state.nodes.values()) if (available.includes(scopeOf(n.id))) add(n.id);
   state.scopeCache = { key: state.scopeView, set };
   return set;
 }
@@ -287,7 +287,6 @@ function kindOf(id) {
 // Las tarjetas cuentan solo funcionalidades (hojas con kind "funcionalidad" o sin kind).
 // Herramientas y elementos de estructura se cuentan aparte. Cada funcionalidad cuenta una vez, en un solo alcance.
 // Implementación y validación se cuentan por separado: cada una suma el total de funcionalidades.
-const VALIDATED_LEVELS = ["funcional", "produccion"];
 function nodeStats() {
   const counts = {};
   const scopes = {};
@@ -299,7 +298,8 @@ function nodeStats() {
   let assigned = 0;
   let implementedPendingValidation = 0;
   let pendingValidation = 0;
-  for (const n of state.nodes.values()) {
+  const visible = [...state.nodes.values()].filter((n) => inView(n.id));
+  for (const n of visible) {
     if (n.status && state.catalog.statuses[n.status]) assigned += 1;
     if (!isLeaf(n.id)) {
       structural += 1;
@@ -316,9 +316,9 @@ function nodeStats() {
     const val = n.validation || "sin_dato";
     implementation[impl] = (implementation[impl] || 0) + 1;
     validation[val] = (validation[val] || 0) + 1;
-    const validated = VALIDATED_LEVELS.includes(val);
-    if (!validated) pendingValidation += 1;
-    if (impl === "completa" && !validated) implementedPendingValidation += 1;
+    const pending = isValidationPending(n);
+    if (pending) pendingValidation += 1;
+    if (impl === "completa" && pending) implementedPendingValidation += 1;
   }
   return {
     counts,
@@ -331,7 +331,7 @@ function nodeStats() {
     leaves,
     structural,
     assigned,
-    total: state.nodes.size,
+    total: visible.length,
   };
 }
 
@@ -353,15 +353,17 @@ function computeLayout() {
   state.positions.clear();
   const placeNode = (id, depth, dir, cursor) => {
     const kids = state.expanded.has(id) ? viewKids(id) : [];
+    const size = depth === 1 ? DIMS.branch : DIMS.item;
     let y;
     if (!kids.length) {
-      y = cursor.y;
-      cursor.y += DIMS.row;
+      y = cursor.y + size.h / 2;
+      cursor.y += size.h + DIMS.gap;
     } else {
+      cursor.y += DIMS.group;
       const ys = kids.map((k) => placeNode(k.id, depth + 1, dir, cursor));
       y = (ys[0] + ys[ys.length - 1]) / 2;
+      cursor.y += DIMS.group;
     }
-    const size = depth === 1 ? DIMS.branch : DIMS.item;
     const xc = dir * depth * DIMS.xStep; // centro horizontal del nodo
     state.positions.set(id, { x: xc - size.w / 2, y, w: size.w, h: size.h, depth, dir });
     return y;
@@ -374,8 +376,11 @@ function computeLayout() {
     if (i % 2 === 0) placeNode(k.id, 1, 1, right);
     else placeNode(k.id, 1, -1, left);
   });
-  const lastY = Math.max(right.y, left.y) - DIMS.row;
-  const rootY = (EDGE + Math.max(EDGE, lastY)) / 2;
+  // La columna más corta se centra respecto de la más alta, para que el mapa quede equilibrado.
+  const shortDir = right.y < left.y ? 1 : -1;
+  const offset = Math.abs(right.y - left.y) / 2;
+  for (const p of state.positions.values()) if (p.dir === shortDir) p.y += offset;
+  const rootY = (EDGE + Math.max(EDGE, Math.max(right.y, left.y) - DIMS.gap)) / 2;
   state.positions.set(ROOT_ID, { x: -DIMS.root.w / 2, y: rootY, w: DIMS.root.w, h: DIMS.root.h, depth: 0, dir: 0 });
 
   // Desplaza todo para que el mapa empiece en el margen (no quedan coordenadas negativas).
@@ -421,35 +426,45 @@ function buildItem(id) {
     });
     wrap.append(toggle);
   }
-  wrap.append(body);
-  return { wrap, node: body, toggle, count };
+  const flag = isRoot ? null : el("span", { class: "item__flag", "aria-hidden": "true", hidden: true });
+  wrap.append(body, ...(flag ? [flag] : []));
+  return { wrap, node: body, toggle, count, flag };
 }
 
 function updateItem(id, item, p) {
   const node = state.nodes.get(id);
-  const { wrap, node: body, toggle, count } = item;
+  const { wrap, node: body, toggle, count, flag } = item;
   wrap.style.left = `${p.x}px`;
   wrap.style.top = `${p.y - p.h / 2}px`;
   wrap.style.width = `${p.w}px`;
   wrap.style.height = `${p.h}px`;
 
   const cat = catOf(node);
-  body.style.setProperty("--cat", cat.color);
   body.classList.toggle("is-match", isFilterHit(id));
+  body.classList.toggle("is-leaf", viewKids(id).length === 0);
+  const os = osOf(id);
+  if (os) body.dataset.os = os;
+  else delete body.dataset.os;
   body.classList.toggle("is-step", state.stepNode === id);
   body.setAttribute("aria-current", state.selected === id ? "true" : "false");
   body.title = `${node.title} — ${statusMeaning(node.status)}`;
-  wrap.classList.toggle("is-dim", filterActive() ? !isFilterHit(id) : state.selected !== null && !state.stepNode && !state.neighbors.has(id));
+  wrap.classList.toggle("is-out", filterActive() && !isFilterHit(id));
+  wrap.classList.toggle("is-dim", !filterActive() && state.selected !== null && !state.stepNode && !state.neighbors.has(id));
 
   const kids = viewKids(id).length;
   const open = state.expanded.has(id);
   let label = `${node.title}. Estado: ${statusLabel(node.status)}. Categoría: ${cat.label}.`;
   const scope = node.platforms?.scope;
   if (scope && scope !== "na" && isLeaf(id)) label += ` Disponibilidad: ${availLabel(scope)}.`;
-  if (kids) label += ` ${itemsText(kids)}, ${open ? "expandido" : "contraído"}.`;
-  body.setAttribute("aria-label", label);
+  if (kids) label += ` ${depthOf(id) === 1 ? `${countText(id, kids)}. ` : ""}${itemsText(kids)}, ${open ? "expandido" : "contraído"}.`;
+  const local = localFlag(id);
+  if (flag) {
+    flag.textContent = local;
+    flag.hidden = !local;
+  }
+  body.setAttribute("aria-label", local ? `${label} En tu compu: ${local}.` : label);
   if (count) {
-    count.textContent = itemsText(kids);
+    count.textContent = countText(id, kids);
     count.hidden = kids === 0;
   }
 
@@ -460,6 +475,87 @@ function updateItem(id, item, p) {
     toggle.setAttribute("aria-expanded", String(open));
     toggle.setAttribute("aria-label", `${open ? "Contraer" : "Expandir"} ${node.title}`);
   }
+}
+
+// ---------- Cambios que están en el equipo y todavía no en GitHub ----------
+
+const localOf = (id) => state.local?.porNodo?.[id] || null;
+const flaggedBelow = (id) => (state.childrenOf.get(id) || []).flatMap((k) => [...(localOf(k.id) ? [k.id] : []), ...flaggedBelow(k.id)]);
+
+// Marca corta de una tarjeta. Los agrupadores cuentan cuántas de sus tarjetas tienen cambios.
+function localFlag(id) {
+  if (!state.local || id === ROOT_ID) return "";
+  const below = flaggedBelow(id).length;
+  if (below) return `${below} con cambios locales`;
+  const own = localOf(id);
+  if (!own) return "";
+  if (own.sinPublicar.total && own.sinCommit.total) return "Cambios locales";
+  return own.sinPublicar.total ? "Sin publicar" : "Sin commit";
+}
+
+const openLocal = () => document.getElementById("local-project")?.click();
+
+function localSection(id) {
+  const own = localOf(id);
+  const below = flaggedBelow(id);
+  if (!own && !below.length) return [];
+  const group = (title, g) =>
+    g?.total
+      ? [
+          el("p", { text: `${title} (${g.total} ${g.total === 1 ? "archivo" : "archivos"}):` }),
+          ...g.archivos.map((p) => el("div", {}, [el("code", { class: "path", text: p })])),
+          g.total > g.archivos.length ? el("p", { class: "muted", text: `y ${g.total - g.archivos.length} más.` }) : null,
+        ]
+      : [];
+  return [
+    section(
+      "En tu compu, todavía no en GitHub",
+      el("div", {}, [
+        ...group("En commits sin publicar", own?.sinPublicar),
+        ...group("Sin commit", own?.sinCommit),
+        below.length ? el("div", { class: "chips" }, below.map((k) => chipFor(k))) : null,
+        el("p", { class: "muted", text: "Son archivos que cambiaron. No indica que la función ande: el estado de la tarjeta no cambia solo." }),
+      ])
+    ),
+  ];
+}
+
+// Resumen para la ficha inicial.
+function localOverview() {
+  const l = state.local;
+  if (!l || (!l.commits?.length && !l.archivosSinCommit)) return [];
+  const commits = l.commits?.length || 0;
+  const cards = Object.keys(l.porNodo).length;
+  return [
+    section(
+      "En tu compu, todavía no en GitHub",
+      el("div", {}, [
+        el("p", { text: `${commits} ${commits === 1 ? "commit" : "commits"} sin publicar y ${l.archivosSinCommit} archivos sin commit. ${cards} tarjetas tienen cambios; ${l.sinTarjeta.total} archivos no corresponden a ninguna.` }),
+        el("div", { class: "detail-actions" }, [el("button", { type: "button", class: "btn", text: "Ver detalle", onclick: openLocal })]),
+      ])
+    ),
+  ];
+}
+
+// Plataforma a la que pertenece un nodo («android», «windows» o null): su rama o su disponibilidad exclusiva.
+function osOf(id) {
+  if (!id || !state.nodes.has(id)) return null;
+  const branch = [...ancestors(id), id].find((x) => PLATFORM_BRANCHES.includes(x));
+  if (branch) return branch === "plat-android" ? "android" : "windows";
+  const scope = state.nodes.get(id).platforms?.scope;
+  return scope === "android" || scope === "windows" ? scope : null;
+}
+
+// Texto de conteo de una tarjeta. En los módulos dice cuántas funcionalidades están implementadas.
+function countText(id, kids) {
+  if (depthOf(id) === 1) {
+    const features = subtreeIds(id).filter((k) => isLeaf(k) && inView(k) && (state.nodes.get(k).kind || "funcionalidad") === "funcionalidad");
+    if (features.length) {
+      const done = features.filter((k) => state.nodes.get(k).status === "IMPLEMENTADO").length;
+      return `${done} de ${features.length} ${plural(features.length, "implementada", "implementadas")}`;
+    }
+  }
+  return itemsText(kids);
 }
 
 // Reutiliza los elementos existentes para no perder el foco del teclado al re-renderizar.
@@ -536,10 +632,14 @@ function drawLinks() {
     if (active) classes.push("is-active");
     else if (sel !== null || state.trail) classes.push("is-dim");
     if (trail) classes.push("is-trail");
+    // Las conexiones del nodo elegido toman el color de su plataforma.
+    if (active && osOf(sel)) classes.push(`os-${osOf(sel)}`);
     const fresh = motion && !state.drawn.has(key);
     // Trazo progresivo para conexiones de árbol y dependencias sólidas; el resto aparece con fundido.
     if (fresh) classes.push(kind === "contain" || kind === "technical" ? "link--draw" : "link--fade");
-    const attrs = { d, class: classes.join(" "), pathLength: "1" };
+    // pathLength="1" es solo para la animación de trazo: en el resto anularía el punteado.
+    const attrs = { d, class: classes.join(" ") };
+    if (classes.includes("link--draw")) attrs.pathLength = "1";
     svg.append(svgEl("path", attrs));
     if (motion && trail) dots.push(flowDot(d));
   };
@@ -609,6 +709,7 @@ function showTrail(from, to) {
 function applyView() {
   const { x, y, scale } = state.view;
   $("world").style.transform = `translate(${x}px, ${y}px) scale(${scale})`;
+  $("world").classList.toggle("is-far", scale < 0.6);
   document.documentElement.style.setProperty("--s", String(scale));
 }
 
@@ -623,7 +724,9 @@ function usableArea() {
     covered = Math.max(0, Math.min(rect.height, rect.bottom - sheetTop));
   }
   const controls = $("map-controls");
-  if (controls && getComputedStyle(controls).display !== "none") {
+  // En la vista general de escritorio los controles flotan en el hueco central: ahí no se les reserva alto.
+  const centerFree = MQ.wide.matches && state.expanded.size <= 1;
+  if (!centerFree && controls && getComputedStyle(controls).display !== "none") {
     covered = Math.max(covered, controls.offsetHeight + 24);
   }
   return { w: vp.clientWidth, h: vp.clientHeight - covered };
@@ -874,6 +977,7 @@ function setScopeState(scope) {
   document.querySelectorAll("[data-scope]").forEach((b) => {
     b.setAttribute("aria-pressed", String(b.dataset.scope === scope));
   });
+  if ($("stat-grid").childElementCount) renderStats();
   // En la vista General la bifurcación ya se ve en el mapa; la nota aparece solo en las vistas filtradas.
   $("scope-note").textContent = scope === "general" ? "" : SCOPE_NOTES[scope];
 }
@@ -963,10 +1067,7 @@ function expandBlockReason() {
 function updateExpandControl() {
   const reason = expandBlockReason();
   $("expand-branch").disabled = reason !== null;
-  $("expand-branch").title = reason || "Despliega los ítems de la rama seleccionada";
-  $("expand-hint").textContent = reason
-    ? reason
-    : `Despliega ${viewKids(state.selected).length === 1 ? "el ítem" : `los ${viewKids(state.selected).length} ítems`} de «${title(state.selected)}». Después podés seguir profundizando con «+».`;
+  $("expand-branch").hidden = reason !== null;
 }
 
 function expandSelected() {
@@ -1032,7 +1133,6 @@ function onNodeKey(event, id) {
 
 function rowEl(id, depth) {
   const node = state.nodes.get(id);
-  const cat = catOf(node);
   const kids = viewKids(id).length;
   const open = state.expanded.has(id);
   const toggle =
@@ -1057,7 +1157,8 @@ function rowEl(id, depth) {
       class: `tree-main${id === ROOT_ID ? " tree-main--root" : ""}${isFilterHit(id) ? " is-match" : ""}`,
       "data-key": `t:${id}`,
       "aria-current": state.selected === id ? "true" : null,
-      style: `--cat:${cat.color}`,
+      "data-status": node.status,
+      "data-os": osOf(id),
       title: `${node.title} — ${statusMeaning(node.status)}`,
       onclick: () => select(id),
     },
@@ -1065,7 +1166,8 @@ function rowEl(id, depth) {
       el("span", { class: "tree-title", text: node.title }),
       el("span", { class: "tree-main__meta" }, [
         el("span", { class: `pill pill--s-${node.status}`, text: statusLabel(node.status) }),
-        kids ? el("span", { class: "node__count", text: itemsText(kids) }) : null,
+        localFlag(id) ? el("span", { class: "local-tag", text: localFlag(id) }) : null,
+        kids ? el("span", { class: "node__count", text: countText(id, kids) }) : null,
         scopePillFor(id),
       ]),
     ]
@@ -1132,6 +1234,11 @@ function renderLocation() {
     parts.push(el("strong", { class: "location__here", text: "Vista general del ecosistema" }));
   }
   nav.replaceChildren(...parts);
+  // Sin selección ni filtro no hay ubicación que mostrar; con un nodo elegido, el aviso de la vista sobra.
+  const located = filterActive() || state.selected !== null;
+  nav.hidden = !located;
+  $("scope-note").hidden = located;
+  nav.parentElement.hidden = !located && !$("scope-note").textContent;
 }
 
 // ---------- Fichas de información ----------
@@ -1262,7 +1369,7 @@ function dimensionSummary(s) {
     el("dl", { class: "kv" }, implRows.flatMap(([label, n]) => [el("dt", { text: label }), el("dd", { text: String(n) })])),
     el("h4", { text: "Validación" }),
     el("dl", { class: "kv" }, [
-      el("dt", { text: "Pendientes de validación (sin validación funcional ni de producción)" }),
+      el("dt", { text: "Pendientes de validación (construidas, sin validación funcional ni de producción)" }),
       el("dd", { text: String(s.pendingValidation || 0) }),
       el("dt", { text: "Implementadas con validación pendiente" }),
       el("dd", { text: String(s.implementedPendingValidation || 0) }),
@@ -1281,7 +1388,6 @@ function chipFor(id, { relation = false } = {}) {
   const attrs = {
     type: "button",
     class: "chip",
-    style: `--cat:${catOf(node).color}`,
     onclick: () => goTo(id, { trail: relation }),
   };
   if (relation) {
@@ -1290,7 +1396,7 @@ function chipFor(id, { relation = false } = {}) {
     attrs.onfocus = () => setPreview(id);
     attrs.onblur = () => setPreview(null);
   }
-  return el("button", attrs, [el("span", { class: "dot", "aria-hidden": "true" }), node.title]);
+  return el("button", attrs, [node.title]);
 }
 
 function moduleText(id) {
@@ -1305,10 +1411,7 @@ function moduleText(id) {
   }
   return el("p", {}, [
     "Forma parte del módulo ",
-    el("button", { type: "button", class: "chip", style: `--cat:${catOf(state.nodes.get(mod)).color}`, onclick: () => goTo(mod) }, [
-      el("span", { class: "dot", "aria-hidden": "true" }),
-      title(mod),
-    ]),
+    el("button", { type: "button", class: "chip", text: title(mod), onclick: () => goTo(mod) }),
   ]);
 }
 
@@ -1479,9 +1582,10 @@ function nodeDetail(id) {
     el("p", { class: "detail__kind", text: kindOf(id) }),
     el("h2", { text: node.title }),
     el("div", { class: "detail__tags" }, [
-      el("span", { class: "chip chip--static", style: `--cat:${cat.color}` }, [el("span", { class: "dot", "aria-hidden": "true" }), cat.label]),
+      el("span", { class: "chip chip--static", text: cat.label }),
       el("span", { class: `pill pill--s-${node.status}`, text: statusLabel(node.status) }),
     ]),
+    id === ROOT_ID ? null : botonEncargo(() => encargoNodo(id, { catalog: state.catalog, bugs: currentBugs(state.productData.bugs), local: localOf(id) })),
     section("Qué es", el("p", { class: "detail__lead", text: plainText(node.description) || "Sin descripción registrada." })),
     section("A qué módulo pertenece", moduleText(id)),
   ];
@@ -1492,6 +1596,7 @@ function nodeDetail(id) {
   }
 
   out.push(section("Estado", statusBlock(node)));
+  out.push(...localSection(id));
 
   const manual = manualTasks(id);
   if (manual.length) out.push(section("Verificaciones manuales", el("div", {}, manual.map(manualTaskCard))));
@@ -1578,8 +1683,11 @@ function nodeDetail(id) {
 
 // Ficha de un estado: qué significa, cuántas funcionalidades tiene y dónde están.
 function statusDetail(key) {
-  const leaves = [...state.nodes.values()].filter((n) => isLeaf(n.id) && n.status === key);
-  const structural = [...state.nodes.values()].filter((n) => !isLeaf(n.id) && n.status === key);
+  const allLeaves = [...state.nodes.values()].filter((n) => inView(n.id) && isLeaf(n.id) && n.status === key);
+  const isFeature = (n) => (n.kind || "funcionalidad") === "funcionalidad";
+  const leaves = allLeaves.filter(isFeature);
+  const others = allLeaves.filter((n) => !isFeature(n));
+  const structural = [...state.nodes.values()].filter((n) => inView(n.id) && !isLeaf(n.id) && n.status === key);
   const totalLeaves = nodeStats().leaves;
   const byModule = new Map();
   for (const n of leaves) {
@@ -1601,7 +1709,7 @@ function statusDetail(key) {
     section(
       "Cuántas hay",
       el("p", {
-        text: `${leaves.length} de ${totalLeaves} funcionalidades tienen este estado. Las cuentan solo los nodos que no tienen subelementos.`,
+        text: `${leaves.length} de ${totalLeaves} funcionalidades tienen este estado. Las herramientas y los elementos de estructura no se cuentan.`,
       })
     ),
     ...(structural.length
@@ -1613,6 +1721,7 @@ function statusDetail(key) {
         ]
       : []),
     ...(groups.length ? groups : [emptyP("Ninguna funcionalidad tiene este estado.")]),
+    ...(others.length ? [section("Herramientas y estructura (no se cuentan)", el("div", { class: "chips" }, others.map((n) => chipFor(n.id))))] : []),
     section(
       "Dónde verlo en el mapa",
       el("p", {
@@ -1627,6 +1736,7 @@ function overviewDetail() {
     el("p", { class: "detail__kind", text: "Ecosistema SuelosAR" }),
     el("h2", { text: "Cómo explorar el atlas" }),
     el("p", { class: "detail__lead", text: state.catalog.project.tagline || "Mapa del ecosistema SuelosAR." }),
+    ...localOverview(),
     section(
       "Pasos",
       el("ul", {}, [
@@ -1649,7 +1759,7 @@ function overviewDetail() {
     ),
     section(
       "Plataformas",
-      el("p", { text: "Android y Windows derivan del mismo núcleo compartido. Usá el selector General / Compartido / Android / Windows para ver cada versión." })
+      el("p", { text: "Android y Windows derivan del mismo núcleo compartido. Las pestañas Android y Windows muestran todo lo que tiene cada versión." })
     ),
     folded("Cómo se cuenta", (() => { const n = statsNotes(nodeStats()); return el("div", {}, [el("p", { text: n.sum }), el("p", { text: n.note })]); })()),
     folded("Implementación y validación", dimensionSummary(nodeStats())),
@@ -1714,6 +1824,9 @@ function overviewDetail() {
 }
 
 function renderPanel() {
+  const os = osOf(state.selected) || (PLATFORM_NAME[state.scopeView] ? state.scopeView : null);
+  if (os) $("panel").dataset.os = os;
+  else delete $("panel").dataset.os;
   const body = $("panel-body");
   const key = state.statusView ? `status:${state.statusView}` : state.selected || "__overview";
   if (key !== state.panelKey) body.scrollTop = 0; // al cambiar de ficha, empieza arriba
@@ -1755,10 +1868,10 @@ function renderStats() {
   state.search.statusCounts = s.counts;
   $("stat-grid").replaceChildren(
     ...Object.entries(state.catalog.statuses).map(([key, st]) => {
-      // «Validación pendiente» es la dimensión de validación: cuenta y filtra por validación, sea cual sea la implementación.
+      // «Validación pendiente» es la dimensión de validación: cuenta lo construido y todavía sin validar.
       const isVal = key === "VALIDACION_PENDIENTE";
       const count = isVal ? s.pendingValidation : s.counts[key] || 0;
-      const meaning = isVal ? "Funcionalidades sin validación funcional ni de producción, sea cual sea su implementación." : st.meaning;
+      const meaning = isVal ? "Funcionalidades ya construidas, completas o en parte, que todavía no se probaron en la app o fallaron." : st.meaning;
       const pressed = isVal ? state.validationView : state.statusView === key;
       return el("li", { class: isVal ? "is-cross" : null }, [
         isVal ? el("span", { class: "stat__cross", text: "Del total:" }) : null,
@@ -1795,7 +1908,7 @@ function updateStatButtons() {
 
 // Cifras y definiciones del conteo. Se muestran en la ficha de bienvenida («Cómo se cuenta»).
 function statsNotes(s) {
-  const groupers = [...state.nodes.values()].filter((n) => !isLeaf(n.id) && n.id !== ROOT_ID && depthOf(n.id) >= 2).map((n) => n.title);
+  const groupers = [...state.nodes.values()].filter((n) => inView(n.id) && !isLeaf(n.id) && n.id !== ROOT_ID && depthOf(n.id) >= 2).map((n) => n.title);
   const grouperText = groupers.length ? ` y ${plural(groupers.length, "el agrupador", "los agrupadores")} «${groupers.join("», «")}»` : "";
   const sc = s.scopes || {};
   const scopeText = [
@@ -1811,10 +1924,10 @@ function statsNotes(s) {
     sum: `${s.leaves} funcionalidades · ${s.structural} nodos estructurales · ${s.assigned} de ${s.total} con estado asignado`,
     note:
       `Las tarjetas cuentan ${s.leaves} funcionalidades: hojas del catálogo que son funcionalidades de la app. ` +
-      `«Validación pendiente» se cruza con los demás estados, así que no se suma a ellos. ` +
+      `«Validación pendiente» se cruza con los demás estados, así que no se suma a ellos; no incluye lo que todavía no está implementado. ` +
       `Por alcance de plataforma: ${scopeText}. Cada funcionalidad se cuenta una sola vez. ` +
       `Fuera de las tarjetas quedan ${k.herramienta || 0} herramientas de desarrollo o datos y ${k.estructura || 0} elementos de estructura o listas. ` +
-      `Los ${s.structural} nodos estructurales (la raíz, las ${childCount(ROOT_ID)} ramas principales${grouperText}) también tienen estado asignado, pero no se suman a las tarjetas. ` +
+      `Los ${s.structural} nodos estructurales (la raíz, las ${viewKids(ROOT_ID).length} ramas principales${grouperText}) también tienen estado asignado, pero no se suman a las tarjetas. ` +
       `El estado general no reemplaza las dos dimensiones de cada funcionalidad: implementación (completa, parcial o no implementada) y validación (desde «no probado» hasta «validado en producción»).`,
   };
 }
@@ -1826,12 +1939,9 @@ function renderLegend() {
       el("small", { text: s.meaning }),
     ])
   );
-  const cats = Object.values(state.catalog.categories).map((c) =>
-    el("span", { class: "legend__cat", style: `--cat:${c.color}` }, [el("i", { "aria-hidden": "true" }), c.label])
-  );
   // Tipos de relación: cada uno tiene trazo propio y un texto que lo explica (no depende solo del color).
-  // Todas las conexiones son sólidas, salvo «En desarrollo», que es el único punteado. Los tonos separan los tipos.
-  const LINE_TEXT = { technical: "línea sólida verde", dataflow: "línea sólida celeste", conceptual: "línea sólida fina y tenue", platform: "línea sólida ámbar" };
+  // Las relaciones son grises y se distinguen por el trazo; «En desarrollo» es la única con color, porque es un estado.
+  const LINE_TEXT = { technical: "línea continua", dataflow: "línea de rayas", conceptual: "línea de puntos", platform: "raya y punto" };
   // Clave de líneas visible siempre, junto a los estados (la leyenda completa sigue plegada abajo).
   const LINE_KEY_LABEL = { technical: "Dependencia", dataflow: "Datos", conceptual: "Concepto", platform: "Plataforma" };
   const lineKey = Object.entries(state.catalog.relationKinds || {}).map(([key, k]) =>
@@ -1844,7 +1954,7 @@ function renderLegend() {
   );
   kinds.push(el("div", { class: "legend__item" }, [
     el("span", { class: "legend__line legend__line--dev", "aria-hidden": "true" }),
-    el("small", { text: "En desarrollo (línea punteada azul con el nodo padre; borde punteado azul en el cartel): hay trabajo iniciado. Es la única conexión punteada." }),
+    el("small", { text: "En desarrollo (línea de rayas azul con el nodo padre; borde punteado azul en el cartel): hay trabajo iniciado." }),
   ]));
   const avails = Object.entries(state.catalog.availability || {}).map(([key, a]) =>
     el("div", { class: "legend__item" }, [el("span", { class: `pill pill--av pill--av-${key}`, text: a.label }), el("small", { text: a.meaning })])
@@ -1854,11 +1964,9 @@ function renderLegend() {
     ...statuses,
     el("h4", { text: "Disponibilidad por plataforma" }),
     ...avails,
-    el("p", { class: "muted", text: "En la vista General las tarjetas no etiquetan «Compartida», que es lo habitual. La ficha siempre indica la disponibilidad." }),
+    el("p", { class: "muted", text: "Las tarjetas no etiquetan «Compartida», que es lo habitual. La ficha siempre indica la disponibilidad." }),
     el("h4", { text: "Tipos de relación entre nodos" }),
-    ...kinds,
-    el("h4", { text: "Categorías (color del borde)" }),
-    ...cats
+    ...kinds
   );
 }
 
@@ -1866,8 +1974,20 @@ function renderLegend() {
 function renderFoot() {
   const gen = state.repo?.generatedAt;
   const when = gen ? `Datos de Git del ${formatDateTime(gen)}` : "Datos de Git no disponibles";
-  $("foot-text").textContent = gen ? "Último commit remoto de main y beta. No incluye cambios locales." : "Datos de Git no disponibles.";
+  $("foot-text").textContent = !gen
+    ? "Datos de Git no disponibles."
+    : state.local
+      ? "Datos de GitHub: último commit remoto. «Sin publicar» y «Sin commit» vienen de tu compu."
+      : "Último commit remoto de main y beta. No incluye cambios locales.";
 }
+
+// El monitor local avisa cuando cambia lo que hay en el equipo.
+document.addEventListener("atlas:local", (event) => {
+  state.local = event.detail;
+  if (!state.nodes.size) return; // todavía cargando: init() lo dibuja al terminar
+  renderAll();
+  renderFoot();
+});
 
 // ---------- Buscador ----------
 
@@ -2118,7 +2238,7 @@ function setupHelp() {
   $("help-text").textContent = MQ.phone.matches
     ? "Tocá una rama para ver su ficha y «+» para desplegarla. El buscador encuentra cualquier módulo, provincia o archivo."
     : "Hacé clic en una rama para ver su ficha. Usá «+» para desplegarla y el buscador para encontrar cualquier módulo, provincia, archivo o estado.";
-  help.hidden = seen;
+  help.hidden = seen || MQ.wide.matches;
   $("help-ok").addEventListener("click", () => {
     help.hidden = true;
     try {
@@ -2165,6 +2285,8 @@ function showStep(i) {
   $("proc-play").textContent = state.proc.playing ? "Pausar" : "Reproducir";
   $("proc-play").setAttribute("aria-pressed", String(state.proc.playing));
   renderMap();
+  // El recorrido ocupa alto: el nodo del paso se trae a la vista.
+  if (state.stepNode && state.mode === "map") revealBox(boxOf([state.stepNode]));
 }
 
 function scheduleStep() {
@@ -2360,12 +2482,25 @@ function openNodeFromProduct(id) {
 }
 
 function renderProduct() {
-  mountBugTracker($("product"), {
+  // La vista «Panel» es una grilla: cada panel es un recuadro propio. Para sumar otro, agregar otro hijo.
+  const bugsPanel = document.createElement("div");
+  bugsPanel.className = "panel-slot";
+  $("product").replaceChildren(bugsPanel);
+  mountBugTracker(bugsPanel, {
     catalog: state.catalog,
     bugs: state.productData.bugs,
     refresh: () => refreshData(),
     navigate: (id) => openNodeFromProduct(id),
   });
+  const ideasPanel = document.createElement("div");
+  ideasPanel.className = "panel-slot";
+  $("product").append(ideasPanel);
+  mountIdeas(ideasPanel, { catalog: state.catalog });
+  // Cada panel se puede mover y estirar; la disposición queda en este navegador.
+  arrange($("product"), [
+    { id: "bugs", title: "Bugs", node: bugsPanel },
+    { id: "ideas", title: "Ideas nuevas", node: ideasPanel },
+  ]);
 }
 
 // ---------- Actualización incremental ----------

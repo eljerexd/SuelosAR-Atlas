@@ -58,7 +58,7 @@ export function validateBug(b) {
   if (!STATES.includes(b.state)) e.push(`${b.id}: estado «${b.state}» no existe.`);
   if (b.state === "posible") {
     if (b.priority !== null) e.push(`${b.id}: un posible bug no tiene prioridad hasta confirmarse.`);
-  } else if (!PRIORITIES.includes(b.priority)) {
+  } else if (!PRIORITIES.includes(b.priority) && !(b.state === "cerrado" && b.priority === null)) {
     e.push(`${b.id}: prioridad «${b.priority}» no existe (P0 a P3).`);
   }
   if (!Array.isArray(b.platforms)) e.push(`${b.id}: la plataforma debe ser una lista.`);
@@ -138,6 +138,25 @@ export function nextBugId(list) {
   return `B-${String(max + 1).padStart(3, "0")}`;
 }
 
+// Marca «arreglado» del usuario. Vive aparte de las copias locales para no congelar el resto del bug:
+// si el registro oficial suma datos, se ven; si suma una detección nueva, el bug vuelve a abrirse.
+const detections = (b) => (b.occurrences || []).filter((o) => o.kind !== "validacion").length;
+
+export function fixMark(bug, today) {
+  return { date: today, detections: detections(bug) };
+}
+
+export function applyFixMark(bug, mark) {
+  if (!mark || bug.state === "cerrado" || detections(bug) > mark.detections) return bug;
+  const b = JSON.parse(JSON.stringify(bug));
+  const note = `Marcado como arreglado en el Panel el ${mark.date}.`;
+  (b.history ||= []).push({ date: mark.date, event: "Estado", detail: `${STATE_LABEL[b.state]} → Cerrado. ${note}` });
+  b.state = "cerrado";
+  b.closure = { date: mark.date, reason: "confirmado_usuario", evidence: [{ type: "registro", ref: note, note: "" }] };
+  b.fixedByUser = mark.date;
+  return b;
+}
+
 // Combina el archivo oficial con los cambios locales. Un cambio local sobre un bug oficial
 // queda marcado si el archivo oficial cambió después (su hash de base ya no coincide).
 export function effectiveBugs(official, local) {
@@ -151,6 +170,9 @@ export function effectiveBugs(official, local) {
       notices.push(`${id}: el archivo oficial cambió después de tu copia local. Tu copia puede no incluir esos cambios.`);
     }
     byId.set(id, bug);
+  }
+  for (const [id, mark] of Object.entries(local?.fixed || {})) {
+    if (byId.has(id)) byId.set(id, applyFixMark(byId.get(id), mark));
   }
   return { bugs: sortBugs([...byId.values()]), notices };
 }
@@ -280,7 +302,7 @@ export function functionalityTitle(catalog, id) {
 // Importa un archivo exportado desde el navegador al registro local. Nunca cambia campos de bugs oficiales,
 // salvo añadir ocurrencias y comentarios nuevos. Devuelve un informe de lo aplicado y lo rechazado.
 export function importLocal(local, payload, official) {
-  const report = { nuevos: 0, ocurrencias: 0, comentarios: 0, ignorados: [], errores: [] };
+  const report = { nuevos: 0, ocurrencias: 0, comentarios: 0, arreglados: 0, ignorados: [], errores: [] };
   const next = JSON.parse(JSON.stringify(local));
   const officialById = new Map(((official && official.bugs) || []).map((b) => [b.id, b]));
   if (!payload || !Array.isArray(payload.bugs)) {
@@ -323,6 +345,14 @@ export function importLocal(local, payload, official) {
     // o si el archivo aporta ocurrencias o comentarios nuevos.
     if (hadLocal || b.occurrences.length + b.comments.length !== before) next.bugs[incoming.id] = base;
   }
+  for (const f of payload.arreglados || []) {
+    if (!(officialById.has(f?.id) || next.bugs[f?.id]) || !isDate(f.date) || !Number.isInteger(f.detections)) {
+      report.errores.push(`${f?.id}: marca de arreglado incompleta o de un bug que no existe.`);
+      continue;
+    }
+    (next.fixed ||= {})[f.id] = { date: f.date, detections: f.detections };
+    report.arreglados++;
+  }
   return { local: next, report };
 }
 
@@ -333,5 +363,6 @@ export function exportLocal(local) {
     origen: "atlas-local",
     exportado: new Date().toISOString().slice(0, 10),
     bugs: Object.values(local.bugs).map((e) => e.bug),
+    arreglados: Object.entries(local.fixed || {}).map(([id, mark]) => ({ id, ...mark })),
   };
 }

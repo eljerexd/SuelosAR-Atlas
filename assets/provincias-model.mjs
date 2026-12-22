@@ -39,7 +39,7 @@ function lowerFirst(s) {
 
 function tipoJsonDe(obj) {
   if (!obj || typeof obj !== "object") return null;
-  if (obj.features && typeof obj.features === "object") return "metadatos";
+  if ((obj.features && typeof obj.features === "object") || (obj.units && typeof obj.units === "object")) return "metadatos";
   if (obj.series && typeof obj.series === "object") return "series";
   if (obj.crs || obj.projection) return "referencia";
   return null;
@@ -49,7 +49,7 @@ function tipoJsonDe(obj) {
 export function extraerMenciones(rel, texto) {
   const m = {
     slugsConfig: [], metaSlugs: [], tipoJson: null, rutas: [], literales: [],
-    definiciones: { cobertura: [], entrega: [], series: [] }, sha256: null,
+    definiciones: { cobertura: [], entrega: [], series: [] }, sha256: null, configRefs: [], constantes: {},
   };
   if (rel.endsWith(".sha256")) m.sha256 = /^[0-9a-f]{64}(?=\s|$)/i.test(texto.trim());
   if (rel.endsWith(".json")) {
@@ -60,7 +60,18 @@ export function extraerMenciones(rel, texto) {
     } catch { /* JSON no válido: no aporta identidad */ }
   }
   if (rel.endsWith(".dart")) {
-    for (const x of texto.matchAll(/ProvinceConfig\s*\(\s*id:\s*['"]([a-z_]+)['"]/g)) m.slugsConfig.push(x[1]);
+    // El id puede ir escrito en la configuración o venir de una constante `id` de la misma clase.
+    const idPropio = /static\s+const\s+String\s+id\s*=\s*['"]([a-z_]+)['"]/.exec(texto)?.[1] || null;
+    const bloques = [...texto.matchAll(/ProvinceConfig\s*\(\s*id:\s*(?:['"]([a-z_]+)['"]|(id)\b)/g)];
+    bloques.forEach((x, i) => {
+      const slug = x[1] || idPropio;
+      if (!slug) return;
+      m.slugsConfig.push(slug);
+      // Constantes de assets que usa esa configuración: asocian mapas cuyo nombre no lleva la provincia.
+      const bloque = texto.slice(x.index, Math.min(bloques[i + 1]?.index ?? texto.length, x.index + 1500));
+      m.configRefs.push({ slug, constantes: unicos([...bloque.matchAll(/AssetPaths\.(\w+)/g)].map((y) => y[1])) });
+    });
+    for (const x of texto.matchAll(/static\s+const\s+String\s+(\w+)\s*=\s*['"](assets\/[\w./-]+)['"]/g)) m.constantes[x[1]] = x[2];
     // Definiciones reales: MapCoverage declarado, y clases *PmtilesDelivery / *SeriesRepository.
     m.definiciones.cobertura = unicos([...texto.matchAll(/(?:final|const)\s+MapCoverage\s+([a-z]\w*)\s*=/g)].map((x) => x[1]));
     m.definiciones.entrega = unicos([...texto.matchAll(/class\s+([A-Z]\w*?)Pmtiles?Delivery\b/g)].map((x) => lowerFirst(x[1])));
@@ -97,6 +108,10 @@ export function reconocerProvincias({ scan, nodos = [], decisiones = {} }) {
   const files = scan?.code?.files || {};
   const archivos = scan?.archivosProvinciales || [];
   const tamano = new Map(archivos.map((a) => [a.path, a.size]));
+  const constantes = new Map(); // nombre de constante -> { ruta, archivo donde se declara }
+  for (const [f, r] of Object.entries(files)) {
+    for (const [nombre, ruta] of Object.entries(r.menciones?.constantes || {})) constantes.set(nombre, { ruta, archivo: f });
+  }
 
   // 1. Identidad: qué slugs aparecen con señales de contenido.
   const candidatos = new Map();
@@ -123,6 +138,15 @@ export function reconocerProvincias({ scan, nodos = [], decisiones = {} }) {
     const add = (rol, f) => { (ev[rol] ||= new Set()).add(f); };
 
     for (const f of c.config) add("configuracion", f);
+    const declaradas = Object.values(files).flatMap((r) => r.menciones?.configRefs || [])
+      .filter((x) => x.slug === slug)
+      .flatMap((x) => x.constantes.map((n) => constantes.get(n)).filter(Boolean));
+    const rutasDeclaradas = new Set(declaradas.map((d) => d.ruta));
+    for (const d of declaradas) {
+      if (!/\.(pmtiles|sha256)$/.test(d.ruta) && !d.ruta.endsWith(".json")) continue;
+      add("constantes", d.archivo);
+      if (d.ruta.endsWith(".json") && files[d.ruta]?.menciones?.tipoJson === "referencia") add("referencia", d.ruta);
+    }
     // Constantes y declaraciones de assets: solo código Dart o pubspec (no documentos).
     for (const f of c.rutas) if (["dart", "pubspec"].includes(files[f]?.kind)) add("constantes", f);
     for (const [f, r] of Object.entries(files)) {
@@ -136,15 +160,19 @@ export function reconocerProvincias({ scan, nodos = [], decisiones = {} }) {
         if (p.tipoJson === "referencia") add("referencia", f);
         if (p.tipoJson === "metadatos") add("metadatos", f);
       }
-      if (r.kind === "documento" && p.literales.includes(slug)) add("documentacion", f);
+      if (r.kind === "documento" && (p.literales.includes(slug) || p.rutas.some((ru) => slugDeRuta(ru) === slug || rutasDeclaradas.has(ru)))) add("documentacion", f);
     }
     for (const [f, r] of Object.entries(files)) {
       if (r.kind === "test" && r.menciones && mencionan(f)) add("pruebas", f);
     }
     const rutasDelSlug = new Set([...c.rutas].flatMap((f) => (files[f]?.menciones?.rutas || []).filter((ru) => slugDeRuta(ru) === slug)));
+    for (const ru of rutasDeclaradas) rutasDelSlug.add(ru);
+    let hashSinRevisar = false;
     for (const ru of rutasDelSlug) {
       if (ru.endsWith(".pmtiles") && tamano.has(ru)) add("cartografia", ru);
       if (ru.endsWith(".sha256") && tamano.has(ru) && files[ru]?.menciones?.sha256 === true) add("integridad", ru);
+      // Declarado en el código pero excluido de Git: existe, y su contenido no se lee.
+      if (ru.endsWith(".sha256") && tamano.has(ru) && !files[ru] && rutasDeclaradas.has(ru)) { add("integridad", ru); hashSinRevisar = true; }
     }
 
     const componentes = ROLES.map((rol) => ({ rol, encontrado: !!ev[rol], evidencia: ev[rol] ? [...ev[rol]].sort() : [] }));
@@ -162,6 +190,7 @@ export function reconocerProvincias({ scan, nodos = [], decisiones = {} }) {
       "Correspondencia polígono ↔ serie ↔ carta: no se verifica.",
       "Ejecución de pruebas: no se ejecutan desde el monitor.",
     ];
+    if (hashSinRevisar) desconocido.push("El .sha256 está excluido de Git: se vio que existe, sin revisar su contenido.");
     if (!ev.documentacion) desconocido.push("Documentación provincial: ningún documento del proyecto la menciona.");
     if (ambiguo) desconocido.unshift("Cartografía: la provincia está declarada en código, pero su PMTiles no sigue el nombre <provincia>_soil_polygons.pmtiles y no se puede asociar. Revisar a mano.");
     const confianza = ambiguo ? "baja" : c.config.size || c.meta.size ? (faltantes.length ? "media" : "alta") : "baja";

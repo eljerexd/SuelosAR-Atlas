@@ -1,6 +1,6 @@
 {
   "schemaVersion": 3,
-  "updated": "2026-12-17",
+  "updated": "2026-12-22",
   "note": "BUG TRACKER de SuelosAR. Fuente única de los bugs, posibles bugs y pendientes de investigación. Cada hallazgo de una auditoría, prueba o validación se registra aquí, y un bug que vuelve a aparecer suma una ocurrencia en lugar de un registro nuevo. Un bug se cierra solo con evidencia de la corrección; un FAIL de prueba sin demostrar un defecto queda como «posible» y no como confirmado. Las prioridades que dice «propuesta» aún no fueron confirmadas por el responsable.",
   "priorities": {
     "P0": {
@@ -234,7 +234,7 @@
       "priorityBasis": "Afecta el mapa, función principal, y no hay una alternativa documentada. Propuesta del asistente, pendiente de confirmación del responsable.",
       "priorityConfirmed": false,
       "state": "abierto",
-      "possibleCause": "Renderizado o colocación de los símbolos al reanudar el mapa (clase C del informe 5D). No demostrado. El informe 5D dice que la causa sigue indeterminada.",
+      "possibleCause": "Pista leyendo el código, sin demostrar: al volver del visor la cámara es la misma, y _scheduleLocalitySpriteRefresh (maplibre_engine.dart, línea 1697) sale sin hacer nada si la cámara no cambió (línea 1711). _lastLocalitySpriteRefreshCamera solo se borra cuando cambia el estilo (línea 1070), no al reanudar, así que la recuperación de nombres que ya existe no se ejecuta al volver. No explica por sí sola los nombres de departamentos (esa recuperación solo trata localidades): revisar también que las capas vuelvan a quedar visibles (gis_map_screen.dart línea 2024, setReferenceBasemapVisible con _mapVisualsPaused; maplibre_engine.dart línea 2572, _setNativeReferenceVisibility).",
       "confirmedCause": null,
       "impact": "Al volver del visor de cartas, los símbolos de localidades desaparecen del mapa. En la prueba de fase 5D se midieron menos símbolos tras reanudar en Windows y Android.",
       "platforms": [
@@ -299,11 +299,16 @@
           "type": "informe",
           "ref": "diagnóstico por código, 2026-12-17 (registrado en esta evidencia)",
           "note": "2026-12-17, diagnóstico por código (sin cambios al motor ni a la copia; B-002 sigue abierto). DEMOSTRADO: (1) El FFI documenta que getLoadedStyleJson devuelve una copia del último documento de estilo analizado con éxito, no el estilo vivo: las fuentes agregadas después no aparecen. (2) StyleSources (maplibre_platform_interface) es un caché en Dart llenado una sola vez al cargar el estilo; luego sigue solo los cambios hechos por esa vía. (3) En el remonte, el mapa nativo ya tenía la fuente «suelosar-city-annotations» mientras el caché decía que no existía: «source already exists» en MapLibreEngine._syncNativeAnnotationSourcesNow (línea 1516). En el log no hay error de add anterior. (4) La pausa de render la dispara TickerMode, Visibility o IndexedStack; el mapa conserva estilo, cámara y teselas (documentado en el plugin). (5) La sincronización de anotaciones está serializada (_nativeAnnotationSyncFuture y _sourceInstallQueue), así que dos sincronizaciones en paralelo no explican el error. HIPÓTESIS (no verificada): el mapa nuevo del remonte comparte o hereda estado nativo del anterior (fuentes ya creadas), y el caché nunca lo ve. Pérdida de símbolos tras reanudar: causa no establecida; el mapa no se recrea en la pausa, así que el problema está en el estado de colocación de símbolos del render nativo. EVIDENCIA FALTANTE: identidad (handle) del mapa nativo antes y después del remonte; lista de fuentes nativas tras el remonte; registro de cuándo se pausa y reanuda la colocación de símbolos por frame. Alternativas en orden de invasividad: (A) forzar re-colocación de símbolos al reanudar cambiando una propiedad de diseño de la capa (archivo: maplibre_engine.dart); (B) remonte con motor nuevo y eliminación del anterior (existe precedente en gis_map_screen.dart); (C) dibujar localidades fuera del render nativo de símbolos; (D) compilar MapLibre desde su código fuente (diferido por instrucción)."
+        },
+        {
+          "type": "log",
+          "ref": "scratchpad/it/maplibre_lifecycle_camera_profile_r2.log (carpeta temporal, fuera del repo)",
+          "note": "2026-12-22, Windows, beta 1.8.1+36: symbols=0, symbolsBefore=73, styleLoads=1, renderResumes=1, 16 capas de anotación y 4 de límites presentes."
         }
       ],
       "detectedAt": "2026-12-17",
       "origin": "prueba_automatizada",
-      "nextAction": "Confirmar en dispositivo con MV-001 (ver conflicto C-08: PR-001 registra PASS en celular estable). Después, decidir si se autoriza un arnés de captura para aislar la causa.",
+      "nextAction": "Primero mirar si al mover o acercar el mapa después de volver reaparecen los nombres. Si reaparecen, borrar _lastLocalitySpriteRefreshCamera al reanudar; si no, seguir por las capas y sus imágenes. Comprobar con la prueba de ciclo de vida.",
       "occurrences": [
         {
           "id": "O-1",
@@ -324,6 +329,37 @@
           "observed": "Tras reanudar, menos de 36 símbolos en el log de la corrida corregida. El test original falla antes de medir.",
           "runId": null,
           "evidence": []
+        },
+        {
+          "id": "O-3",
+          "date": "2026-12-22",
+          "kind": "deteccion",
+          "origin": "prueba_automatizada",
+          "platform": "windows",
+          "appVersion": "1.8.1+36 beta (e4243dc + cambios sin commit)",
+          "observed": "Tras volver del PDF: 0 símbolos (antes 73). La prueba se ajustó en la copia para aceptar la cuarta capa de límites (San Luis).",
+          "runId": null,
+          "evidence": []
+        },
+        {
+          "date": "2026-12-22",
+          "kind": "deteccion",
+          "origin": "prueba_automatizada",
+          "platform": "android",
+          "appVersion": "1.8.1+36 beta (e4243dc + cambios sin commit), emulador Pixel_10_Pro",
+          "observed": "Tras volver del PDF: 0 símbolos (antes 36). Misma corrida que en Windows.",
+          "runId": null,
+          "evidence": [],
+          "id": "O-4"
+        },
+        {
+          "id": "O-5",
+          "date": "2026-12-22",
+          "kind": "deteccion",
+          "origin": "validacion_manual",
+          "observed": "El responsable, en su app: al volver de la carta no aparecen los nombres en el mapa.",
+          "runId": null,
+          "evidence": []
         }
       ],
       "comments": [
@@ -342,9 +378,29 @@
           "date": "2026-12-17",
           "event": "Prioridad propuesta",
           "detail": "P1. Sin confirmar por el responsable."
+        },
+        {
+          "date": "2026-12-22",
+          "event": "Nueva ocurrencia",
+          "detail": "prueba_automatizada: Tras volver del PDF: 0 símbolos (antes 36). Misma corrida que en Windows."
+        },
+        {
+          "date": "2026-12-22",
+          "event": "Nueva ocurrencia",
+          "detail": "validacion_manual: confirmado por el responsable en su app."
         }
       ],
-      "closure": null
+      "closure": null,
+      "files": [
+        "lib/gis/engine/maplibre_engine.dart",
+        "lib/gis/gis_map_screen.dart"
+      ],
+      "tests": [
+        "flutter test integration_test/maplibre_lifecycle_camera_profile_test.dart -d windows --dart-define=SUelosAR_MAPLIBRE_NATIVE=true (antes hay que actualizar la prueba: B-006)"
+      ],
+      "attempts": [
+        "Volver a montar el mapa al salir del visor (nueva GlobalKey): falla con «source already exists» al agregar las fuentes, antes de llegar a medir."
+      ]
     },
     {
       "id": "B-003",
@@ -449,6 +505,188 @@
         }
       ],
       "closure": null
+    },
+    {
+      "id": "B-005",
+      "title": "Santa Fe: algunas unidades tienen números donde va el nombre de la serie",
+      "description": "Al leer santa_fe_soil_polygons.pmtiles, 15 combinaciones de atributos (de 1.500) tienen un número en un campo SERIE: «0» y valores que parecen porcentajes (0,45 · 0,475 · 0,925 · 33,21).",
+      "priority": null,
+      "priorityBasis": "Sin prioridad hasta ver qué muestra la app en esas unidades.",
+      "priorityConfirmed": false,
+      "state": "posible",
+      "possibleCause": "Error al armar los datos de los polígonos (porcentaje copiado en el campo de serie). No demostrado.",
+      "impact": "Esas unidades podrían mostrar un número como serie o no ofrecer su ficha. No comprobado en la app.",
+      "platforms": [
+        "android",
+        "windows"
+      ],
+      "functionalityIds": [
+        "prov-sf",
+        "cartas-vinculacion"
+      ],
+      "stepsToReproduce": [
+        "Leer los atributos SERIE1 a SERIE6 de santa_fe_soil_polygons.pmtiles.",
+        "Buscar valores numéricos, por ejemplo en la unidad SMN-03 (SERIE5 = 0,925).",
+        "Seleccionar esa unidad en el mapa y ver qué series ofrece."
+      ],
+      "expected": "Cada campo SERIE tiene un código de serie o está vacío.",
+      "observed": "Valores numéricos en SERIE5 y SERIE6.",
+      "evidence": [
+        {
+          "type": "registro",
+          "ref": "assets/maps/santa_fe_soil_polygons.pmtiles (lectura de atributos, 2026-12-22)",
+          "note": "Lectura en solo lectura de las teselas del zoom máximo."
+        }
+      ],
+      "origin": "auditoria",
+      "nextAction": "Seleccionar en la app una unidad afectada y decidir si hay que corregir los datos.",
+      "confirmedCause": null,
+      "appVersions": [
+        "1.8.1+36 beta (e4243dc + cambios sin commit), copia de validación"
+      ],
+      "relatedChecks": [],
+      "relatedRuns": [],
+      "relatedManualTasks": [],
+      "legacyIds": [],
+      "detectedAt": "2026-12-22",
+      "occurrences": [],
+      "comments": [],
+      "history": [
+        {
+          "date": "2026-12-22",
+          "event": "Registrado",
+          "detail": "Validación del 2026-12-22, ejecutada por el asistente en una copia de SuelosAR. A revisar con el responsable."
+        }
+      ],
+      "closure": null,
+      "files": [
+        "assets/maps/santa_fe_soil_polygons.pmtiles",
+        "lib/repositories/santa_fe_series_repository.dart",
+        "assets/data/santa_fe_series_index.json"
+      ]
+    },
+    {
+      "id": "B-006",
+      "title": "Dos pruebas de integración quedaron desactualizadas y fallan sin que la función falle",
+      "description": "maplibre_lifecycle_camera_profile_test espera 3 capas de límites provinciales y ahora hay 4 (se sumó San Luis), por lo que se detiene antes de medir. maplibre_annotations_smoke_test falla porque la pantalla vuelve a cargar los marcadores guardados (ninguno) encima de los que pone la prueba.",
+      "priority": "P3",
+      "priorityBasis": "Afecta solo a las pruebas, no a la app. Propuesta del asistente, pendiente de confirmación del responsable.",
+      "priorityConfirmed": false,
+      "state": "abierto",
+      "possibleCause": "Las pruebas no se actualizaron junto con San Luis y la recarga de la pantalla.",
+      "impact": "Las pruebas marcan fallas falsas y la primera oculta el resultado de B-002.",
+      "platforms": [
+        "windows"
+      ],
+      "functionalityIds": [
+        "gis-motor",
+        "gis-marcadores"
+      ],
+      "stepsToReproduce": [
+        "Correr las dos pruebas en Windows con --dart-define=SUelosAR_MAPLIBRE_NATIVE=true."
+      ],
+      "expected": "Las pruebas pasan cuando la función anda.",
+      "observed": "Ciclo de vida: espera 3 y hay 4. Marcadores: la lista queda vacía en el primer intento; en el segundo, la variante de diagnóstico pasa completa.",
+      "evidence": [
+        {
+          "type": "log",
+          "ref": "scratchpad/it/maplibre_annotations_smoke_r2.log y diag_annot.log (carpeta temporal, fuera del repo)",
+          "note": "Original falla; variante que reintenta una vez pasa."
+        }
+      ],
+      "origin": "prueba_automatizada",
+      "nextAction": "Actualizar las dos pruebas en SuelosAR.",
+      "confirmedCause": null,
+      "appVersions": [
+        "1.8.1+36 beta (e4243dc + cambios sin commit), copia de validación"
+      ],
+      "relatedChecks": [],
+      "relatedRuns": [],
+      "relatedManualTasks": [],
+      "legacyIds": [],
+      "detectedAt": "2026-12-22",
+      "occurrences": [],
+      "comments": [],
+      "history": [
+        {
+          "date": "2026-12-22",
+          "event": "Registrado",
+          "detail": "Validación del 2026-12-22, ejecutada por el asistente en una copia de SuelosAR. A revisar con el responsable."
+        }
+      ],
+      "closure": null,
+      "files": [
+        "integration_test/maplibre_lifecycle_camera_profile_test.dart",
+        "integration_test/maplibre_annotations_smoke_test.dart"
+      ],
+      "tests": [
+        "flutter test integration_test/maplibre_lifecycle_camera_profile_test.dart -d windows --dart-define=SUelosAR_MAPLIBRE_NATIVE=true",
+        "flutter test integration_test/maplibre_annotations_smoke_test.dart -d windows --dart-define=SUelosAR_MAPLIBRE_NATIVE=true"
+      ]
+    },
+    {
+      "id": "B-007",
+      "title": "Los nombres del mapa tardan en aparecer al abrirlo",
+      "description": "Al entrar al mapa, los nombres de localidades tardan en cargar.",
+      "priority": "P2",
+      "priorityBasis": "Molesta en la función principal, pero los nombres terminan apareciendo. Propuesta del asistente, pendiente de confirmación del responsable.",
+      "priorityConfirmed": false,
+      "state": "abierto",
+      "possibleCause": "Leyendo el código, sin medir: al cargar el mapa base se dibuja como imagen cada nombre de las cuatro provincias, se vea o no (1.244 localidades y 189 departamentos en los datos; Buenos Aires en dos variantes, unas 2.100 imágenes), en tandas de 12 con addImageFromCanvas (maplibre_engine.dart, _registerCityLabelImages, línea 2047). Hay un orden de prioridad, pero no un límite a lo visible. Idea: generar solo lo visible al zoom actual y dejar el resto, y la variante inactiva de Buenos Aires, para cuando hagan falta.",
+      "confirmedCause": null,
+      "impact": "Al abrir el mapa cuesta ubicarse hasta que aparecen los nombres.",
+      "platforms": [],
+      "appVersions": [
+        "Beta en desarrollo del responsable (11a31a1 más cambios sin commit). No se indicó la plataforma."
+      ],
+      "functionalityIds": [
+        "gis-motor"
+      ],
+      "relatedChecks": [],
+      "relatedRuns": [],
+      "relatedManualTasks": [],
+      "legacyIds": [],
+      "stepsToReproduce": [
+        "Abrir la app y entrar al mapa.",
+        "Medir cuánto tardan en aparecer los nombres de localidades."
+      ],
+      "expected": "Los nombres de la zona visible aparecen junto con el mapa.",
+      "observed": "Tardan en aparecer. No se midió cuánto.",
+      "evidence": [
+        {
+          "type": "informe",
+          "ref": "observación del responsable en el chat, 2026-12-22",
+          "note": "Sin medición ni log. Para medir: correr en modo profile y leer las líneas GIS_LABEL_TIMING (first_locality_sprite_ready_ms)."
+        }
+      ],
+      "detectedAt": "2026-12-22",
+      "origin": "validacion_manual",
+      "nextAction": "Medir en modo profile antes de cambiar nada, y comparar después.",
+      "occurrences": [
+        {
+          "id": "O-1",
+          "date": "2026-12-22",
+          "kind": "deteccion",
+          "origin": "validacion_manual",
+          "observed": "Los nombres tardan en cargar al entrar al mapa.",
+          "runId": null,
+          "evidence": []
+        }
+      ],
+      "comments": [],
+      "history": [
+        {
+          "date": "2026-12-22",
+          "event": "Registrado",
+          "detail": "Observado por el responsable en su app."
+        }
+      ],
+      "closure": null,
+      "files": [
+        "lib/gis/engine/maplibre_engine.dart",
+        "lib/gis/engine/maplibre_reference_basemap.dart",
+        "lib/gis/gis_map_screen.dart"
+      ]
     }
   ]
 }
