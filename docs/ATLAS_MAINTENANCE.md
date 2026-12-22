@@ -335,3 +335,13 @@ Para borrar los datos privados, eliminar esa carpeta. El siguiente análisis tom
 3. Si es correcto, **Aceptar propuesta**: queda registrado con su justificación y evidencia. Si no, **Descartar**.
 4. Para cambiar el catálogo, editar a mano `data/atlas_catalog.json` y ejecutar `node scripts/validate-catalog.mjs`. Atlas no escribe en el catálogo.
 5. Si una firma de módulo está mal, corregir `data/atlas_arquitectura.json` a mano y agregar una prueba en `tests/arquitectura.test.mjs`. No se promueve a regla permanente nada que venga solo de una detección.
+
+## 15. Panel: ideas, paneles y encargos
+
+Comportamiento completo en `docs/ATLAS_PANEL_PRODUCTO.md`.
+
+- **Respaldar las ideas:** elegir un archivo en el panel («Crear archivo…») o usar «Exportar ideas (JSON)». Sin eso viven solo en el navegador.
+- **Sumar un panel:** 1) un módulo con `mount(root, input)` que arme un `section.bt` con su `.bt-bar`; 2) en `renderProduct()` crear su `.panel-slot`, montarlo y agregarlo a la lista de `arrange(...)`; 3) sumar sus pruebas.
+- **Disposición rota o paneles perdidos:** «Editar paneles» → «Restablecer».
+- **Mejorar un encargo:** completar en el catálogo `pending` y `validationNote` de la tarjeta, o en el bug `files`, `tests` y `attempts`.
+- **Probar:** `node --test tests/control.test.mjs tests/encargo.test.mjs tests/ideas.test.mjs tests/panels.test.mjs`.

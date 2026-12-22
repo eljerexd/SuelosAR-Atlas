@@ -563,3 +563,20 @@ El monitor clasifica los cambios sin commit de SuelosAR en **desarrollos**, con 
 - **Filtro provincial:** solo excluye la configuración provincial (`slugsConfig`). Un repositorio compartido que menciona una ruta de asset de una provincia sigue siendo analizado.
 - **Límites conocidos:** los tests de provincias que no coinciden con ningún módulo quedan en «En análisis». Un archivo de configuración provincial (p. ej. San Luis) puede asociarse a un desarrollo por import y no a su provincia; la revisión manual lo corrige antes de aprobar.
 - **Pruebas:** `tests/arquitectura.test.mjs` (24 pruebas con repositorios ficticios).
+
+## 15. Vista «Panel»
+
+`renderProduct()` (`assets/atlas.js`) crea un recuadro (`.panel-slot`) por panel dentro de `#product`, monta cada uno y después llama a `arrange()`.
+
+| Pieza | Archivos | Qué guarda en el navegador |
+| --- | --- | --- |
+| Bugs | `control.js`, `control-model.mjs` | `atlas.bugs-locales.v1`: reportes locales y marcas de «arreglado» |
+| Ideas | `ideas.js`, `ideas-model.mjs`, `ideas-file.js` | `atlas.ideas.v1`; el archivo elegido, en IndexedDB `atlas-ideas-file` |
+| Disposición | `panels.js`, `panels-model.mjs` | `atlas.panel-layout.v1` |
+| Encargos | `encargo.js`, `encargo-model.mjs` | nada |
+
+- Los modelos `.mjs` no tocan el DOM y se prueban en Node.
+- Ningún panel escribe en los archivos del repositorio. La única escritura en disco es el archivo de ideas que elige el usuario.
+- La marca de «arreglado» se aplica encima del registro al mostrarlo (`applyFixMark`); no lo copia, y se anula si aparece una detección nueva.
+- Paneles: fijos por defecto; arrastre y tamaño solo en modo edición y desde 761 px. En móvil se apilan.
+- La línea de color de la vista (General, Android, Windows) es `.viewport::after`, por encima de las tarjetas.

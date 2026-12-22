@@ -51,7 +51,7 @@ Atlas es una página web estática e interactiva que muestra el ecosistema de Su
 
 ### Alcance de los datos
 
-- Atlas muestra el **último commit remoto** de `main` y `beta`. No incluye los cambios locales sin commitear de SuelosAR. Esto se declara en `project.scope` y en la página.
+- Los estados y datos automáticos salen del **último commit remoto** de `main` y `beta`. El monitor local solo agrega marcas «Sin publicar» y «Sin commit», siempre separadas y sin cambiar estados. Esto se declara en `project.scope` y en la página.
 - Un archivo puede estar en `localOnlyPaths` cuando existe en el equipo de build pero está excluido de Git por diseño (hoy, `assets/maps/soil_polygons.pmtiles`). Ese archivo no se versiona, no se regenera ni se sube desde Atlas.
 
 ### Lector local del proyecto SuelosAR (proyecto local)
@@ -128,3 +128,14 @@ Detalle en `docs/ATLAS_ARCHITECTURE.md` (secciones 4.3, 6.15 y 6.16) y en `docs/
 - El estado del nodo central (SUELOSAR) no se presenta como el estado de todo el proyecto. Su ficha lo aclara.
 - Las tarjetas de estado cuentan funcionalidades (nodos sin subelementos). Los nodos estructurales se explican aparte. No se muestran porcentajes de avance.
 - Todo control deshabilitado explica por qué en texto visible, no solo en un `title`.
+
+### Vista «Panel» (bugs e ideas)
+
+Detalle en `docs/ATLAS_PANEL_PRODUCTO.md` y en `docs/ATLAS_ARCHITECTURE.md` (sección 15).
+
+- Las **ideas** son del usuario: viven en su navegador y, si lo eligió, en un archivo suyo. No agregan nodos al mapa ni cambian estados. No hay archivo de ideas en el repositorio.
+- El único archivo que la página modifica es el de ideas: uno que el usuario elige una vez y que después se actualiza con cada cambio. No elegir ni escribir dentro de SuelosAR. Atlas no se conecta a cuentas de Google ni de Microsoft.
+- «Marcar como arreglado» es la confirmación del usuario y queda en su navegador. Al registro oficial llega solo con `scripts/bugs.mjs importar`. Un agente no marca bugs como arreglados por él.
+- Los paneles están fijos; se mueven y estiran solo en modo edición. No agregar arrastres ni cambios de disposición fuera de ese modo.
+- Las claves de almacenamiento (`atlas.bugs-locales.v1`, `atlas.ideas.v1`, `atlas.panel-layout.v1`) guardan cosas del usuario: no cambiar su formato sin leer lo anterior.
+- «Copiar encargo» usa solo datos cargados en Atlas. No inventa texto.

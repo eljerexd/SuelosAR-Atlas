@@ -20,12 +20,15 @@ Atlas es un proyecto **independiente**. Es una página estática (HTML, CSS y Ja
 - **Vistas por plataforma**: General, Android y Windows.
 - **Procesos explicados**: recorridos paso a paso con su fuente en el código o en la documentación.
 - **Buscador** de módulos, funcionalidades, provincias, archivos y estados.
-- **Panel de reportes de bugs** con almacenamiento local y oficial separados, y exportación e importación en JSON.
+- **Panel de bugs** con almacenamiento local y oficial separados, «Marcar como arreglado», y exportación e importación en JSON.
+- **Panel de ideas** para anotar lo que viene, con guardado opcional en un archivo propio (por ejemplo dentro de Drive u OneDrive).
+- **Paneles acomodables:** en modo edición se arrastran y se estiran; la disposición queda guardada.
+- **Copiar encargo:** desde un bug, una tarjeta o una idea, un texto listo para pegar en Claude Code.
 - **Lector local opcional** (Chrome o Edge de escritorio): permite comparar una copia local de SuelosAR con el inventario de Atlas. Es de solo lectura y no sube nada.
 
 ## Arquitectura
 
-Atlas no tiene backend, base de datos ni proceso en segundo plano.
+Atlas no tiene backend ni base de datos. El único proceso en segundo plano es el monitor local, que es opcional.
 
 ```
 index.html                 Página principal
@@ -35,6 +38,9 @@ assets/                    Lógica y estilos del cliente
   filter-model.mjs         Criterios de los indicadores de estado (sin DOM)
   control.js               Panel de reportes de bugs
   control-model.mjs        Modelo del panel de reportes (sin DOM)
+  ideas.js, ideas-model.mjs, ideas-file.js   Panel de ideas y su archivo
+  panels.js, panels-model.mjs                Mover y estirar los paneles
+  encargo.js, encargo-model.mjs              Botón «Copiar encargo»
   local-project.js         Interfaz del lector local
   local-scan.js            Lógica del lector local (solo lectura)
   product-model.mjs        Modelo de la vista de producto
@@ -80,15 +86,15 @@ Un servicio de solo lectura en `127.0.0.1` permite que Atlas analice un clon loc
 node scripts/monitor-local.mjs --repo <ruta-a-SuelosAR>
 ```
 
-Después abrir Atlas, tocar «Local» y usar la sección «Monitor local». Detalle en `docs/ATLAS_MAINTENANCE.md` (sección 14) y `docs/ATLAS_ARCHITECTURE.md` (sección 14).
+Después abrir Atlas, tocar «Local» y usar la sección «Monitor local». El mapa marca las tarjetas con cambios «Sin publicar» o «Sin commit». Detalle en `docs/ATLAS_MAINTENANCE.md` (sección 14) y `docs/ATLAS_ARCHITECTURE.md` (sección 14).
 
 ## Cómo ejecutar los tests
 
 ```bash
-node --test tests/control.test.mjs tests/atlas.test.mjs tests/control-importacion.test.mjs tests/filtros-estado.test.mjs tests/monitor.test.mjs tests/provincias.test.mjs tests/arquitectura.test.mjs
+node --test tests/control.test.mjs tests/atlas.test.mjs tests/control-importacion.test.mjs tests/filtros-estado.test.mjs tests/monitor.test.mjs tests/provincias.test.mjs tests/arquitectura.test.mjs tests/encargo.test.mjs tests/ideas.test.mjs tests/panels.test.mjs
 ```
 
-Son 124 pruebas: 72 de la app y el panel, 8 de los indicadores de estado, 16 del monitor local, 12 del reconocimiento de provincias y 24 del analizador de arquitectura (con repositorios temporales o datos ficticios, nunca con SuelosAR).
+Son 156 pruebas: 75 de la app y el panel de bugs, 16 de encargos, ideas y paneles, 8 de los indicadores de estado, 20 del monitor local, 13 del reconocimiento de provincias y 24 del analizador de arquitectura (con repositorios temporales o datos ficticios, nunca con SuelosAR).
 
 ## Validadores
 

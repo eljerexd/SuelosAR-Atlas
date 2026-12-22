@@ -1,14 +1,20 @@
-# Panel de SuelosAR Atlas: BUGS
+# Vista «Panel» de SuelosAR Atlas: Bugs e Ideas
 
-Estado al 2026-12-17. La vista «Panel» (tercer botón de Lista / Mapa / Panel) es una vista independiente y solo muestra los bugs de SuelosAR. La vista inicial de Atlas es el Mapa en escritorio y la Lista en móvil; el Panel se abre desde su botón. Lo dibuja `assets/control.js`; las reglas, en `assets/control-model.mjs` (sin DOM). La fuente oficial es `data/atlas_bugs.json`.
+La vista «Panel» (tercer botón de Lista / Mapa / Panel) tiene recuadros independientes: hoy **Bugs** y **Ideas nuevas**. La vista inicial de Atlas es el Mapa en escritorio y la Lista en móvil; el Panel se abre desde su botón.
 
-## Qué muestra
+## Panel de Bugs
 
-- Encabezado **BUGS — SUELOSAR** dentro de un recuadro rojo.
-- Botón **+ Reportar bug**.
-- Lista vertical compacta, ordenada por prioridad (Crítica, Alta, Media, Baja, y al final los posibles sin prioridad). Cada bug muestra: prioridad, título, estado, descripción breve, posible causa (o «Pendiente de investigar») y de dónde viene: «Registro oficial» o «Solo en este navegador».
-- Al hacer clic en un bug se despliega un detalle sencillo: descripción, causa, plataforma, versión, fecha y captura.
-- «Ver cerrados y corregidos (n)»: los bugs corregidos o cerrados quedan ocultos por defecto.
+Lo dibuja `assets/control.js`; las reglas, en `assets/control-model.mjs` (sin DOM). La fuente oficial es `data/atlas_bugs.json`.
+
+- Encabezado **BUGS — SUELOSAR** y botón **+ Reportar bug**.
+- Lista agrupada en **Abiertos** y **Posibles**, ordenada por prioridad. Cada bug muestra título, prioridad, número y plataformas.
+- Al tocar un bug se despliega debajo: «Marcar como arreglado», «Copiar encargo», qué pasa, posible causa (o «Pendiente de investigar»), impacto, cómo reproducirlo, a qué afecta (con salto al mapa) y estado.
+- «Ver cerrados y corregidos (n)»: quedan ocultos por defecto.
+- Al pie: cuántos hay en el registro y cuántos en este navegador, con exportar e importar.
+
+## Copiar encargo
+
+Copia un texto listo para pegar en Claude Code. Está en cada bug, en cada tarjeta del mapa (menos la central) y en cada idea pendiente. Lo arma `assets/encargo-model.mjs` con lo cargado en Atlas; no inventa datos ni ejecuta nada. Si el navegador no deja copiar, muestra el texto seleccionado.
 
 ## Marcar como arreglado
 
@@ -45,10 +51,10 @@ Si se borra el almacenamiento del navegador, los reportes locales se pierden: ex
 
 ## Verificación
 
-- `node --test tests/control.test.mjs tests/atlas.test.mjs`: 69 de 69 pasan.
+- Pruebas: `tests/control.test.mjs`, `tests/control-importacion.test.mjs`, `tests/encargo.test.mjs`, `tests/ideas.test.mjs`, `tests/panels.test.mjs` y la parte de panel de `tests/atlas.test.mjs`.
 - `node scripts/bugs.mjs validar`: sin errores.
-- Navegador: reporte con campos vacíos (muestra los tres errores y conserva lo escrito), reporte válido (aparece en la lista como «Solo en este navegador»), recarga (persiste), detalle, «Ver cerrados». Escritorio y celular 375×812 sin desplazamiento horizontal. Lista, Mapa y ficha sin errores de consola.
-- No verificado: el diálogo de archivo del sistema para exportar e importar.
+- En un navegador de prueba (Edge sin ventana, 1440 × 900): reportar, marcar como arreglado y deshacer, copiar encargo, anotar ideas, guardar en un archivo, recargar, perder el permiso, mover y estirar paneles.
+- No verificado: las ventanas de Windows para elegir o exportar archivos, ni la sincronización de Drive u OneDrive.
 
 ## Panel «Ideas» (al lado de Bugs)
 
