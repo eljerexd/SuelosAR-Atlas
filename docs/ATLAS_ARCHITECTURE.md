@@ -202,8 +202,8 @@ Tooltips: `title` en nodos, tarjetas de resumen y botones con texto corto. Los n
 ### 6.4 Distribución de escritorio (más de 960 px)
 
 - Encabezado de 56 px en una línea.
-- Los chips de estado están **siempre visibles** junto a «Procesos». No hay resumen desplegable: no tapan el mapa ni cambian su tamaño.
-- Altura del mapa medida (panel abierto): 79 % en 1920 × 1080; 65 % en 1366 × 768 (chips en segunda fila); 61 % en 1024 × 768. La franja inferior (barra de herramientas 53 px, franja de estado 30 px, leyenda 41 px, pie 33 px) ocupa unos 213 px; en pantallas de menos de 900 px de alto no se llega al 80 %.
+- Los chips de estado están **siempre visibles**. Desde 1700 px de ancho comparten fila con los filtros; por debajo bajan a una segunda. «Validación pendiente» va separada con la etiqueta «Del total:» porque es otra dimensión y no se suma a las demás. Los tipos de línea ya no se repiten en la barra: están en la leyenda.
+- Altura del mapa medida (panel abierto, 2026-12-21): 902 px en 1920 × 1080 (83 %); 550 px en 1366 × 768 (72 %); 450 px en 1024 × 768 (59 %). La leyenda flota sobre el lienzo, abajo a la derecha, y no quita alto. Al abrir un recorrido, el mapa cede alto y el pie no se pisa.
 - Explorador a la izquierda (el mapa ocupa el resto), panel de detalle de 360 px a la derecha.
 - «Ocultar» en el panel lo cierra y el mapa ocupa todo el ancho. «Mostrar detalle» (en los controles del mapa) lo reabre.
 - Sin desplazamiento vertical en 1366 × 768 ni en 1920 × 1080 (medido). Sin desbordes horizontales en 375, 390, 768, 1024, 1366 y 1920 de ancho.
@@ -224,7 +224,7 @@ Tooltips: `title` en nodos, tarjetas de resumen y botones con texto corto. Los n
 - **Conexiones**: curvas SVG desde el borde del padre hacia el hijo. La conexión del nodo seleccionado y de su padre se resalta.
 - **Estado inicial**: raíz y sus 12 ramas principales visibles. Se encuadran al cargar y al cambiar de tamaño.
 - **Zoom y desplazamiento**: rueda del mouse (zoom hacia el cursor), arrastre para mover, pellizco en pantallas táctiles, botones «−», «+», «Ajustar» y «Centrar». Zoom entre 0,3 y 2,4.
-- **Ajustar**: encuadra todos los nodos visibles. La escala queda entre 0,5 y 1,15. El área considerada excluye la franja de los controles y, en móvil, la parte cubierta por la hoja.
+- **Ajustar**: muestra todos los nodos visibles a la vez, aunque la escala baje de la de lectura (mínimo 0,3). El encuadre automático (al cargar o cambiar de vista) no baja de 0,9. El área considerada excluye la franja de los controles y, en móvil, la parte cubierta por la hoja.
 - **Centrar**: al seleccionar, expandir o contraer un nodo, el mapa lo centra sin bajar la escala de legibilidad (0,8 en escritorio, 0,9 en móvil) y sin encuadrar el subárbol completo.
 - **Reutilización de elementos**: al re-renderizar, los nodos existentes se actualizan en lugar de recrearse. El foco del teclado no se pierde al seleccionar o expandir.
 
@@ -332,7 +332,7 @@ Seguridad del render: el contenido se escribe con `textContent` y nodos DOM. No 
 
 ### 6.14 Ubicación, estados y ayuda
 
-- **Ubicación**: la barra bajo los controles muestra la ruta del nodo seleccionado, con cada rama como enlace (SUELOSAR → 01. Mapa GIS → Mediciones de distancia y superficie). Sin selección dice «Vista general del ecosistema». En móvil la etiqueta «Ubicación» se oculta para ganar espacio.
+- **Ubicación**: la barra bajo los controles muestra la ruta del nodo seleccionado, con cada rama como enlace (SUELOSAR → 01. Mapa GIS → Mediciones de distancia y superficie). Sin selección dice «Vista general del ecosistema». En móvil la etiqueta «Ubicación» se oculta para ganar espacio. La ficha de bienvenida deja plegadas «Cómo se cuenta», «Implementación y validación» y «Alcance de los datos». El indicador «Local» muestra «Monitor conectado» cuando no hay carpeta conectada en el navegador y el monitor local responde.
 - **Navegar a un nodo relacionado** (chip, miga, resultado de búsqueda): se revelan sus ramas, se selecciona, se centra el mapa sin cambiar la escala si ya es legible, se resalta el nodo unos segundos y, en lista, se desplaza la fila. Si el nodo ya está a la vista, el mapa no se mueve.
 - **Sin perder el mapa**: expandir o contraer un nodo mueve el mapa solo lo necesario para que el nodo y sus hijos inmediatos sigan a la vista. Seleccionar un nodo no mueve el mapa, salvo que venga de una navegación con destino.
 - **Estados**: los seis estados se explican en la leyenda, en cada tarjeta del resumen (su descripción), en la ficha del nodo y en la ficha de estado. Tocar un chip de estado muestra su ficha; tocarlo otra vez vuelve a la vista general.
@@ -390,8 +390,8 @@ Permisos: `contents: write` (solo para el commit de datos), `pages: write`, `id-
 - **Lectores de pantalla no probados.** Se revisaron roles, nombres y estados ARIA, pero no se verificó con NVDA, VoiceOver ni TalkBack.
 - En 768 × 1024 el encabezado ocupa dos líneas por el ancho de la fecha y del commit.
 - El mapa en teléfono usa `touch-action: none`; el arrastre sobre el mapa no desplaza la página.
-- Con muchos nodos visibles, «Ajustar» no baja la escala de 0,5: el resto se recorre desplazando.
-- Los chips de estado están siempre visibles junto a «Procesos»; no hay resumen desplegable que reduzca la altura del mapa.
+- Con muchos nodos visibles, «Ajustar» achica el texto; para leer hay que acercar.
+- Los chips de estado están siempre visibles; no hay resumen desplegable que reduzca la altura del mapa.
 - La franja de ayuda ocupa unos 50 px en escritorio y unos 60 px en móvil hasta que se toca «Entendido». En 1366 × 768 reduce la altura del mapa a unos 385 px mientras esté visible.
 - Los campos `purpose` y `capabilities` del catálogo están previstos en la ficha, pero el catálogo actual no los tiene. Hasta que se completen (con evidencia), la ficha solo muestra la descripción corta.
 - En móvil, «Vista general», «Expandir rama» y «Contraer todo» van en una sola fila (se redujo una fila, pero no se quitó ninguna acción). «Ajustar» y los zooms siguen en los controles del mapa.
@@ -400,7 +400,7 @@ Permisos: `contents: write` (solo para el commit de datos), `pages: write`, `id-
 
 - **Selector de vista** (General, Compartido, Android, Windows): es un filtro sobre el mismo árbol. No duplica nodos. `viewSet()` decide qué se ve: *Compartido* muestra los nodos con alcance `shared` o `different`; *Android* y *Windows* muestran su rama, sus `includes`, las dependencias compartidas de esos componentes y los nodos de su alcance, más los ancestros necesarios para llegar desde la raíz.
 - **General**: la bifurcación se ve en las ramas 11 y 12, que cuelgan de la raíz. Las conexiones de plataforma (trazo y punto) aparecen solo al seleccionar una de esas ramas o un componente que usan; así no cruzan el mapa.
-- **Disponibilidad** en cada funcionalidad: pastilla con texto y color (Compartida, Solo Android, Solo Windows, Implementación diferente, Pendiente de verificar; «No aplica» no se muestra en el mapa).
+- **Disponibilidad** en cada funcionalidad: pastilla con texto y color (Compartida, Solo Android, Solo Windows, Implementación diferente, Pendiente de verificar; «No aplica» no se muestra en el mapa). En la vista General, las tarjetas no etiquetan «Compartida» (es lo habitual; la ficha y la leyenda lo indican); en las demás vistas se muestran todas.
 - **Ficha**: sección «Disponibilidad por plataforma» con la evidencia revisada, y tabla «Comparación Android y Windows» con disponibilidad, implementación, archivos, dependencias, diferencias y estado de validación. Es una tabla simple, sin comparador.
 - **Móvil**: el mismo selector, en una fila propia del panel superior, con botones de 44 px de alto.
 - **Texto de cada vista**: `SCOPE_NOTES` en `assets/atlas.js`, visible debajo de la barra de herramientas.
@@ -409,7 +409,7 @@ Permisos: `contents: write` (solo para el commit de datos), `pages: write`, `id-
 
 - **Tipos de relación** (leyenda del panel): técnica (trazo sólido, con flecha), flujo de datos (discontinuo, con flecha), conceptual (punteado, sin flecha: no es ejecución) y plataforma (trazo y punto).
 - **Al expandir**: el trazo se dibuja en 500 ms para el árbol y las dependencias sólidas; el resto se funde. Los nodos nuevos aparecen en 300 ms. Solo se animan las conexiones nuevas: al volver a seleccionar no se repiten.
-- **Al seleccionar**: el nodo y sus conexiones directas quedan resaltados; el resto se atenúa (opacidad 0,72 en nodos y 0,42 en conexiones, para no ocultar nada). **Tocar el fondo** del mapa quita la selección y restaura todo, sin cambiar zoom ni posición.
+- **Al seleccionar**: el nodo y sus conexiones directas quedan resaltados; el resto se atenúa (opacidad 0,85 en nodos y 0,42 en conexiones, para no ocultar nada). **Tocar el fondo** del mapa quita la selección y restaura todo, sin cambiar zoom ni posición.
 - **Dependencias**: al señalar un chip de dependencia (puntero o foco) se dibuja el camino con su flecha y un punto que lo recorre dos veces (1,2 s). Al tocarlo se navega, y el camino se mantiene 1,8 s.
 - **Recorridos** (botón «Procesos»): cinco procesos del catálogo, con anterior, reproducir/pausar, siguiente y velocidad (lenta 4,0 s, normal 2,6 s, rápida 1,4 s por paso). No mueven el mapa: al iniciar, abren las ramas necesarias y encuadran una sola vez. Cada paso lista sus fuentes en el código o la documentación.
 - **Movimiento reducido**: con `prefers-reduced-motion` no hay trazos, fundidos ni puntos. Los recorridos siguen funcionando porque los controla el usuario.

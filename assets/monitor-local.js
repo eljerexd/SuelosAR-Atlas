@@ -131,6 +131,9 @@ async function verEvidencia(id) {
 }
 
 function render() {
+  // Avisa al indicador «Local» del encabezado.
+  document.documentElement.dataset.monitor = estado.conectado ? "on" : "off";
+  document.dispatchEvent(new CustomEvent("atlas:monitor"));
   if (!raiz) return;
   raiz.replaceChildren();
   raiz.append(el("h3", { class: "monitor-title", id: "monitor-title", text: "Monitor local" }));
@@ -342,6 +345,8 @@ export function initMonitorLocal() {
     timerSondeo = setInterval(refrescar, 30000);
   });
   render();
+  // Solo con Atlas servido en este equipo: desde una página publicada no se consulta la red local al cargar.
+  if (["localhost", "127.0.0.1"].includes(location.hostname)) refrescar();
 }
 
 initMonitorLocal();

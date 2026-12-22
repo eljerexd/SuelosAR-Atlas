@@ -14,6 +14,7 @@ const STATES = {
   actualizado: { label: "Actualizado", data: "ok" },
   "permiso-requerido": { label: "Permiso requerido", data: "warn" },
   "no-disponible": { label: "No disponible", data: "bad" },
+  "sin-soporte": { label: "No admitido aquí", data: "off" },
 };
 
 const st = {
@@ -237,14 +238,16 @@ function changeLabel(kind) {
 }
 
 function renderChip() {
-  const meta = STATES[st.state];
   const chip = $("local-project");
   if (!chip) return;
+  // Sin carpeta conectada en este navegador, el indicador refleja el monitor local si responde.
+  const viaMonitor = ["no-conectado", "sin-soporte"].includes(st.state) && document.documentElement.dataset.monitor === "on";
+  const meta = viaMonitor ? { label: "Monitor conectado", data: "ok" } : STATES[st.state];
   chip.dataset.state = meta.data;
   const counts = st.report?.git?.changes?.length;
-  $("local-state").textContent = counts !== undefined && st.state !== "no-conectado" ? `${meta.label} · ${counts} cambios` : meta.label;
-  chip.setAttribute("aria-label", `Proyecto local: ${meta.label}${counts !== undefined ? `, ${counts} cambios sin commit` : ""}`);
-  chip.title = st.message || meta.label;
+  $("local-state").textContent = !viaMonitor && counts !== undefined && st.state !== "no-conectado" ? `${meta.label} · ${counts} cambios` : meta.label;
+  chip.setAttribute("aria-label", `Proyecto local: ${meta.label}${!viaMonitor && counts !== undefined ? `, ${counts} cambios sin commit` : ""}`);
+  chip.title = viaMonitor ? "El monitor local está respondiendo en este equipo. Detalle al abrir." : st.message || meta.label;
 }
 
 function row(label, ...value) {
@@ -259,7 +262,7 @@ function renderDialog() {
   const github = st.getGithub(r?.repo?.branch || "beta");
   const controls = [];
   if (st.state === "permiso-requerido" && st.handle) controls.push(h("button", { type: "button", class: "btn btn--primary", onclick: reconnect }, "Reconectar"));
-  if (!st.handle) controls.push(h("button", { type: "button", class: "btn btn--primary", onclick: connect }, "Conectar proyecto local"));
+  if (!st.handle) controls.push(h("button", { type: "button", class: "btn btn--primary", onclick: connect, disabled: supported() ? undefined : true }, "Conectar proyecto local"));
   if (st.handle && st.state !== "no-conectado") controls.push(h("button", { type: "button", class: "btn", onclick: () => analyze(st.handle, { full: false }), disabled: st.running || undefined }, "Actualizar ahora"));
   if (st.handle) controls.push(h("button", { type: "button", class: "btn", onclick: connect }, "Elegir otra carpeta"));
   if (st.handle) controls.push(h("button", { type: "button", class: "btn btn--ghost", onclick: disconnect }, "Desconectar"));
@@ -269,7 +272,7 @@ function renderDialog() {
   ];
 
   if (!supported()) {
-    children.push(h("p", { class: "local-note bad", text: "Este navegador no admite la conexión a carpetas locales (File System Access API). Atlas no simula la conexión." }));
+    children.push(h("p", { class: "local-note bad", text: "«Conectar proyecto local» está deshabilitado: este navegador no admite leer carpetas (File System Access API). Usá Chrome o Edge en escritorio. El monitor local, debajo, funciona aparte." }));
   }
 
   if (r) {
@@ -357,6 +360,8 @@ export function initLocalProject({ getGithub } = {}) {
   const chip = $("local-project");
   const dialog = $("local-dialog");
   if (!chip || !dialog) return;
+  document.addEventListener("atlas:monitor", renderChip);
+  renderChip();
   chip.addEventListener("click", () => {
     renderDialog();
     dialog.showModal();
@@ -366,7 +371,7 @@ export function initLocalProject({ getGithub } = {}) {
     if (document.visibilityState === "visible" && st.handle && st.nextAt && Date.now() >= st.nextAt) analyze(st.handle, { full: false });
   });
   if (!supported()) {
-    setState("no-disponible", "Este navegador no permite leer carpetas locales. Usá Chrome o Microsoft Edge en escritorio.");
+    setState("sin-soporte", "Este navegador no permite leer carpetas locales. Usá Chrome o Microsoft Edge en escritorio.");
     return;
   }
   restore();

@@ -46,6 +46,7 @@
   <!-- C + D. Mapa y ficha de información -->
   <main class="workspace" id="workspace">
     <section class="explorer" id="explorer" aria-label="Explorador del ecosistema" data-view="map">
+      <div class="controls">
       <div class="toolbar">
         <button type="button" class="btn filters-toggle" id="filters-toggle" aria-expanded="false" aria-controls="toolbar-body">Filtros y acciones</button>
         <div class="toolbar__body" id="toolbar-body">
@@ -68,6 +69,8 @@
         <span class="toolbar__status-title" id="stat-title">Estado</span>
         <ul class="stat-grid" id="stat-grid"></ul>
         <ul class="line-key" id="line-key" aria-label="Tipos de línea"></ul>
+      </div>
+
       </div>
 
       <div class="status-row">
@@ -119,7 +122,7 @@
         <div class="map-controls" id="map-controls" role="group" aria-label="Controles del mapa">
           <button type="button" class="btn btn--icon" id="zoom-out" aria-label="Alejar" title="Alejar">−</button>
           <button type="button" class="btn btn--icon" id="zoom-in" aria-label="Acercar" title="Acercar">+</button>
-          <button type="button" class="btn" id="fit" title="Encuadrar los nodos visibles en la pantalla">Ajustar</button>
+          <button type="button" class="btn" id="fit" title="Ver todos los nodos visibles a la vez (el texto puede achicarse)">Ajustar</button>
           <button type="button" class="btn btn--desk" id="panel-open" hidden>Mostrar detalle</button>
         </div>
       </div>

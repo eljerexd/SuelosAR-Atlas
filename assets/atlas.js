@@ -393,13 +393,6 @@ function computeLayout() {
 
 // ---------- Mapa: elementos, conexiones y vista ----------
 
-// Marca de «implementado»: check verde junto a la etiqueta. Decorativa; la etiqueta de texto ya dice el estado.
-function checkIcon() {
-  const svg = svgEl("svg", { viewBox: "0 0 16 16", class: "node__check-icon", "aria-hidden": "true", focusable: "false" });
-  svg.append(svgEl("path", { d: "M3 8.5l3.2 3.2L13 4.8" }));
-  return el("span", { class: "node__check" }, [svg]);
-}
-
 function buildItem(id) {
   const node = state.nodes.get(id);
   const isRoot = id === ROOT_ID;
@@ -410,7 +403,6 @@ function buildItem(id) {
     el("div", { class: "node__title", text: node.title }),
     isRoot && node.subtitle ? el("div", { class: "node__sub", text: node.subtitle }) : null,
     el("div", { class: "node__meta" }, [
-      node.status === "IMPLEMENTADO" ? checkIcon() : null,
       el("span", { class: `pill pill--s-${node.status}`, text: statusLabel(node.status) }),
       scopePillFor(id),
       count,
@@ -876,6 +868,7 @@ function goTo(id, { focus = false, trail = false } = {}) {
 
 // Cambia la vista de plataforma sin dibujar: sincroniza botones, nota y caché.
 function setScopeState(scope) {
+  $("explorer").dataset.scope = scope;
   state.scopeView = scope;
   state.scopeCache = null;
   document.querySelectorAll("[data-scope]").forEach((b) => {
@@ -1137,7 +1130,6 @@ function renderLocation() {
     });
   } else {
     parts.push(el("strong", { class: "location__here", text: "Vista general del ecosistema" }));
-    parts.push(el("span", { class: "location__hint", text: "Tocá una rama para explorarla" }));
   }
   nav.replaceChildren(...parts);
 }
@@ -1149,6 +1141,8 @@ function section(heading, body) {
 }
 
 const emptyP = (text) => el("p", { class: "empty", text });
+// Sección plegada: información de consulta que no hace falta ver de entrada.
+const folded = (heading, body) => el("details", { class: "tech" }, [el("summary", { text: heading }), el("div", { class: "tech__body" }, [body])]);
 
 // ---------- Verificaciones manuales ----------
 // Tareas que Atlas no puede comprobar por sí mismo (dispositivo, instalación, permisos, gestos).
@@ -1240,13 +1234,15 @@ function statusBlock(node) {
   const dims = state.catalog.dimensions || {};
   const implLabel = node.implementation ? dims.implementation?.[node.implementation]?.label || node.implementation : "sin dato";
   const valLabel = node.validation ? dims.validation?.[node.validation]?.label || node.validation : "sin dato";
+  // Los módulos no tienen dimensiones propias: no se muestra «sin dato».
   return el("div", {}, [
-    el("p", { class: "status-line" }, [
-      el("span", { class: "status-line__item" }, [el("strong", { text: "Implementación: " }), implLabel]),
-      el("span", { class: "status-line__item" }, [el("strong", { text: "Validación: " }), valLabel]),
-    ]),
+    node.implementation || node.validation
+      ? el("p", { class: "status-line" }, [
+          el("span", { class: "status-line__item" }, [el("strong", { text: "Implementación: " }), implLabel]),
+          el("span", { class: "status-line__item" }, [el("strong", { text: "Validación: " }), valLabel]),
+        ])
+      : null,
     el("p", { text: plainStatusNote(node) }),
-    el("p", { class: "muted", text: "El estado general resume el catálogo. Implementación y validación se evalúan por separado." }),
   ]);
 }
 
@@ -1256,7 +1252,7 @@ function dimensionSummary(s) {
   const im = s.implementation || {};
   const vm = s.validation || {};
   const implRows = [
-    ["Implementadas (implementación completa)", im.completa || 0],
+    [`Implementación completa (incluye ${s.implementedPendingValidation || 0} sin validar)`, im.completa || 0],
     ["Parciales (implementación parcial)", im.parcial || 0],
     ["Pendientes de desarrollo (no implementadas)", im.no_implementado || 0],
   ];
@@ -1410,7 +1406,8 @@ function platformSections(id) {
   const node = state.nodes.get(id);
   const p = node.platforms;
   const out = [];
-  if (p) {
+  // Un agrupador sin alcance propio no necesita la sección de plataforma.
+  if (p && !(p.scope === "na" && !isLeaf(id))) {
     const details = [];
     for (const key of ["android", "windows"]) {
       const d = p[key];
@@ -1619,7 +1616,7 @@ function statusDetail(key) {
     section(
       "Dónde verlo en el mapa",
       el("p", {
-        text: "Los nodos visibles con este estado se resaltan en el mapa. Los de ramas cerradas aparecen al expandirlas. Tocá una funcionalidad para ver su ficha.",
+        text: "Los nodos visibles con este estado se resaltan en el mapa. Los de ramas cerradas aparecen al expandirlas. Elegí una funcionalidad para ver su ficha.",
       })
     ),
   ];
@@ -1633,10 +1630,10 @@ function overviewDetail() {
     section(
       "Pasos",
       el("ul", {}, [
-        el("li", { text: "Tocá una rama para ver su ficha." }),
+        el("li", { text: "Elegí una rama para ver su ficha." }),
         el("li", { text: "«+» despliega sus ítems. «Expandir rama» despliega la rama seleccionada." }),
         el("li", { text: "El buscador encuentra módulos, funcionalidades, provincias, archivos y estados." }),
-        el("li", { text: "Tocá un estado junto a «Procesos» para ver qué significa y dónde está." }),
+        el("li", { text: "Elegí un estado de la barra superior para ver qué significa y dónde está." }),
       ])
     ),
     section(
@@ -1654,10 +1651,10 @@ function overviewDetail() {
       "Plataformas",
       el("p", { text: "Android y Windows derivan del mismo núcleo compartido. Usá el selector General / Compartido / Android / Windows para ver cada versión." })
     ),
-    section("Cómo se cuenta", (() => { const n = statsNotes(nodeStats()); return el("div", {}, [el("p", { text: n.sum }), el("p", { text: n.note })]); })()),
-    section("Implementación y validación", dimensionSummary(nodeStats())),
+    folded("Cómo se cuenta", (() => { const n = statsNotes(nodeStats()); return el("div", {}, [el("p", { text: n.sum }), el("p", { text: n.note })]); })()),
+    folded("Implementación y validación", dimensionSummary(nodeStats())),
     section("Verificaciones manuales", manualOverview()),
-    section("Alcance de los datos", el("p", { text: state.catalog.project.scope || "" })),
+    folded("Alcance de los datos", el("p", { text: state.catalog.project.scope || "" })),
   ];
 
   const info = state.repo?.branches?.[state.branch];
@@ -1763,14 +1760,15 @@ function renderStats() {
       const count = isVal ? s.pendingValidation : s.counts[key] || 0;
       const meaning = isVal ? "Funcionalidades sin validación funcional ni de producción, sea cual sea su implementación." : st.meaning;
       const pressed = isVal ? state.validationView : state.statusView === key;
-      return el("li", {}, [
+      return el("li", { class: isVal ? "is-cross" : null }, [
+        isVal ? el("span", { class: "stat__cross", text: "Del total:" }) : null,
         el(
           "button",
           {
             type: "button",
             class: "stat",
             style: `--c:var(--st-${key})`,
-            title: `${st.label}: ${meaning} Tocá para resaltarlas; tocá otra vez para quitar el filtro.`,
+            title: `${st.label}: ${meaning}${isVal ? " Se cruza con los demás estados: no se suma a ellos." : ""} Clic para resaltarlas; otro clic quita el filtro.`,
             "aria-label": `${st.label}: ${count}. ${meaning}`,
             "aria-pressed": String(pressed),
             "data-status": key,
@@ -1813,6 +1811,7 @@ function statsNotes(s) {
     sum: `${s.leaves} funcionalidades · ${s.structural} nodos estructurales · ${s.assigned} de ${s.total} con estado asignado`,
     note:
       `Las tarjetas cuentan ${s.leaves} funcionalidades: hojas del catálogo que son funcionalidades de la app. ` +
+      `«Validación pendiente» se cruza con los demás estados, así que no se suma a ellos. ` +
       `Por alcance de plataforma: ${scopeText}. Cada funcionalidad se cuenta una sola vez. ` +
       `Fuera de las tarjetas quedan ${k.herramienta || 0} herramientas de desarrollo o datos y ${k.estructura || 0} elementos de estructura o listas. ` +
       `Los ${s.structural} nodos estructurales (la raíz, las ${childCount(ROOT_ID)} ramas principales${grouperText}) también tienen estado asignado, pero no se suman a las tarjetas. ` +
@@ -1851,10 +1850,11 @@ function renderLegend() {
     el("div", { class: "legend__item" }, [el("span", { class: `pill pill--av pill--av-${key}`, text: a.label }), el("small", { text: a.meaning })])
   );
   $("legend").replaceChildren(
-    el("h4", { text: "Estados (tocá uno para ver qué significa)" }),
+    el("h4", { text: "Estados (elegí uno para ver qué significa)" }),
     ...statuses,
     el("h4", { text: "Disponibilidad por plataforma" }),
     ...avails,
+    el("p", { class: "muted", text: "En la vista General las tarjetas no etiquetan «Compartida», que es lo habitual. La ficha siempre indica la disponibilidad." }),
     el("h4", { text: "Tipos de relación entre nodos" }),
     ...kinds,
     el("h4", { text: "Categorías (color del borde)" }),
@@ -2117,7 +2117,7 @@ function setupHelp() {
   }
   $("help-text").textContent = MQ.phone.matches
     ? "Tocá una rama para ver su ficha y «+» para desplegarla. El buscador encuentra cualquier módulo, provincia o archivo."
-    : "Tocá una rama para ver su ficha. Usá «+» para desplegarla y el buscador para encontrar cualquier módulo, provincia, archivo o estado.";
+    : "Hacé clic en una rama para ver su ficha. Usá «+» para desplegarla y el buscador para encontrar cualquier módulo, provincia, archivo o estado.";
   help.hidden = seen;
   $("help-ok").addEventListener("click", () => {
     help.hidden = true;
@@ -2324,7 +2324,8 @@ function setupControls() {
   $("collapse-all").addEventListener("click", collapseAll);
   $("zoom-in").addEventListener("click", () => zoomCenter(1.2));
   $("zoom-out").addEventListener("click", () => zoomCenter(1 / 1.2));
-  $("fit").addEventListener("click", () => fitBox(boxOf(visibleIds())));
+  // «Ajustar» muestra todo lo visible aunque el texto quede más chico que la escala de lectura.
+  $("fit").addEventListener("click", () => fitBox(boxOf(visibleIds()), { minScale: 0.3 }));
   $("panel-collapse").addEventListener("click", () => setPanelHidden(true));
   $("panel-open").addEventListener("click", () => setPanelHidden(false));
   $("panel-close").addEventListener("click", closeSheet);

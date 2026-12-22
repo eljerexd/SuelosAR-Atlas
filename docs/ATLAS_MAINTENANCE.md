@@ -165,7 +165,7 @@ Levantar la página con `node scripts/serve.mjs 4173` y abrir `http://127.0.0.1:
 | 375 × 812 | Vista de lista, sin desplazamiento horizontal, controles de 44 px, hoja inferior con botón de cierre. |
 | 390 × 844 | Igual que 375. Buscador con resultados resaltados y teclado (↓, ↑, Enter, Escape). |
 | 768 × 1024 | Hoja inferior con mapa; encabezado en dos líneas aceptable. |
-| 1366 × 768 | Mapa dentro de la pantalla sin desplazamiento vertical (medido); chips de estado en la barra; mapa a unos 65 % de la altura; panel lateral. |
+| 1366 × 768 | Mapa dentro de la pantalla sin desplazamiento vertical (medido); chips de estado en segunda fila; mapa a unos 72 % de la altura; panel lateral. |
 | 1920 × 1080 | Chips de estado en una línea junto a «Procesos»; mapa a unos 79 % de la altura; panel lateral visible. |
 
 Comprobaciones mínimas en cada tamaño:
