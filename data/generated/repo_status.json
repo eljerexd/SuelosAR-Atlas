@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-16T18:06:18.002Z",
+  "generatedAt": "2026-12-23T01:49:52.387Z",
   "source": {
     "repository": "eljerexd/suelosar",
     "remote": "https://github.com/eljerexd/suelosar",
@@ -9,12 +9,12 @@
     "main": {
       "available": true,
       "head": {
-        "hash": "7388ea4966eabe17f300cdfd8045347b90cc1f8d",
-        "shortHash": "7388ea4",
-        "date": "2026-12-14T22:48:42-03:00",
-        "subject": "fix(gis): permitir pinch-to-zoom sobre tags y carteles del mapa"
+        "hash": "585d69f91ad607c378ecaa27a9c77932fa5ed0cd",
+        "shortHash": "585d69f",
+        "date": "2026-12-22T18:29:24-03:00",
+        "subject": "fix(windows): detectar compilaciones nuevas sin +build en tag ni instalador"
       },
-      "version": "1.8.1+35",
+      "version": "1.8.2+36",
       "dependencies": {
         "archive": "^4.6.0",
         "flutter": "sdk",
@@ -61,6 +61,7 @@
         "integration_test",
         "ios",
         "keys",
+        "knowledge",
         "lib",
         "linux",
         "macos",
@@ -95,19 +96,60 @@
         "secrets.properties.example"
       ],
       "counts": {
-        "dartFilesInLib": 170,
-        "pdfFilesBuenosAires": 386,
-        "pdfFilesOtherProvinces": 2,
+        "dartFilesInLib": 178,
+        "pdfFilesBuenosAires": 403,
+        "pdfFilesOtherProvinces": 3,
         "trackedPmtiles": [
           "assets/maps/cordoba_soil_polygons.pmtiles",
+          "assets/maps/san_luis_soil_polygons.pmtiles",
           "assets/maps/santa_fe_soil_polygons.pmtiles"
         ],
-        "testFiles": 103,
+        "testFiles": 118,
         "integrationTestFiles": 16,
         "docFiles": 43,
         "supabaseMigrations": 5
       },
       "recentCommits": [
+        {
+          "shortHash": "585d69f",
+          "date": "2026-12-22T18:29:24-03:00",
+          "subject": "fix(windows): detectar compilaciones nuevas sin +build en tag ni instalador"
+        },
+        {
+          "shortHash": "6301002",
+          "date": "2026-12-22T18:11:09-03:00",
+          "subject": "fix(windows): reconocer releases con %2B y permitir diferencial con tag sin +build"
+        },
+        {
+          "shortHash": "46cd2c7",
+          "date": "2026-12-22T14:08:06-03:00",
+          "subject": "chore: versión 1.8.2+36"
+        },
+        {
+          "shortHash": "63f3023",
+          "date": "2026-12-22T13:28:50-03:00",
+          "subject": "feat: paisaje de Córdoba, avisos, mediciones y ajustes de Android"
+        },
+        {
+          "shortHash": "11a31a1",
+          "date": "2026-12-21T23:32:56-03:00",
+          "subject": "feat(buenos-aires): fichas de 17 series de Patagones y Villarino"
+        },
+        {
+          "shortHash": "e4243dc",
+          "date": "2026-12-21T21:31:59-03:00",
+          "subject": "feat(san-luis): fichas por serie, composición por unidad y módulo bajo demanda"
+        },
+        {
+          "shortHash": "3ac9382",
+          "date": "2026-12-21T21:12:08-03:00",
+          "subject": "build: require MapLibre in release builds and add knowledge base"
+        },
+        {
+          "shortHash": "a6f0b0a",
+          "date": "2026-12-18T04:22:14-03:00",
+          "subject": "feat(gis): add San Luis coverage and related map and catalog fixes"
+        },
         {
           "shortHash": "7388ea4",
           "date": "2026-12-14T22:48:42-03:00",
@@ -192,56 +234,76 @@
           "shortHash": "c0c875f",
           "date": "2026-11-18T12:30:48-03:00",
           "subject": "fix(gis): restore locality labels across zoom levels"
-        },
-        {
-          "shortHash": "c22e488",
-          "date": "2026-11-18T12:14:30-03:00",
-          "subject": "chore(vscode): make MapLibre default in launch profiles"
-        },
-        {
-          "shortHash": "f7f6d7c",
-          "date": "2026-11-17T23:05:41-03:00",
-          "subject": "test(windows): assert popover remains open on check failure"
-        },
-        {
-          "shortHash": "b244ba6",
-          "date": "2026-11-17T23:03:13-03:00",
-          "subject": "chore: ignore local agent instruction files"
-        },
-        {
-          "shortHash": "f492136",
-          "date": "2026-11-17T23:02:30-03:00",
-          "subject": "fix(windows): improve updater popover behavior"
-        },
-        {
-          "shortHash": "9b31638",
-          "date": "2026-11-16T22:50:06-03:00",
-          "subject": "Delete README.md"
-        },
-        {
-          "shortHash": "7a8ba41",
-          "date": "2026-11-14T22:51:38-03:00",
-          "subject": "docs: document application build numbering"
-        },
-        {
-          "shortHash": "d159d15",
-          "date": "2026-11-08T16:54:51-03:00",
-          "subject": "Fix MapLibre rendering recovery and audit tests"
-        },
-        {
-          "shortHash": "ec42ff9",
-          "date": "2026-11-07T23:39:33-03:00",
-          "subject": "merge: promote MapLibre SuelosAR 1.8.0+22 to main"
         }
       ],
       "lastSnapshot": {
-        "since": "7388ea4 (sin cambios desde la última ejecución)",
-        "filesChanged": 0,
+        "since": "46cd2c7..585d69f",
+        "filesChanged": 8,
         "truncated": false,
-        "changedFiles": [],
-        "modulesAffected": [],
+        "changedFiles": [
+          {
+            "status": "M",
+            "path": "SetupSuelosAR.iss"
+          },
+          {
+            "status": "M",
+            "path": "knowledge/platforms/windows.md"
+          },
+          {
+            "status": "M",
+            "path": "lib/screens/home_screen.dart"
+          },
+          {
+            "status": "M",
+            "path": "lib/services/windows_update_indicator_controller.dart"
+          },
+          {
+            "status": "M",
+            "path": "lib/services/windows_update_models.dart"
+          },
+          {
+            "status": "M",
+            "path": "lib/services/windows_update_service_io.dart"
+          },
+          {
+            "status": "M",
+            "path": "test/services/windows_update_service_test.dart"
+          },
+          {
+            "status": "M",
+            "path": "tool/build_windows_installer.ps1"
+          }
+        ],
+        "modulesAffected": [
+          {
+            "module": "lib/services",
+            "files": 3
+          },
+          {
+            "module": "SetupSuelosAR.iss",
+            "files": 1
+          },
+          {
+            "module": "knowledge/platforms",
+            "files": 1
+          },
+          {
+            "module": "lib/screens",
+            "files": 1
+          },
+          {
+            "module": "test/services",
+            "files": 1
+          },
+          {
+            "module": "tool",
+            "files": 1
+          }
+        ],
         "newCartographyOrPdf": [],
-        "testChanges": [],
+        "testChanges": [
+          "test/services/windows_update_service_test.dart"
+        ],
         "dependencyChanges": {
           "added": [],
           "removed": [],
@@ -256,12 +318,12 @@
     "beta": {
       "available": true,
       "head": {
-        "hash": "7388ea4966eabe17f300cdfd8045347b90cc1f8d",
-        "shortHash": "7388ea4",
-        "date": "2026-12-14T22:48:42-03:00",
-        "subject": "fix(gis): permitir pinch-to-zoom sobre tags y carteles del mapa"
+        "hash": "585d69f91ad607c378ecaa27a9c77932fa5ed0cd",
+        "shortHash": "585d69f",
+        "date": "2026-12-22T18:29:24-03:00",
+        "subject": "fix(windows): detectar compilaciones nuevas sin +build en tag ni instalador"
       },
-      "version": "1.8.1+35",
+      "version": "1.8.2+36",
       "dependencies": {
         "archive": "^4.6.0",
         "flutter": "sdk",
@@ -308,6 +370,7 @@
         "integration_test",
         "ios",
         "keys",
+        "knowledge",
         "lib",
         "linux",
         "macos",
@@ -342,19 +405,60 @@
         "secrets.properties.example"
       ],
       "counts": {
-        "dartFilesInLib": 170,
-        "pdfFilesBuenosAires": 386,
-        "pdfFilesOtherProvinces": 2,
+        "dartFilesInLib": 178,
+        "pdfFilesBuenosAires": 403,
+        "pdfFilesOtherProvinces": 3,
         "trackedPmtiles": [
           "assets/maps/cordoba_soil_polygons.pmtiles",
+          "assets/maps/san_luis_soil_polygons.pmtiles",
           "assets/maps/santa_fe_soil_polygons.pmtiles"
         ],
-        "testFiles": 103,
+        "testFiles": 118,
         "integrationTestFiles": 16,
         "docFiles": 43,
         "supabaseMigrations": 5
       },
       "recentCommits": [
+        {
+          "shortHash": "585d69f",
+          "date": "2026-12-22T18:29:24-03:00",
+          "subject": "fix(windows): detectar compilaciones nuevas sin +build en tag ni instalador"
+        },
+        {
+          "shortHash": "6301002",
+          "date": "2026-12-22T18:11:09-03:00",
+          "subject": "fix(windows): reconocer releases con %2B y permitir diferencial con tag sin +build"
+        },
+        {
+          "shortHash": "46cd2c7",
+          "date": "2026-12-22T14:08:06-03:00",
+          "subject": "chore: versión 1.8.2+36"
+        },
+        {
+          "shortHash": "63f3023",
+          "date": "2026-12-22T13:28:50-03:00",
+          "subject": "feat: paisaje de Córdoba, avisos, mediciones y ajustes de Android"
+        },
+        {
+          "shortHash": "11a31a1",
+          "date": "2026-12-21T23:32:56-03:00",
+          "subject": "feat(buenos-aires): fichas de 17 series de Patagones y Villarino"
+        },
+        {
+          "shortHash": "e4243dc",
+          "date": "2026-12-21T21:31:59-03:00",
+          "subject": "feat(san-luis): fichas por serie, composición por unidad y módulo bajo demanda"
+        },
+        {
+          "shortHash": "3ac9382",
+          "date": "2026-12-21T21:12:08-03:00",
+          "subject": "build: require MapLibre in release builds and add knowledge base"
+        },
+        {
+          "shortHash": "a6f0b0a",
+          "date": "2026-12-18T04:22:14-03:00",
+          "subject": "feat(gis): add San Luis coverage and related map and catalog fixes"
+        },
         {
           "shortHash": "7388ea4",
           "date": "2026-12-14T22:48:42-03:00",
@@ -439,56 +543,76 @@
           "shortHash": "c0c875f",
           "date": "2026-11-18T12:30:48-03:00",
           "subject": "fix(gis): restore locality labels across zoom levels"
-        },
-        {
-          "shortHash": "c22e488",
-          "date": "2026-11-18T12:14:30-03:00",
-          "subject": "chore(vscode): make MapLibre default in launch profiles"
-        },
-        {
-          "shortHash": "f7f6d7c",
-          "date": "2026-11-17T23:05:41-03:00",
-          "subject": "test(windows): assert popover remains open on check failure"
-        },
-        {
-          "shortHash": "b244ba6",
-          "date": "2026-11-17T23:03:13-03:00",
-          "subject": "chore: ignore local agent instruction files"
-        },
-        {
-          "shortHash": "f492136",
-          "date": "2026-11-17T23:02:30-03:00",
-          "subject": "fix(windows): improve updater popover behavior"
-        },
-        {
-          "shortHash": "9b31638",
-          "date": "2026-11-16T22:50:06-03:00",
-          "subject": "Delete README.md"
-        },
-        {
-          "shortHash": "7a8ba41",
-          "date": "2026-11-14T22:51:38-03:00",
-          "subject": "docs: document application build numbering"
-        },
-        {
-          "shortHash": "d159d15",
-          "date": "2026-11-08T16:54:51-03:00",
-          "subject": "Fix MapLibre rendering recovery and audit tests"
-        },
-        {
-          "shortHash": "ec42ff9",
-          "date": "2026-11-07T23:39:33-03:00",
-          "subject": "merge: promote MapLibre SuelosAR 1.8.0+22 to main"
         }
       ],
       "lastSnapshot": {
-        "since": "7388ea4 (sin cambios desde la última ejecución)",
-        "filesChanged": 0,
+        "since": "46cd2c7..585d69f",
+        "filesChanged": 8,
         "truncated": false,
-        "changedFiles": [],
-        "modulesAffected": [],
+        "changedFiles": [
+          {
+            "status": "M",
+            "path": "SetupSuelosAR.iss"
+          },
+          {
+            "status": "M",
+            "path": "knowledge/platforms/windows.md"
+          },
+          {
+            "status": "M",
+            "path": "lib/screens/home_screen.dart"
+          },
+          {
+            "status": "M",
+            "path": "lib/services/windows_update_indicator_controller.dart"
+          },
+          {
+            "status": "M",
+            "path": "lib/services/windows_update_models.dart"
+          },
+          {
+            "status": "M",
+            "path": "lib/services/windows_update_service_io.dart"
+          },
+          {
+            "status": "M",
+            "path": "test/services/windows_update_service_test.dart"
+          },
+          {
+            "status": "M",
+            "path": "tool/build_windows_installer.ps1"
+          }
+        ],
+        "modulesAffected": [
+          {
+            "module": "lib/services",
+            "files": 3
+          },
+          {
+            "module": "SetupSuelosAR.iss",
+            "files": 1
+          },
+          {
+            "module": "knowledge/platforms",
+            "files": 1
+          },
+          {
+            "module": "lib/screens",
+            "files": 1
+          },
+          {
+            "module": "test/services",
+            "files": 1
+          },
+          {
+            "module": "tool",
+            "files": 1
+          }
+        ],
         "newCartographyOrPdf": [],
-        "testChanges": [],
+        "testChanges": [
+          "test/services/windows_update_service_test.dart"
+        ],
         "dependencyChanges": {
           "added": [],
           "removed": [],
@@ -517,67 +641,99 @@
       "date": "2026-12-14T22:48:42-03:00",
       "version": "1.8.1+35",
       "subject": "fix(gis): permitir pinch-to-zoom sobre tags y carteles del mapa"
+    },
+    {
+      "branch": "main",
+      "hash": "46cd2c76772bcc053ff3465b0fc2fe3e36ad81d1",
+      "shortHash": "46cd2c7",
+      "date": "2026-12-22T14:08:06-03:00",
+      "version": "1.8.2+36",
+      "subject": "chore: versión 1.8.2+36"
+    },
+    {
+      "branch": "beta",
+      "hash": "46cd2c76772bcc053ff3465b0fc2fe3e36ad81d1",
+      "shortHash": "46cd2c7",
+      "date": "2026-12-22T14:08:06-03:00",
+      "version": "1.8.2+36",
+      "subject": "chore: versión 1.8.2+36"
+    },
+    {
+      "branch": "main",
+      "hash": "585d69f91ad607c378ecaa27a9c77932fa5ed0cd",
+      "shortHash": "585d69f",
+      "date": "2026-12-22T18:29:24-03:00",
+      "version": "1.8.2+36",
+      "subject": "fix(windows): detectar compilaciones nuevas sin +build en tag ni instalador"
+    },
+    {
+      "branch": "beta",
+      "hash": "585d69f91ad607c378ecaa27a9c77932fa5ed0cd",
+      "shortHash": "585d69f",
+      "date": "2026-12-22T18:29:24-03:00",
+      "version": "1.8.2+36",
+      "subject": "fix(windows): detectar compilaciones nuevas sin +build en tag ni instalador"
     }
   ],
   "nodeActivity": {
     "gis": {
       "main": {
-        "shortHash": "7388ea4",
-        "date": "2026-12-14T22:48:42-03:00",
-        "subject": "fix(gis): permitir pinch-to-zoom sobre tags y carteles del mapa"
+        "shortHash": "63f3023",
+        "date": "2026-12-22T13:28:50-03:00",
+        "subject": "feat: paisaje de Córdoba, avisos, mediciones y ajustes de Android"
       },
       "beta": {
-        "shortHash": "7388ea4",
-        "date": "2026-12-14T22:48:42-03:00",
-        "subject": "fix(gis): permitir pinch-to-zoom sobre tags y carteles del mapa"
+        "shortHash": "63f3023",
+        "date": "2026-12-22T13:28:50-03:00",
+        "subject": "feat: paisaje de Córdoba, avisos, mediciones y ajustes de Android"
       }
     },
     "gis-motor": {
       "main": {
-        "shortHash": "7388ea4",
-        "date": "2026-12-14T22:48:42-03:00",
-        "subject": "fix(gis): permitir pinch-to-zoom sobre tags y carteles del mapa"
+        "shortHash": "63f3023",
+        "date": "2026-12-22T13:28:50-03:00",
+        "subject": "feat: paisaje de Córdoba, avisos, mediciones y ajustes de Android"
       },
       "beta": {
-        "shortHash": "7388ea4",
-        "date": "2026-12-14T22:48:42-03:00",
-        "subject": "fix(gis): permitir pinch-to-zoom sobre tags y carteles del mapa"
+        "shortHash": "63f3023",
+        "date": "2026-12-22T13:28:50-03:00",
+        "subject": "feat: paisaje de Córdoba, avisos, mediciones y ajustes de Android"
       }
     },
     "gis-pmtiles": {
       "main": {
-        "shortHash": "46071a4",
-        "date": "2026-12-13T16:58:21-03:00",
-        "subject": "chore: bump build to 1.8.1+35 for Windows validation build"
+        "shortHash": "46cd2c7",
+        "date": "2026-12-22T14:08:06-03:00",
+        "subject": "chore: versión 1.8.2+36"
       },
       "beta": {
-        "shortHash": "46071a4",
-        "date": "2026-12-13T16:58:21-03:00",
-        "subject": "chore: bump build to 1.8.1+35 for Windows validation build"
+        "shortHash": "46cd2c7",
+        "date": "2026-12-22T14:08:06-03:00",
+        "subject": "chore: versión 1.8.2+36"
       }
     },
     "gis-poligonos": {
       "main": {
-        "shortHash": "7388ea4",
-        "date": "2026-12-14T22:48:42-03:00",
-        "subject": "fix(gis): permitir pinch-to-zoom sobre tags y carteles del mapa"
+        "shortHash": "63f3023",
+        "date": "2026-12-22T13:28:50-03:00",
+        "subject": "feat: paisaje de Córdoba, avisos, mediciones y ajustes de Android"
       },
       "beta": {
-        "shortHash": "7388ea4",
-        "date": "2026-12-14T22:48:42-03:00",
-        "subject": "fix(gis): permitir pinch-to-zoom sobre tags y carteles del mapa"
+        "shortHash": "63f3023",
+        "date": "2026-12-22T13:28:50-03:00",
+        "subject": "feat: paisaje de Córdoba, avisos, mediciones y ajustes de Android"
       }
     },
     "gis-metadatos": {
       "main": {
-        "shortHash": "6860fda",
-        "date": "2026-11-06T23:08:08-03:00",
-        "subject": "feat(alpha): integrate MapLibre and province workflows"
+        "shortHash": "a6f0b0a",
+        "date": "2026-12-18T04:22:14-03:00",
+        "subject": "feat(gis): add San Luis coverage and related map and catalog fixes"
       },
       "beta": {
-        "shortHash": "6860fda",
-        "date": "2026-11-06T23:08:08-03:00",
-        "subject": "feat(alpha): integrate MapLibre and province workflows"
+        "shortHash": "a6f0b0a",
+        "date": "2026-12-18T04:22:14-03:00",
+        "subject": "feat(gis): add San Luis coverage and related map and catalog fixes"
       }
     },
     "gis-capas": {
@@ -594,14 +750,14 @@
     },
     "gis-busqueda": {
       "main": {
-        "shortHash": "7388ea4",
-        "date": "2026-12-14T22:48:42-03:00",
-        "subject": "fix(gis): permitir pinch-to-zoom sobre tags y carteles del mapa"
+        "shortHash": "63f3023",
+        "date": "2026-12-22T13:28:50-03:00",
+        "subject": "feat: paisaje de Córdoba, avisos, mediciones y ajustes de Android"
       },
       "beta": {
-        "shortHash": "7388ea4",
-        "date": "2026-12-14T22:48:42-03:00",
-        "subject": "fix(gis): permitir pinch-to-zoom sobre tags y carteles del mapa"
+        "shortHash": "63f3023",
+        "date": "2026-12-22T13:28:50-03:00",
+        "subject": "feat: paisaje de Córdoba, avisos, mediciones y ajustes de Android"
       }
     },
     "gis-gps": {
@@ -654,14 +810,14 @@
     },
     "gis-lotes": {
       "main": {
-        "shortHash": "c452955",
-        "date": "2026-07-09T19:22:48-03:00",
-        "subject": "Initial source backup without large GIS assets"
+        "shortHash": "a6f0b0a",
+        "date": "2026-12-18T04:22:14-03:00",
+        "subject": "feat(gis): add San Luis coverage and related map and catalog fixes"
       },
       "beta": {
-        "shortHash": "c452955",
-        "date": "2026-07-09T19:22:48-03:00",
-        "subject": "Initial source backup without large GIS assets"
+        "shortHash": "a6f0b0a",
+        "date": "2026-12-18T04:22:14-03:00",
+        "subject": "feat(gis): add San Luis coverage and related map and catalog fixes"
       }
     },
     "gis-export": {
@@ -690,98 +846,98 @@
     },
     "cartas": {
       "main": {
-        "shortHash": "6860fda",
-        "date": "2026-11-06T23:08:08-03:00",
-        "subject": "feat(alpha): integrate MapLibre and province workflows"
+        "shortHash": "11a31a1",
+        "date": "2026-12-21T23:32:56-03:00",
+        "subject": "feat(buenos-aires): fichas de 17 series de Patagones y Villarino"
       },
       "beta": {
-        "shortHash": "6860fda",
-        "date": "2026-11-06T23:08:08-03:00",
-        "subject": "feat(alpha): integrate MapLibre and province workflows"
+        "shortHash": "11a31a1",
+        "date": "2026-12-21T23:32:56-03:00",
+        "subject": "feat(buenos-aires): fichas de 17 series de Patagones y Villarino"
       }
     },
     "cartas-biblioteca": {
       "main": {
-        "shortHash": "698101a",
-        "date": "2026-09-06T16:04:13-03:00",
-        "subject": "perf: optimize bundled soil PDFs"
+        "shortHash": "11a31a1",
+        "date": "2026-12-21T23:32:56-03:00",
+        "subject": "feat(buenos-aires): fichas de 17 series de Patagones y Villarino"
       },
       "beta": {
-        "shortHash": "698101a",
-        "date": "2026-09-06T16:04:13-03:00",
-        "subject": "perf: optimize bundled soil PDFs"
+        "shortHash": "11a31a1",
+        "date": "2026-12-21T23:32:56-03:00",
+        "subject": "feat(buenos-aires): fichas de 17 series de Patagones y Villarino"
       }
     },
     "cartas-catalogo": {
       "main": {
-        "shortHash": "c452955",
-        "date": "2026-07-09T19:22:48-03:00",
-        "subject": "Initial source backup without large GIS assets"
+        "shortHash": "11a31a1",
+        "date": "2026-12-21T23:32:56-03:00",
+        "subject": "feat(buenos-aires): fichas de 17 series de Patagones y Villarino"
       },
       "beta": {
-        "shortHash": "c452955",
-        "date": "2026-07-09T19:22:48-03:00",
-        "subject": "Initial source backup without large GIS assets"
+        "shortHash": "11a31a1",
+        "date": "2026-12-21T23:32:56-03:00",
+        "subject": "feat(buenos-aires): fichas de 17 series de Patagones y Villarino"
       }
     },
     "cartas-buscador": {
       "main": {
-        "shortHash": "6860fda",
-        "date": "2026-11-06T23:08:08-03:00",
-        "subject": "feat(alpha): integrate MapLibre and province workflows"
+        "shortHash": "e4243dc",
+        "date": "2026-12-21T21:31:59-03:00",
+        "subject": "feat(san-luis): fichas por serie, composición por unidad y módulo bajo demanda"
       },
       "beta": {
-        "shortHash": "6860fda",
-        "date": "2026-11-06T23:08:08-03:00",
-        "subject": "feat(alpha): integrate MapLibre and province workflows"
+        "shortHash": "e4243dc",
+        "date": "2026-12-21T21:31:59-03:00",
+        "subject": "feat(san-luis): fichas por serie, composición por unidad y módulo bajo demanda"
       }
     },
     "cartas-filtros": {
       "main": {
-        "shortHash": "6860fda",
-        "date": "2026-11-06T23:08:08-03:00",
-        "subject": "feat(alpha): integrate MapLibre and province workflows"
+        "shortHash": "e4243dc",
+        "date": "2026-12-21T21:31:59-03:00",
+        "subject": "feat(san-luis): fichas por serie, composición por unidad y módulo bajo demanda"
       },
       "beta": {
-        "shortHash": "6860fda",
-        "date": "2026-11-06T23:08:08-03:00",
-        "subject": "feat(alpha): integrate MapLibre and province workflows"
+        "shortHash": "e4243dc",
+        "date": "2026-12-21T21:31:59-03:00",
+        "subject": "feat(san-luis): fichas por serie, composición por unidad y módulo bajo demanda"
       }
     },
     "cartas-visor": {
       "main": {
-        "shortHash": "0f87567",
-        "date": "2026-11-07T19:08:10-03:00",
-        "subject": "fix: restore Android module status and distribution parity"
+        "shortHash": "a6f0b0a",
+        "date": "2026-12-18T04:22:14-03:00",
+        "subject": "feat(gis): add San Luis coverage and related map and catalog fixes"
       },
       "beta": {
-        "shortHash": "0f87567",
-        "date": "2026-11-07T19:08:10-03:00",
-        "subject": "fix: restore Android module status and distribution parity"
+        "shortHash": "a6f0b0a",
+        "date": "2026-12-18T04:22:14-03:00",
+        "subject": "feat(gis): add San Luis coverage and related map and catalog fixes"
       }
     },
     "cartas-series": {
       "main": {
-        "shortHash": "6860fda",
-        "date": "2026-11-06T23:08:08-03:00",
-        "subject": "feat(alpha): integrate MapLibre and province workflows"
+        "shortHash": "e4243dc",
+        "date": "2026-12-21T21:31:59-03:00",
+        "subject": "feat(san-luis): fichas por serie, composición por unidad y módulo bajo demanda"
       },
       "beta": {
-        "shortHash": "6860fda",
-        "date": "2026-11-06T23:08:08-03:00",
-        "subject": "feat(alpha): integrate MapLibre and province workflows"
+        "shortHash": "e4243dc",
+        "date": "2026-12-21T21:31:59-03:00",
+        "subject": "feat(san-luis): fichas por serie, composición por unidad y módulo bajo demanda"
       }
     },
     "cartas-vinculacion": {
       "main": {
-        "shortHash": "6860fda",
-        "date": "2026-11-06T23:08:08-03:00",
-        "subject": "feat(alpha): integrate MapLibre and province workflows"
+        "shortHash": "e4243dc",
+        "date": "2026-12-21T21:31:59-03:00",
+        "subject": "feat(san-luis): fichas por serie, composición por unidad y módulo bajo demanda"
       },
       "beta": {
-        "shortHash": "6860fda",
-        "date": "2026-11-06T23:08:08-03:00",
-        "subject": "feat(alpha): integrate MapLibre and province workflows"
+        "shortHash": "e4243dc",
+        "date": "2026-12-21T21:31:59-03:00",
+        "subject": "feat(san-luis): fichas por serie, composición por unidad y módulo bajo demanda"
       }
     },
     "cartas-favoritos": {
@@ -798,50 +954,50 @@
     },
     "cartas-faltante": {
       "main": {
-        "shortHash": "c452955",
-        "date": "2026-07-09T19:22:48-03:00",
-        "subject": "Initial source backup without large GIS assets"
+        "shortHash": "11a31a1",
+        "date": "2026-12-21T23:32:56-03:00",
+        "subject": "feat(buenos-aires): fichas de 17 series de Patagones y Villarino"
       },
       "beta": {
-        "shortHash": "c452955",
-        "date": "2026-07-09T19:22:48-03:00",
-        "subject": "Initial source backup without large GIS assets"
+        "shortHash": "11a31a1",
+        "date": "2026-12-21T23:32:56-03:00",
+        "subject": "feat(buenos-aires): fichas de 17 series de Patagones y Villarino"
       }
     },
     "provincias": {
       "main": {
-        "shortHash": "6860fda",
-        "date": "2026-11-06T23:08:08-03:00",
-        "subject": "feat(alpha): integrate MapLibre and province workflows"
+        "shortHash": "a6f0b0a",
+        "date": "2026-12-18T04:22:14-03:00",
+        "subject": "feat(gis): add San Luis coverage and related map and catalog fixes"
       },
       "beta": {
-        "shortHash": "6860fda",
-        "date": "2026-11-06T23:08:08-03:00",
-        "subject": "feat(alpha): integrate MapLibre and province workflows"
+        "shortHash": "a6f0b0a",
+        "date": "2026-12-18T04:22:14-03:00",
+        "subject": "feat(gis): add San Luis coverage and related map and catalog fixes"
       }
     },
     "prov-ba": {
       "main": {
-        "shortHash": "6860fda",
-        "date": "2026-11-06T23:08:08-03:00",
-        "subject": "feat(alpha): integrate MapLibre and province workflows"
+        "shortHash": "11a31a1",
+        "date": "2026-12-21T23:32:56-03:00",
+        "subject": "feat(buenos-aires): fichas de 17 series de Patagones y Villarino"
       },
       "beta": {
-        "shortHash": "6860fda",
-        "date": "2026-11-06T23:08:08-03:00",
-        "subject": "feat(alpha): integrate MapLibre and province workflows"
+        "shortHash": "11a31a1",
+        "date": "2026-12-21T23:32:56-03:00",
+        "subject": "feat(buenos-aires): fichas de 17 series de Patagones y Villarino"
       }
     },
     "ba-villarino": {
       "main": {
-        "shortHash": "6860fda",
-        "date": "2026-11-06T23:08:08-03:00",
-        "subject": "feat(alpha): integrate MapLibre and province workflows"
+        "shortHash": "a6f0b0a",
+        "date": "2026-12-18T04:22:14-03:00",
+        "subject": "feat(gis): add San Luis coverage and related map and catalog fixes"
       },
       "beta": {
-        "shortHash": "6860fda",
-        "date": "2026-11-06T23:08:08-03:00",
-        "subject": "feat(alpha): integrate MapLibre and province workflows"
+        "shortHash": "a6f0b0a",
+        "date": "2026-12-18T04:22:14-03:00",
+        "subject": "feat(gis): add San Luis coverage and related map and catalog fixes"
       }
     },
     "prov-sf": {
@@ -866,6 +1022,18 @@
         "shortHash": "6860fda",
         "date": "2026-11-06T23:08:08-03:00",
         "subject": "feat(alpha): integrate MapLibre and province workflows"
+      }
+    },
+    "prov-sl": {
+      "main": {
+        "shortHash": "46cd2c7",
+        "date": "2026-12-22T14:08:06-03:00",
+        "subject": "chore: versión 1.8.2+36"
+      },
+      "beta": {
+        "shortHash": "46cd2c7",
+        "date": "2026-12-22T14:08:06-03:00",
+        "subject": "chore: versión 1.8.2+36"
       }
     },
     "prov-lp": {
@@ -1008,28 +1176,52 @@
         "subject": "Fix Windows GIS panel layout freeze and finalize sync UX"
       }
     },
-    "app": {
+    "sync-arranque": {
       "main": {
-        "shortHash": "ff9d077",
+        "shortHash": "270808f",
         "date": "2026-12-13T16:39:54-03:00",
-        "subject": "feat(app): wire renderer selection, sync bootstrap and Windows updater"
+        "subject": "feat(sync): Supabase device pairing with guarded sync startup"
       },
       "beta": {
-        "shortHash": "ff9d077",
+        "shortHash": "270808f",
         "date": "2026-12-13T16:39:54-03:00",
-        "subject": "feat(app): wire renderer selection, sync bootstrap and Windows updater"
+        "subject": "feat(sync): Supabase device pairing with guarded sync startup"
+      }
+    },
+    "sync-migracion": {
+      "main": {
+        "shortHash": "f7aa392",
+        "date": "2026-07-19T01:35:30-03:00",
+        "subject": "Optimize GIS rendering and add performance profiling suite"
+      },
+      "beta": {
+        "shortHash": "f7aa392",
+        "date": "2026-07-19T01:35:30-03:00",
+        "subject": "Optimize GIS rendering and add performance profiling suite"
+      }
+    },
+    "app": {
+      "main": {
+        "shortHash": "585d69f",
+        "date": "2026-12-22T18:29:24-03:00",
+        "subject": "fix(windows): detectar compilaciones nuevas sin +build en tag ni instalador"
+      },
+      "beta": {
+        "shortHash": "585d69f",
+        "date": "2026-12-22T18:29:24-03:00",
+        "subject": "fix(windows): detectar compilaciones nuevas sin +build en tag ni instalador"
       }
     },
     "app-inicio": {
       "main": {
-        "shortHash": "ff9d077",
-        "date": "2026-12-13T16:39:54-03:00",
-        "subject": "feat(app): wire renderer selection, sync bootstrap and Windows updater"
+        "shortHash": "585d69f",
+        "date": "2026-12-22T18:29:24-03:00",
+        "subject": "fix(windows): detectar compilaciones nuevas sin +build en tag ni instalador"
       },
       "beta": {
-        "shortHash": "ff9d077",
-        "date": "2026-12-13T16:39:54-03:00",
-        "subject": "feat(app): wire renderer selection, sync bootstrap and Windows updater"
+        "shortHash": "585d69f",
+        "date": "2026-12-22T18:29:24-03:00",
+        "subject": "fix(windows): detectar compilaciones nuevas sin +build en tag ni instalador"
       }
     },
     "app-navegacion": {
@@ -1046,55 +1238,63 @@
     },
     "app-gis": {
       "main": {
-        "shortHash": "7388ea4",
-        "date": "2026-12-14T22:48:42-03:00",
-        "subject": "fix(gis): permitir pinch-to-zoom sobre tags y carteles del mapa"
+        "shortHash": "63f3023",
+        "date": "2026-12-22T13:28:50-03:00",
+        "subject": "feat: paisaje de Córdoba, avisos, mediciones y ajustes de Android"
       },
       "beta": {
-        "shortHash": "7388ea4",
-        "date": "2026-12-14T22:48:42-03:00",
-        "subject": "fix(gis): permitir pinch-to-zoom sobre tags y carteles del mapa"
+        "shortHash": "63f3023",
+        "date": "2026-12-22T13:28:50-03:00",
+        "subject": "feat: paisaje de Córdoba, avisos, mediciones y ajustes de Android"
       }
     },
     "app-config": {
       "main": {
-        "shortHash": "0f87567",
-        "date": "2026-11-07T19:08:10-03:00",
-        "subject": "fix: restore Android module status and distribution parity"
+        "shortHash": "63f3023",
+        "date": "2026-12-22T13:28:50-03:00",
+        "subject": "feat: paisaje de Córdoba, avisos, mediciones y ajustes de Android"
       },
       "beta": {
-        "shortHash": "0f87567",
-        "date": "2026-11-07T19:08:10-03:00",
-        "subject": "fix: restore Android module status and distribution parity"
+        "shortHash": "63f3023",
+        "date": "2026-12-22T13:28:50-03:00",
+        "subject": "feat: paisaje de Córdoba, avisos, mediciones y ajustes de Android"
       }
     },
     "app-almacenamiento": {
       "main": {
-        "shortHash": "0f87567",
-        "date": "2026-11-07T19:08:10-03:00",
-        "subject": "fix: restore Android module status and distribution parity"
+        "shortHash": "63f3023",
+        "date": "2026-12-22T13:28:50-03:00",
+        "subject": "feat: paisaje de Córdoba, avisos, mediciones y ajustes de Android"
       },
       "beta": {
-        "shortHash": "0f87567",
-        "date": "2026-11-07T19:08:10-03:00",
-        "subject": "fix: restore Android module status and distribution parity"
+        "shortHash": "63f3023",
+        "date": "2026-12-22T13:28:50-03:00",
+        "subject": "feat: paisaje de Córdoba, avisos, mediciones y ajustes de Android"
       }
     },
     "app-descarga": {
       "main": {
-        "shortHash": "764282a",
-        "date": "2026-12-13T16:39:54-03:00",
-        "subject": "build: add maplibre_native dependency and Android module updates"
+        "shortHash": "e4243dc",
+        "date": "2026-12-21T21:31:59-03:00",
+        "subject": "feat(san-luis): fichas por serie, composición por unidad y módulo bajo demanda"
       },
       "beta": {
-        "shortHash": "764282a",
-        "date": "2026-12-13T16:39:54-03:00",
-        "subject": "build: add maplibre_native dependency and Android module updates"
+        "shortHash": "e4243dc",
+        "date": "2026-12-21T21:31:59-03:00",
+        "subject": "feat(san-luis): fichas por serie, composición por unidad y módulo bajo demanda"
       }
     },
     "app-accesibilidad": {
-      "main": null,
-      "beta": null
+      "main": {
+        "shortHash": "6860fda",
+        "date": "2026-11-06T23:08:08-03:00",
+        "subject": "feat(alpha): integrate MapLibre and province workflows"
+      },
+      "beta": {
+        "shortHash": "6860fda",
+        "date": "2026-11-06T23:08:08-03:00",
+        "subject": "feat(alpha): integrate MapLibre and province workflows"
+      }
     },
     "app-rendimiento": {
       "main": {
@@ -1108,28 +1308,52 @@
         "subject": "test(tools): update integration driver and add main GIS benchmark tool"
       }
     },
-    "infra": {
+    "app-notificaciones": {
       "main": {
-        "shortHash": "7388ea4",
-        "date": "2026-12-14T22:48:42-03:00",
-        "subject": "fix(gis): permitir pinch-to-zoom sobre tags y carteles del mapa"
+        "shortHash": "63f3023",
+        "date": "2026-12-22T13:28:50-03:00",
+        "subject": "feat: paisaje de Córdoba, avisos, mediciones y ajustes de Android"
       },
       "beta": {
-        "shortHash": "7388ea4",
-        "date": "2026-12-14T22:48:42-03:00",
-        "subject": "fix(gis): permitir pinch-to-zoom sobre tags y carteles del mapa"
+        "shortHash": "63f3023",
+        "date": "2026-12-22T13:28:50-03:00",
+        "subject": "feat: paisaje de Córdoba, avisos, mediciones y ajustes de Android"
+      }
+    },
+    "app-reporte": {
+      "main": {
+        "shortHash": "63f3023",
+        "date": "2026-12-22T13:28:50-03:00",
+        "subject": "feat: paisaje de Córdoba, avisos, mediciones y ajustes de Android"
+      },
+      "beta": {
+        "shortHash": "63f3023",
+        "date": "2026-12-22T13:28:50-03:00",
+        "subject": "feat: paisaje de Córdoba, avisos, mediciones y ajustes de Android"
+      }
+    },
+    "infra": {
+      "main": {
+        "shortHash": "585d69f",
+        "date": "2026-12-22T18:29:24-03:00",
+        "subject": "fix(windows): detectar compilaciones nuevas sin +build en tag ni instalador"
+      },
+      "beta": {
+        "shortHash": "585d69f",
+        "date": "2026-12-22T18:29:24-03:00",
+        "subject": "fix(windows): detectar compilaciones nuevas sin +build en tag ni instalador"
       }
     },
     "infra-estructura": {
       "main": {
-        "shortHash": "7388ea4",
-        "date": "2026-12-14T22:48:42-03:00",
-        "subject": "fix(gis): permitir pinch-to-zoom sobre tags y carteles del mapa"
+        "shortHash": "585d69f",
+        "date": "2026-12-22T18:29:24-03:00",
+        "subject": "fix(windows): detectar compilaciones nuevas sin +build en tag ni instalador"
       },
       "beta": {
-        "shortHash": "7388ea4",
-        "date": "2026-12-14T22:48:42-03:00",
-        "subject": "fix(gis): permitir pinch-to-zoom sobre tags y carteles del mapa"
+        "shortHash": "585d69f",
+        "date": "2026-12-22T18:29:24-03:00",
+        "subject": "fix(windows): detectar compilaciones nuevas sin +build en tag ni instalador"
       }
     },
     "infra-prefs": {
@@ -1146,127 +1370,135 @@
     },
     "infra-metadatos": {
       "main": {
-        "shortHash": "6860fda",
-        "date": "2026-11-06T23:08:08-03:00",
-        "subject": "feat(alpha): integrate MapLibre and province workflows"
+        "shortHash": "63f3023",
+        "date": "2026-12-22T13:28:50-03:00",
+        "subject": "feat: paisaje de Córdoba, avisos, mediciones y ajustes de Android"
       },
       "beta": {
-        "shortHash": "6860fda",
-        "date": "2026-11-06T23:08:08-03:00",
-        "subject": "feat(alpha): integrate MapLibre and province workflows"
+        "shortHash": "63f3023",
+        "date": "2026-12-22T13:28:50-03:00",
+        "subject": "feat: paisaje de Córdoba, avisos, mediciones y ajustes de Android"
       }
     },
     "infra-pmtiles": {
       "main": {
-        "shortHash": "c0c875f",
-        "date": "2026-11-18T12:30:48-03:00",
-        "subject": "fix(gis): restore locality labels across zoom levels"
+        "shortHash": "e4243dc",
+        "date": "2026-12-21T21:31:59-03:00",
+        "subject": "feat(san-luis): fichas por serie, composición por unidad y módulo bajo demanda"
       },
       "beta": {
-        "shortHash": "c0c875f",
-        "date": "2026-11-18T12:30:48-03:00",
-        "subject": "fix(gis): restore locality labels across zoom levels"
+        "shortHash": "e4243dc",
+        "date": "2026-12-21T21:31:59-03:00",
+        "subject": "feat(san-luis): fichas por serie, composición por unidad y módulo bajo demanda"
       }
     },
     "infra-cache": {
       "main": {
-        "shortHash": "7388ea4",
-        "date": "2026-12-14T22:48:42-03:00",
-        "subject": "fix(gis): permitir pinch-to-zoom sobre tags y carteles del mapa"
+        "shortHash": "63f3023",
+        "date": "2026-12-22T13:28:50-03:00",
+        "subject": "feat: paisaje de Córdoba, avisos, mediciones y ajustes de Android"
       },
       "beta": {
-        "shortHash": "7388ea4",
-        "date": "2026-12-14T22:48:42-03:00",
-        "subject": "fix(gis): permitir pinch-to-zoom sobre tags y carteles del mapa"
+        "shortHash": "63f3023",
+        "date": "2026-12-22T13:28:50-03:00",
+        "subject": "feat: paisaje de Córdoba, avisos, mediciones y ajustes de Android"
       }
     },
     "infra-generacion": {
       "main": {
-        "shortHash": "3c967b1",
-        "date": "2026-12-13T16:40:04-03:00",
-        "subject": "test(tools): update integration driver and add main GIS benchmark tool"
+        "shortHash": "585d69f",
+        "date": "2026-12-22T18:29:24-03:00",
+        "subject": "fix(windows): detectar compilaciones nuevas sin +build en tag ni instalador"
       },
       "beta": {
-        "shortHash": "3c967b1",
-        "date": "2026-12-13T16:40:04-03:00",
-        "subject": "test(tools): update integration driver and add main GIS benchmark tool"
+        "shortHash": "585d69f",
+        "date": "2026-12-22T18:29:24-03:00",
+        "subject": "fix(windows): detectar compilaciones nuevas sin +build en tag ni instalador"
       }
     },
     "infra-indices": {
       "main": {
-        "shortHash": "6860fda",
-        "date": "2026-11-06T23:08:08-03:00",
-        "subject": "feat(alpha): integrate MapLibre and province workflows"
+        "shortHash": "63f3023",
+        "date": "2026-12-22T13:28:50-03:00",
+        "subject": "feat: paisaje de Córdoba, avisos, mediciones y ajustes de Android"
       },
       "beta": {
-        "shortHash": "6860fda",
-        "date": "2026-11-06T23:08:08-03:00",
-        "subject": "feat(alpha): integrate MapLibre and province workflows"
+        "shortHash": "63f3023",
+        "date": "2026-12-22T13:28:50-03:00",
+        "subject": "feat: paisaje de Córdoba, avisos, mediciones y ajustes de Android"
       }
     },
     "dist": {
       "main": {
-        "shortHash": "764282a",
-        "date": "2026-12-13T16:39:54-03:00",
-        "subject": "build: add maplibre_native dependency and Android module updates"
+        "shortHash": "585d69f",
+        "date": "2026-12-22T18:29:24-03:00",
+        "subject": "fix(windows): detectar compilaciones nuevas sin +build en tag ni instalador"
       },
       "beta": {
-        "shortHash": "764282a",
-        "date": "2026-12-13T16:39:54-03:00",
-        "subject": "build: add maplibre_native dependency and Android module updates"
+        "shortHash": "585d69f",
+        "date": "2026-12-22T18:29:24-03:00",
+        "subject": "fix(windows): detectar compilaciones nuevas sin +build en tag ni instalador"
       }
     },
     "dist-android": {
       "main": {
-        "shortHash": "764282a",
-        "date": "2026-12-13T16:39:54-03:00",
-        "subject": "build: add maplibre_native dependency and Android module updates"
+        "shortHash": "e4243dc",
+        "date": "2026-12-21T21:31:59-03:00",
+        "subject": "feat(san-luis): fichas por serie, composición por unidad y módulo bajo demanda"
       },
       "beta": {
-        "shortHash": "764282a",
-        "date": "2026-12-13T16:39:54-03:00",
-        "subject": "build: add maplibre_native dependency and Android module updates"
+        "shortHash": "e4243dc",
+        "date": "2026-12-21T21:31:59-03:00",
+        "subject": "feat(san-luis): fichas por serie, composición por unidad y módulo bajo demanda"
       }
     },
     "dist-play": {
       "main": {
-        "shortHash": "46071a4",
-        "date": "2026-12-13T16:58:21-03:00",
-        "subject": "chore: bump build to 1.8.1+35 for Windows validation build"
+        "shortHash": "46cd2c7",
+        "date": "2026-12-22T14:08:06-03:00",
+        "subject": "chore: versión 1.8.2+36"
       },
       "beta": {
-        "shortHash": "46071a4",
-        "date": "2026-12-13T16:58:21-03:00",
-        "subject": "chore: bump build to 1.8.1+35 for Windows validation build"
+        "shortHash": "46cd2c7",
+        "date": "2026-12-22T14:08:06-03:00",
+        "subject": "chore: versión 1.8.2+36"
       }
     },
     "dist-inno": {
       "main": {
-        "shortHash": "1f86020",
-        "date": "2026-11-18T23:23:41-03:00",
-        "subject": "feat(windows): enable same-version differential updates"
+        "shortHash": "585d69f",
+        "date": "2026-12-22T18:29:24-03:00",
+        "subject": "fix(windows): detectar compilaciones nuevas sin +build en tag ni instalador"
       },
       "beta": {
-        "shortHash": "1f86020",
-        "date": "2026-11-18T23:23:41-03:00",
-        "subject": "feat(windows): enable same-version differential updates"
+        "shortHash": "585d69f",
+        "date": "2026-12-22T18:29:24-03:00",
+        "subject": "fix(windows): detectar compilaciones nuevas sin +build en tag ni instalador"
       }
     },
     "dist-updater": {
       "main": {
-        "shortHash": "1f86020",
-        "date": "2026-11-18T23:23:41-03:00",
-        "subject": "feat(windows): enable same-version differential updates"
+        "shortHash": "585d69f",
+        "date": "2026-12-22T18:29:24-03:00",
+        "subject": "fix(windows): detectar compilaciones nuevas sin +build en tag ni instalador"
       },
       "beta": {
-        "shortHash": "1f86020",
-        "date": "2026-11-18T23:23:41-03:00",
-        "subject": "feat(windows): enable same-version differential updates"
+        "shortHash": "585d69f",
+        "date": "2026-12-22T18:29:24-03:00",
+        "subject": "fix(windows): detectar compilaciones nuevas sin +build en tag ni instalador"
       }
     },
     "dist-github": {
-      "main": null,
-      "beta": null
+      "main": {
+        "shortHash": "585d69f",
+        "date": "2026-12-22T18:29:24-03:00",
+        "subject": "fix(windows): detectar compilaciones nuevas sin +build en tag ni instalador"
+      },
+      "beta": {
+        "shortHash": "585d69f",
+        "date": "2026-12-22T18:29:24-03:00",
+        "subject": "fix(windows): detectar compilaciones nuevas sin +build en tag ni instalador"
+      }
     },
     "dist-diferenciales": {
       "main": {
@@ -1290,6 +1522,30 @@
         "shortHash": "9d86bf5",
         "date": "2026-12-13T16:40:05-03:00",
         "subject": "docs: add release, GIS, Supabase sync and Windows updater documentation"
+      }
+    },
+    "dist-manifiesto": {
+      "main": {
+        "shortHash": "e4243dc",
+        "date": "2026-12-21T21:31:59-03:00",
+        "subject": "feat(san-luis): fichas por serie, composición por unidad y módulo bajo demanda"
+      },
+      "beta": {
+        "shortHash": "e4243dc",
+        "date": "2026-12-21T21:31:59-03:00",
+        "subject": "feat(san-luis): fichas por serie, composición por unidad y módulo bajo demanda"
+      }
+    },
+    "dist-indicador": {
+      "main": {
+        "shortHash": "4dc4691",
+        "date": "2026-12-13T16:39:54-03:00",
+        "subject": "feat(windows): update status UI with shared text and version-hiding"
+      },
+      "beta": {
+        "shortHash": "4dc4691",
+        "date": "2026-12-13T16:39:54-03:00",
+        "subject": "feat(windows): update status UI with shared text and version-hiding"
       }
     },
     "analytics": {
@@ -1342,14 +1598,14 @@
     },
     "dev": {
       "main": {
-        "shortHash": "7388ea4",
-        "date": "2026-12-14T22:48:42-03:00",
-        "subject": "fix(gis): permitir pinch-to-zoom sobre tags y carteles del mapa"
+        "shortHash": "585d69f",
+        "date": "2026-12-22T18:29:24-03:00",
+        "subject": "fix(windows): detectar compilaciones nuevas sin +build en tag ni instalador"
       },
       "beta": {
-        "shortHash": "7388ea4",
-        "date": "2026-12-14T22:48:42-03:00",
-        "subject": "fix(gis): permitir pinch-to-zoom sobre tags y carteles del mapa"
+        "shortHash": "585d69f",
+        "date": "2026-12-22T18:29:24-03:00",
+        "subject": "fix(windows): detectar compilaciones nuevas sin +build en tag ni instalador"
       }
     },
     "dev-ramas": {
@@ -1358,50 +1614,50 @@
     },
     "dev-scripts": {
       "main": {
-        "shortHash": "3c967b1",
-        "date": "2026-12-13T16:40:04-03:00",
-        "subject": "test(tools): update integration driver and add main GIS benchmark tool"
+        "shortHash": "585d69f",
+        "date": "2026-12-22T18:29:24-03:00",
+        "subject": "fix(windows): detectar compilaciones nuevas sin +build en tag ni instalador"
       },
       "beta": {
-        "shortHash": "3c967b1",
-        "date": "2026-12-13T16:40:04-03:00",
-        "subject": "test(tools): update integration driver and add main GIS benchmark tool"
+        "shortHash": "585d69f",
+        "date": "2026-12-22T18:29:24-03:00",
+        "subject": "fix(windows): detectar compilaciones nuevas sin +build en tag ni instalador"
       }
     },
     "dev-docker": {
       "main": {
-        "shortHash": "009802a",
-        "date": "2026-09-06T18:33:20-03:00",
-        "subject": "perf: make Buenos Aires PMTiles optimization reproducible"
+        "shortHash": "63f3023",
+        "date": "2026-12-22T13:28:50-03:00",
+        "subject": "feat: paisaje de Córdoba, avisos, mediciones y ajustes de Android"
       },
       "beta": {
-        "shortHash": "009802a",
-        "date": "2026-09-06T18:33:20-03:00",
-        "subject": "perf: make Buenos Aires PMTiles optimization reproducible"
+        "shortHash": "63f3023",
+        "date": "2026-12-22T13:28:50-03:00",
+        "subject": "feat: paisaje de Córdoba, avisos, mediciones y ajustes de Android"
       }
     },
     "dev-tests": {
       "main": {
-        "shortHash": "7388ea4",
-        "date": "2026-12-14T22:48:42-03:00",
-        "subject": "fix(gis): permitir pinch-to-zoom sobre tags y carteles del mapa"
+        "shortHash": "585d69f",
+        "date": "2026-12-22T18:29:24-03:00",
+        "subject": "fix(windows): detectar compilaciones nuevas sin +build en tag ni instalador"
       },
       "beta": {
-        "shortHash": "7388ea4",
-        "date": "2026-12-14T22:48:42-03:00",
-        "subject": "fix(gis): permitir pinch-to-zoom sobre tags y carteles del mapa"
+        "shortHash": "585d69f",
+        "date": "2026-12-22T18:29:24-03:00",
+        "subject": "fix(windows): detectar compilaciones nuevas sin +build en tag ni instalador"
       }
     },
     "dev-integration": {
       "main": {
-        "shortHash": "270808f",
-        "date": "2026-12-13T16:39:54-03:00",
-        "subject": "feat(sync): Supabase device pairing with guarded sync startup"
+        "shortHash": "63f3023",
+        "date": "2026-12-22T13:28:50-03:00",
+        "subject": "feat: paisaje de Córdoba, avisos, mediciones y ajustes de Android"
       },
       "beta": {
-        "shortHash": "270808f",
-        "date": "2026-12-13T16:39:54-03:00",
-        "subject": "feat(sync): Supabase device pairing with guarded sync startup"
+        "shortHash": "63f3023",
+        "date": "2026-12-22T13:28:50-03:00",
+        "subject": "feat: paisaje de Córdoba, avisos, mediciones y ajustes de Android"
       }
     },
     "dev-analyze": {
@@ -1442,14 +1698,26 @@
     },
     "dev-deuda": {
       "main": {
-        "shortHash": "7388ea4",
-        "date": "2026-12-14T22:48:42-03:00",
-        "subject": "fix(gis): permitir pinch-to-zoom sobre tags y carteles del mapa"
+        "shortHash": "63f3023",
+        "date": "2026-12-22T13:28:50-03:00",
+        "subject": "feat: paisaje de Córdoba, avisos, mediciones y ajustes de Android"
       },
       "beta": {
-        "shortHash": "7388ea4",
-        "date": "2026-12-14T22:48:42-03:00",
-        "subject": "fix(gis): permitir pinch-to-zoom sobre tags y carteles del mapa"
+        "shortHash": "63f3023",
+        "date": "2026-12-22T13:28:50-03:00",
+        "subject": "feat: paisaje de Córdoba, avisos, mediciones y ajustes de Android"
+      }
+    },
+    "dev-qa": {
+      "main": {
+        "shortHash": "270808f",
+        "date": "2026-12-13T16:39:54-03:00",
+        "subject": "feat(sync): Supabase device pairing with guarded sync startup"
+      },
+      "beta": {
+        "shortHash": "270808f",
+        "date": "2026-12-13T16:39:54-03:00",
+        "subject": "feat(sync): Supabase device pairing with guarded sync startup"
       }
     },
     "pend": {
@@ -1459,18 +1727,6 @@
     "pend-trabajo": {
       "main": null,
       "beta": null
-    },
-    "pend-desarrollo": {
-      "main": {
-        "shortHash": "1f86020",
-        "date": "2026-11-18T23:23:41-03:00",
-        "subject": "feat(windows): enable same-version differential updates"
-      },
-      "beta": {
-        "shortHash": "1f86020",
-        "date": "2026-11-18T23:23:41-03:00",
-        "subject": "feat(windows): enable same-version differential updates"
-      }
     },
     "pend-problemas": {
       "main": null,
@@ -1490,6 +1746,86 @@
         "shortHash": "8bebfa7",
         "date": "2026-12-13T16:40:55-03:00",
         "subject": "docs: rewrite README and PROJECT for the current architecture"
+      }
+    },
+    "plat-android": {
+      "main": null,
+      "beta": null
+    },
+    "and-interfaz": {
+      "main": {
+        "shortHash": "585d69f",
+        "date": "2026-12-22T18:29:24-03:00",
+        "subject": "fix(windows): detectar compilaciones nuevas sin +build en tag ni instalador"
+      },
+      "beta": {
+        "shortHash": "585d69f",
+        "date": "2026-12-22T18:29:24-03:00",
+        "subject": "fix(windows): detectar compilaciones nuevas sin +build en tag ni instalador"
+      }
+    },
+    "and-limites": {
+      "main": {
+        "shortHash": "e4243dc",
+        "date": "2026-12-21T21:31:59-03:00",
+        "subject": "feat(san-luis): fichas por serie, composición por unidad y módulo bajo demanda"
+      },
+      "beta": {
+        "shortHash": "e4243dc",
+        "date": "2026-12-21T21:31:59-03:00",
+        "subject": "feat(san-luis): fichas por serie, composición por unidad y módulo bajo demanda"
+      }
+    },
+    "plat-windows": {
+      "main": null,
+      "beta": null
+    },
+    "win-interfaz": {
+      "main": {
+        "shortHash": "7619e85",
+        "date": "2026-07-21T18:39:19-03:00",
+        "subject": "Fix device pairing flow and refine Android pairing dialog UX"
+      },
+      "beta": {
+        "shortHash": "7619e85",
+        "date": "2026-07-21T18:39:19-03:00",
+        "subject": "Fix device pairing flow and refine Android pairing dialog UX"
+      }
+    },
+    "win-selector": {
+      "main": {
+        "shortHash": "87cdd18",
+        "date": "2026-12-13T16:39:54-03:00",
+        "subject": "feat(gis): select MapLibre or FlutterMap renderer with fallback"
+      },
+      "beta": {
+        "shortHash": "87cdd18",
+        "date": "2026-12-13T16:39:54-03:00",
+        "subject": "feat(gis): select MapLibre or FlutterMap renderer with fallback"
+      }
+    },
+    "win-fallback": {
+      "main": {
+        "shortHash": "63f3023",
+        "date": "2026-12-22T13:28:50-03:00",
+        "subject": "feat: paisaje de Córdoba, avisos, mediciones y ajustes de Android"
+      },
+      "beta": {
+        "shortHash": "63f3023",
+        "date": "2026-12-22T13:28:50-03:00",
+        "subject": "feat: paisaje de Córdoba, avisos, mediciones y ajustes de Android"
+      }
+    },
+    "win-recursos": {
+      "main": {
+        "shortHash": "e4243dc",
+        "date": "2026-12-21T21:31:59-03:00",
+        "subject": "feat(san-luis): fichas por serie, composición por unidad y módulo bajo demanda"
+      },
+      "beta": {
+        "shortHash": "e4243dc",
+        "date": "2026-12-21T21:31:59-03:00",
+        "subject": "feat(san-luis): fichas por serie, composición por unidad y módulo bajo demanda"
       }
     }
   },

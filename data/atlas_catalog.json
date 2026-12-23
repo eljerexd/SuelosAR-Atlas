@@ -536,7 +536,9 @@
               ]
             },
             "kind": "funcionalidad",
-            "notes": [],
+            "notes": [
+              "63f3023 (main) cambió el arrastre de las mediciones y afinó las líneas guardadas, después de la validación registrada acá."
+            ],
             "pending": [
               "MV-002 (Android): confirmación del responsable pendiente; PF-002 ejecutado por el asistente."
             ],
@@ -995,7 +997,8 @@
               "lib/gis/series_resolver.dart"
             ],
             "notes": [
-              "Solo vincula por nombre de serie; no hay una tabla explícita de correspondencia."
+              "Solo vincula por nombre de serie; no hay una tabla explícita de correspondencia.",
+              "a6f0b0a (main): cuando una serie tiene varios PDF, la app deja elegir."
             ],
             "platforms": {
               "scope": "shared",
@@ -1110,17 +1113,18 @@
               {
                 "id": "ba-villarino",
                 "title": "Villarino y Patagones",
-                "description": "Ampliación de Buenos Aires con Villarino y Patagones. Commiteada en la beta local, sin publicar en GitHub.",
-                "status": "EN_DESARROLLO",
+                "description": "Ampliación de Buenos Aires con Villarino y Patagones.",
+                "status": "PARCIAL",
                 "implementation": "parcial",
-                "implementationNote": "En la beta local (commit a6f0b0a, sin publicar): límites hasta -41,05° en lib/gis/map_coverage.dart, metadatos en assets/data/buenos_aires_feature_metadata.json y pruebas de regresión en test/multi_coverage_repository_test.dart. El PMTiles activo está ignorado por Git y existe solo en la copia local. Falta confirmar que tenga la capa completa y que las pruebas se ejecuten; no hay validación funcional.",
+                "implementationNote": "Publicada en main (46cd2c7, versión 1.8.2+36, 2026-12-22): límites hasta -41,05° en lib/gis/map_coverage.dart, metadatos en assets/data/buenos_aires_feature_metadata.json, fichas de 17 series (commit 11a31a1) y pruebas de regresión. El PMTiles activo está ignorado por Git y existe solo en la copia local.",
                 "validation": "funcional",
-                "validationNote": "CONCLUSIÓN: VALIDADA por el responsable en su app, 2026-12-22. Patagones y Villarino: tocar una unidad, ver su ficha y abrir la carta. No se indicó la plataforma; no cubre la descarga ni la publicación. Antes: VALIDADA PARCIALMENTE. El mapa activo tiene 2.815 polígonos distintos, con sus metadatos completos, de los cuales 542 son de Patagones (258) y Villarino (284). La prueba de fichas PDF de Patagones y Villarino pasa. No demostrado: selección y fichas en la app; las fichas nuevas quedaron en el commit 11a31a1, todavía sin publicar. Validación 2026-12-22, ejecutada por el asistente en una copia de SuelosAR 1.8.1+36 (commit e4243dc + cambios sin commit). No es una confirmación del responsable.",
+                "validationNote": "CONCLUSIÓN: VALIDADA por el responsable en su app, 2026-12-22. Patagones y Villarino: tocar una unidad, ver su ficha y abrir la carta. No se indicó la plataforma; no cubre la descarga ni la publicación. Antes: VALIDADA PARCIALMENTE. El mapa activo tiene 2.815 polígonos distintos, con sus metadatos completos, de los cuales 542 son de Patagones (258) y Villarino (284). La prueba de fichas PDF de Patagones y Villarino pasa. No demostrado: selección y fichas en la app; las fichas nuevas quedaron en el commit 11a31a1, publicado después en main. Validación 2026-12-22, ejecutada por el asistente en una copia de SuelosAR 1.8.1+36 (commit e4243dc + cambios sin commit). No es una confirmación del responsable.",
                 "paths": [
                   "lib/gis/province_config.dart"
                 ],
                 "pending": [
-                  "Publicar la beta: los commits están solo en la copia local."
+                  "Probar la descarga del módulo de Buenos Aires con la ampliación en Android (lo confirmado fue mapa, ficha y carta, sin indicar plataforma).",
+                  "El PMTiles con la ampliación no está en Git: conservar una copia de resguardo."
                 ],
                 "platforms": {
                   "scope": "unverified",
@@ -1129,10 +1133,11 @@
                 },
                 "kind": "funcionalidad",
                 "notes": [
-                  "Estado EN_DESARROLLO: no implica integración funcional ni validación."
+                  "Pasó de EN_DESARROLLO a PARCIAL el 2026-12-22: ya está en main y el responsable validó mapa, ficha y carta.",
+                  "Pruebas de la app sobre main 46cd2c7, ejecutadas por el asistente en una copia el 2026-12-22 (flutter test): 766 pasan, 3 omitidas, 0 fallan. No es prueba en dispositivo."
                 ],
                 "dependencies": [],
-                "evidence": "Beta local, commit a6f0b0a (sin publicar): lib/gis/map_coverage.dart, assets/data/buenos_aires_feature_metadata.json, test/multi_coverage_repository_test.dart (no ejecutada en esta revisión). PMTiles: assets/maps/soil_polygons.pmtiles, local. Producción: no verificada. Última auditoría: 2026-12-21.",
+                "evidence": "main 46cd2c7 (commits a6f0b0a y 11a31a1): lib/gis/map_coverage.dart, assets/data/buenos_aires_feature_metadata.json, test/multi_coverage_repository_test.dart, test/pdf_fichas_patagones_villarino_test.dart. PMTiles: assets/maps/soil_polygons.pmtiles, local. Producción: no verificada. Última auditoría: 2026-12-22.",
                 "validationEvidence": {
                   "userConfirmation": {
                     "confirmed": true,
@@ -1238,7 +1243,8 @@
               "assets/pdfs_cordoba"
             ],
             "notes": [
-              "Sin etiquetas de unidad sobre el mapa (showPolygonUnitSymbols: false)."
+              "Sin etiquetas de unidad sobre el mapa (showPolygonUnitSymbols: false).",
+              "63f3023 (main): la tarjeta de las unidades de Córdoba suma el paisaje tomado de las cartas de suelo. Sin validación propia en Atlas."
             ],
             "platforms": {
               "scope": "different",
@@ -1290,10 +1296,10 @@
           {
             "id": "prov-sl",
             "title": "San Luis",
-            "description": "Cartografía de suelos, fichas por serie y composición por unidad. Conectada al mapa en la beta local, sin publicar en GitHub.",
-            "status": "EN_DESARROLLO",
+            "description": "Cartografía de suelos, fichas por serie y composición por unidad, conectada al mapa.",
+            "status": "PARCIAL",
             "implementation": "parcial",
-            "implementationNote": "En la beta local (commits a6f0b0a y e4243dc, sin publicar): registrada en MapCoverage.all con su ProvinceConfig y mapa de referencia, PMTiles como módulo bajo demanda sanLuisPmtiles, fichas por serie (70 fichas y 144 páginas según el commit; el catálogo las marca en revisión), composición por unidad de mapeo y pruebas propias. En el último commit remoto (7388ea4) la provincia todavía no está.",
+            "implementationNote": "Publicada en main (46cd2c7, versión 1.8.2+36, 2026-12-22), commits a6f0b0a y e4243dc: registrada en MapCoverage.all con su ProvinceConfig y mapa de referencia, PMTiles como módulo bajo demanda sanLuisPmtiles, fichas por serie (70 fichas y 144 páginas según el commit; el catálogo de series las marca en revisión), composición por unidad de mapeo y pruebas propias.",
             "validation": "funcional",
             "validationNote": "CONCLUSIÓN: VALIDADA por el responsable en su app, 2026-12-22. San Luis (zona de Villa Mercedes): tocar una unidad, ver su ficha y abrir la carta. No se indicó la plataforma; no cubre la descarga ni la publicación. Antes: VALIDADA PARCIALMENTE. Pasan las pruebas de San Luis (configuración, selección de polígonos, mapa de referencia y cobertura). Las 497 unidades del mapa tienen composición y sus 399 referencias a series tienen ficha. No demostrado: prueba en la app en Android y Windows. Validación 2026-12-22, ejecutada por el asistente en una copia de SuelosAR 1.8.1+36 (commit e4243dc + cambios sin commit). No es una confirmación del responsable.",
             "paths": [
@@ -1301,7 +1307,6 @@
               "pubspec.yaml"
             ],
             "pending": [
-              "Publicar la beta: la integración está solo en la copia local.",
               "Probar la descarga del módulo San Luis en Android y en Windows (lo confirmado fue mapa, ficha y carta, sin indicar plataforma).",
               "Cerrar la revisión de las fichas por serie y las unidades con composición incompleta.",
               "Formalizar la atribución y autorización de los documentos (KI-06 de knowledge/ en SuelosAR)."
@@ -1313,13 +1318,15 @@
             },
             "kind": "funcionalidad",
             "notes": [
-              "«San Luis Beltrán» es el nombre de una serie de suelo, no de la provincia. Atlas no la usa como indicio de la provincia."
+              "«San Luis Beltrán» es el nombre de una serie de suelo, no de la provincia. Atlas no la usa como indicio de la provincia.",
+              "Pasó de EN_DESARROLLO a PARCIAL el 2026-12-22: ya está en main y el responsable validó mapa, ficha y carta. Quedan los pendientes de esta ficha.",
+              "Pruebas de la app sobre main 46cd2c7, ejecutadas por el asistente en una copia el 2026-12-22 (flutter test): 766 pasan, 3 omitidas, 0 fallan. No es prueba en dispositivo."
             ],
             "dependencies": [
               "gis-pmtiles",
               "gis-capas"
             ],
-            "evidence": "Beta local e4243dc (2026-12-21, sin publicar): lib/gis/san_luis_province_config.dart, lib/gis/map_coverage.dart, android/sanLuisPmtiles, assets/data/san_luis_series_catalog.json (pdfStatus «review»), assets/data/san_luis_unit_composition.json, assets/pdfs_san_luis/san_luis_series.pdf, test/san_luis_*_test.dart. Revisión de Atlas por lectura; no se ejecutaron pruebas ni la app. Producción: no verificada. Última auditoría: 2026-12-21.",
+            "evidence": "main 46cd2c7: lib/gis/san_luis_province_config.dart, lib/gis/map_coverage.dart, android/sanLuisPmtiles, assets/data/san_luis_series_catalog.json (pdfStatus «review»), assets/data/san_luis_unit_composition.json, assets/pdfs_san_luis/san_luis_series.pdf, test/san_luis_*_test.dart. Producción (tiendas, descarga): no verificada. Última auditoría: 2026-12-22.",
             "validationEvidence": {
               "userConfirmation": {
                 "confirmed": true,
@@ -2028,7 +2035,9 @@
               }
             },
             "kind": "funcionalidad",
-            "notes": [],
+            "notes": [
+              "63f3023 (main): correcciones en Configuración y en textos generales."
+            ],
             "pending": [],
             "dependencies": [],
             "evidence": "Implementación: lib/screens/settings_screen.dart, lib/services/settings_service.dart. Pruebas automatizadas (existen; no ejecutadas en esta auditoría): ninguna específica identificada. Validación funcional: ninguna registrada para la rama beta auditada. Producción: no verificada. Última auditoría: 2026-12-16.",
@@ -2203,7 +2212,8 @@
             "dependencies": [],
             "pending": [],
             "notes": [
-              "Añadido en la auditoría Fase 2 (2026-12-16)."
+              "Añadido en la auditoría Fase 2 (2026-12-16).",
+              "63f3023 (main): avisos centrados abajo y con color según el tipo."
             ],
             "platforms": {
               "scope": "shared",
@@ -2534,7 +2544,7 @@
             },
             "kind": "funcionalidad",
             "notes": [
-              "En la beta local (commit 3ac9382, sin publicar), los builds se rechazan si no declaran SUelosAR_MAPLIBRE_NATIVE, y Release exige true."
+              "Desde 3ac9382 (en main), los builds se rechazan si no declaran SUelosAR_MAPLIBRE_NATIVE, y Release exige true."
             ],
             "pending": [],
             "dependencies": [],
@@ -2561,11 +2571,11 @@
               "pubspec.yaml"
             ],
             "pending": [
-              "En GitHub son tres módulos (Buenos Aires, Santa Fe y Córdoba); la beta local, sin publicar, agrega San Luis (sanLuisPmtiles). Verificar cada uno en un dispositivo."
+              "En main son cuatro módulos (Buenos Aires, Santa Fe, Córdoba y San Luis, sanLuisPmtiles). Verificar cada uno en un dispositivo."
             ],
             "platforms": {
               "scope": "android",
-              "note": "Play Feature Delivery: tres módulos de entrega (Santa Fe, Buenos Aires, Córdoba).",
+              "note": "Play Feature Delivery: cuatro módulos de entrega (Santa Fe, Buenos Aires, Córdoba y San Luis).",
               "evidence": [
                 "android/settings.gradle.kts",
                 "android/app/build.gradle.kts",
@@ -2648,7 +2658,9 @@
               ]
             },
             "kind": "funcionalidad",
-            "notes": [],
+            "notes": [
+              "6301002 y 585d69f (en main desde 2026-12-22): el actualizador reconoce releases con %2B y compilaciones sin +build en el tag ni en el instalador, usando el archivo marcador SuelosAR-Build-<versión>.txt. Las pruebas del actualizador pasan (ejecutadas por el asistente en una copia); falta probarlo con una release publicada."
+            ],
             "dependencies": [],
             "evidence": "Implementación: lib/services/windows_update_service_io.dart. Pruebas automatizadas (existen; no ejecutadas en esta auditoría): test/services/windows_update_service_test.dart, test/services/windows_update_staging_configuration_test.dart. Validación: Funcional en máquina virtual de Windows, confirmado por el responsable (MV-010, 2026-12-17). Las pruebas automatizadas del snapshot QA del 16/11/2026 (139 pasan) siguen siendo la fuente de la cobertura de lógica. No validado en producción.",
             "validationEvidence": {
@@ -3182,7 +3194,7 @@
             },
             "kind": "estructura",
             "notes": [
-              "La beta local tiene además una base de conocimiento en knowledge/ (commit 3ac9382, sin publicar)."
+              "Desde 3ac9382 (en main) hay además una base de conocimiento en knowledge/, con su validador y sus reglas."
             ],
             "pending": [],
             "dependencies": [],
